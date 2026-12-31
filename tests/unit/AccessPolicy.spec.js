@@ -207,6 +207,22 @@ describe('Access policy', function () {
 		});
 	});
 
+	['README.md', 'SECURITY.md'].forEach(file => {
+		it(`should work as documented in ${file}`, async function () {
+			const example = fs.readFileSync(file, 'utf8').match(/```js\n((?:(?!```)[^])*setLocalAccessPolicy[^]*?)```/)[1];
+			const packageRequire = name => name === 'pdfmake-rtl' ? pdfmake : require(name);
+			packageRequire.resolve = name => require.resolve(name.replace('pdfmake-rtl', '../..'));
+			new Function('require', example)(packageRequire);
+			pdfmake.setFonts({ ...require('../../fonts/Roboto'), ...require('../../fonts/Cairo') });
+
+			await pdfmake.createPdf({ content: ['text', 'مرحبا'] }).getBuffer();
+
+			await assert.rejects(pdfmake.createPdf(embed('package.json')).getBuffer(), /denied by local access policy/);
+			await assert.rejects(pdfmake.createPdf(embed('assets/../package.json')).getBuffer(), /denied by local access policy/);
+			await assert.rejects(pdfmake.createPdf(embed('http://127.0.0.1/')).getBuffer(), /denied by URL access policy/);
+		});
+	});
+
 	it('should render SVG text with fonts of the document', async function () {
 		const pdf = await pdfmake.createPdf({
 			content: { svg: '<svg width="99" height="50"><text x="5" y="20" font-family="Roboto" font-weight="bold">text</text></svg>' }

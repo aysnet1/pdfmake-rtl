@@ -14,15 +14,18 @@ A document definition decides which files and URLs are read while the PDF is cre
 const path = require('path');
 const pdfmake = require('pdfmake-rtl');
 
-const assets = path.resolve('assets') + path.sep;
+const allowedFolders = [
+	path.resolve('assets'),
+	path.dirname(require.resolve('pdfmake-rtl/fonts/Cairo')) // fonts of the package
+];
 
 pdfmake.setUrlAccessPolicy(url => new URL(url).origin === 'https://cdn.example.com');
-pdfmake.setLocalAccessPolicy(file => path.resolve(file).startsWith(assets));
+pdfmake.setLocalAccessPolicy(file => allowedFolders.some(folder => path.resolve(file).startsWith(folder + path.sep)));
 ```
 
 - Both callbacks must return exactly `true` to allow access. An `async` callback always denies.
 - The URL policy is called before every request, and again for every redirect.
-- The local policy covers fonts, images (also inside SVG), attachments and embedded files.
+- The local policy covers fonts (add the folder of your own fonts to the list), images (also inside SVG), attachments and embedded files.
 - `setUrlResourceCaching(true)` shares downloaded files between all documents, without the policy. Keep it off if you do not trust every document.
 - Do not let users supply fonts: `pdfkit` writes the name of the font to the PDF without escaping (CVE-2026-151173).
 - Never expose `dev-playground` to a network, it runs the code it receives.

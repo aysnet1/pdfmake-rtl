@@ -196,8 +196,16 @@ pdf.write("output.pdf").then(() => console.log("PDF created!"));
 A document definition can read local files and URLs. If any part of it comes from users, restrict both:
 
 ```js
-pdfmake.setUrlAccessPolicy((url) => new URL(url).origin === "https://cdn.example.com");
-pdfmake.setLocalAccessPolicy((file) => file.startsWith("assets/") && !file.includes(".."));
+const path = require('path');
+const pdfmake = require('pdfmake-rtl');
+
+const allowedFolders = [
+	path.resolve('assets'),
+	path.dirname(require.resolve('pdfmake-rtl/fonts/Cairo')) // fonts of the package
+];
+
+pdfmake.setUrlAccessPolicy(url => new URL(url).origin === 'https://cdn.example.com');
+pdfmake.setLocalAccessPolicy(file => allowedFolders.some(folder => path.resolve(file).startsWith(folder + path.sep)));
 ```
 
 See [SECURITY.md](SECURITY.md) for details.
