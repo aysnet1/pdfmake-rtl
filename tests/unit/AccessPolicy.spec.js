@@ -253,4 +253,44 @@ describe('Access policy', function () {
 
 		assert.equal(console.warn.callCount, 1);
 	});
+
+	describe('expensive content', function () {
+		const png = (width, height, data, colorType = 6) => {
+			const chunk = (type, content) => {
+				const body = Buffer.concat([Buffer.from(type), content]);
+				const length = Buffer.alloc(4);
+				length.writeUInt32BE(content.length);
+				return Buffer.concat([length, body, Buffer.alloc(4)]);
+			};
+			const header = Buffer.alloc(13);
+			header.writeUInt32BE(width, 0);
+			header.writeUInt32BE(height, 4);
+			header[8] = 8;
+			header[9] = colorType;
+			const file = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', header), chunk('IDAT', data), chunk('IEND', Buffer.alloc(0))]);
+			return `data:image/png;base64,${file.toString('base64')}`;
+		};
+		const pixels = (width, height) => zlib.deflateSync(Buffer.alloc((width * 4 + 1) * height));
+
+		it('should accept transparent PNG', async function () {
+			await pdfmake.createPdf({ content: { image: png(100, 100, pixels(100, 100)) } }).getBuffer();
+		});
+
+		it('should not unpack PNG which declares more pixels than it has', async function () {
+			const image = png(20000, 20000, pixels(1, 1));
+			await assert.rejects(pdfmake.createPdf({ content: { image } }).getBuffer(), /PNG image is not complete/);
+		});
+
+		it('should not unpack too large transparent PNG', async function () {
+			const image = png(20000, 20000, Buffer.alloc(1600000));
+			await assert.rejects(pdfmake.createPdf({ content: { image } }).getBuffer(), /too large \(20000x20000\)/);
+		});
+
+		it('should break very long word in short time', async function () {
+			this.timeout(10000);
+			const started = Date.now();
+			await pdfmake.createPdf({ content: 'a'.repeat(40000) }).getBuffer();
+			assert(Date.now() - started < 8000); // more than a minute before
+		});
+	});
 });

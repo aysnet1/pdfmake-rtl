@@ -8,7 +8,7 @@ import Line from './Line';
 import { isString, isValue, isNumber } from './helpers/variableType';
 import { stringifyNode, getNodeId } from './helpers/node';
 import { pack, offsetVector, convertToDynamicContent } from './helpers/tools';
-import { containsArabic } from './rtlUtils';
+import { containsArabic, getArabicFont } from './rtlUtils';
 import { getVisualParts } from './bidi';
 import TextInlines from './TextInlines';
 import StyleContextStack from './StyleContextStack';
@@ -311,7 +311,7 @@ class LayoutBuilder {
 
 		function getWatermarkObject(watermark, pageSize, pdfDocument, defaultStyle) {
 			watermark.font = watermark.font || defaultStyle.font ||
-				(containsArabic(watermark.text) && pdfDocument.getFontFile('Cairo', !!watermark.bold, !!watermark.italics) ? 'Cairo' : 'Roboto');
+				(containsArabic(watermark.text) && getArabicFont(pdfDocument, !!watermark.bold, !!watermark.italics)) || 'Roboto';
 			watermark.fontSize = watermark.fontSize || 'auto';
 			watermark.color = watermark.color || 'black';
 			watermark.opacity = isNumber(watermark.opacity) ? watermark.opacity : 0.6;
@@ -1006,6 +1006,7 @@ class LayoutBuilder {
 				itemBegin.nodeHeight = cell.__height;
 				itemBegin.cell = cell;
 				itemBegin.bottomY = this.writer.context().y;
+				itemBegin.isBottomInUnbreakable = this.writer.transactionLevel > 0;
 				itemBegin.isCellContentMultiPage = !itemBegin.cell.positions.every(item => item.pageNumber === itemBegin.cell.positions[0].pageNumber);
 				itemBegin.getViewHeight = function () {
 					if (this.cell._willBreak) {
@@ -1017,11 +1018,15 @@ class LayoutBuilder {
 							let rowTopPageY = this.cell._leftEndingCell._startingRowSpanY + this.cell._leftEndingCell._rowTopPageYPadding;
 							return this.cell._leftEndingCell._rowTopPageY - rowTopPageY + this.cell._leftEndingCell._bottomY;
 						} else {
+							// the first row can be in an unbreakable block with the header, "y" is then the position of the block on the page
+							const isBlockCompleted = this.isBottomInUnbreakable && !this.cell._leftEndingCell._isBottomInUnbreakable;
+							const bottomY = this.bottomY + (isBlockCompleted ? this.y : 0);
+
 							if (this.cell.positions[0].pageNumber !== this.cell._leftEndingCell._lastPageNumber) {
-								return this.bottomY - this.cell._leftEndingCell._bottomY;
+								return bottomY - this.cell._leftEndingCell._bottomY;
 							}
 
-							return this.viewHeight + this.cell._leftEndingCell._bottomY - this.bottomY;
+							return this.viewHeight + this.cell._leftEndingCell._bottomY - bottomY;
 						}
 					}
 
@@ -1250,8 +1255,15 @@ class LayoutBuilder {
 
 		function findMaxFitLength(text, maxWidth, measureFn) {
 			let low = 1;
-			let high = text.length;
+			let high = 1;
 			let bestFit = 1;
+
+			// measure only a bit more than one line, text without spaces can be very long
+			while (high < text.length && measureFn(text.substring(0, high)) <= maxWidth) {
+				bestFit = high;
+				low = high + 1;
+				high = Math.min(high * 2, text.length);
+			}
 
 			while (low <= high) {
 				const mid = Math.floor((low + high) / 2);
@@ -1269,6 +1281,21 @@ class LayoutBuilder {
 			return bestFit;
 		}
 
+		// Measures only the beginning of a long text if it is wider than a line anyway
+		function measureRest(inline, lineLength, maxWidth) {
+			const length = lineLength * 4;
+			if (length < inline.text.length) {
+				const width = textInlines.widthOfText(inline.text.substring(0, length), inline);
+				if (width > maxWidth * 2) {
+					inline.width = width;
+					inline.isWidthPartial = true;
+					return;
+				}
+			}
+			inline.width = textInlines.widthOfText(inline.text, inline);
+			inline.isWidthPartial = false;
+		}
+
 		if (!textNode._inlines || textNode._inlines.length === 0) {
 			return null;
 		}
@@ -1281,7 +1308,10 @@ class LayoutBuilder {
 			(line.hasEnoughSpaceForInline(textNode._inlines[0], textNode._inlines.slice(1)) || isForceContinue)) {
 			let isHardWrap = false;
 			let inline = textNode._inlines.shift();
-			isForceContinue = false;
+
+			if (inline.isWidthPartial && inline.width <= line.getAvailableWidth()) { // the next line is much wider
+				measureRest(inline, inline.text.length, 0);
+			}
 
 			if (!inline.noWrap && inline.text.length > 1 && inline.width > line.getAvailableWidth()) {
 				let maxChars = findMaxFitLength(inline.text, line.getAvailableWidth(), (txt) =>
@@ -1293,8 +1323,8 @@ class LayoutBuilder {
 					newInline.text = inline.text.substr(maxChars);
 					inline.text = inline.text.substr(0, maxChars);
 
-					newInline.width = textInlines.widthOfText(newInline.text, newInline);
-					inline.width = textInlines.widthOfText(inline.text, inline);
+					measureRest(newInline, maxChars, line.maxWidth);
+					measureRest(inline, inline.text.length, 0);
 
 					textNode._inlines.unshift(newInline);
 					isHardWrap = true;

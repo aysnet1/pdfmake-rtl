@@ -6,7 +6,7 @@ import { tableLayouts } from './tableLayouts';
 import Renderer from './Renderer';
 import { isNumber, isValue } from './helpers/variableType';
 import { convertToDynamicContent } from './helpers/tools';
-import { containsArabic } from './rtlUtils';
+import { containsArabic, getArabicFont } from './rtlUtils';
 
 /**
  * Printer which turns document definition into a pdf
@@ -30,12 +30,14 @@ class PdfPrinter {
 	 * @param {object} virtualfs
 	 * @param {object} urlResolver
 	 * @param {?(path: string) => boolean} localAccessPolicy
+	 * @param {?string} arabicFont name of the font for Arabic text without its own font, Cairo by default
 	 */
-	constructor(fontDescriptors, virtualfs = null, urlResolver = null, localAccessPolicy = null) {
+	constructor(fontDescriptors, virtualfs = null, urlResolver = null, localAccessPolicy = null, arabicFont = null) {
 		this.fontDescriptors = fontDescriptors;
 		this.virtualfs = virtualfs;
 		this.urlResolver = urlResolver;
 		this.localAccessPolicy = localAccessPolicy;
+		this.arabicFont = arabicFont;
 	}
 
 	/**
@@ -88,6 +90,7 @@ class PdfPrinter {
 		};
 
 		this.pdfKitDoc = new PDFDocument(this.fontDescriptors, docDefinition.images, docDefinition.patterns, docDefinition.attachments, pdfOptions, this.virtualfs, this.localAccessPolicy);
+		this.pdfKitDoc.arabicFont = this.arabicFont;
 		embedFiles(docDefinition, this.pdfKitDoc);
 
 		const builder = new LayoutBuilder(pageSize, normalizePageMargin(docDefinition.pageMargins), new SVGMeasure());
@@ -97,11 +100,11 @@ class PdfPrinter {
 			builder.registerTableLayouts(options.tableLayouts);
 		}
 
-		// Cairo is the default font of documents with right-to-left content, if it is available. The font of other
+		// the Arabic font (Cairo unless another one was chosen) is the default font of documents with right-to-left content, if it is available. The font of other
 		// documents is chosen in TextInlines, so Arabic text only in header, footer or image caption is readable too.
 		const isRTL = docDefinition.rtl === true || this._containsRTLContent(docDefinition.content);
-		const isCairoAvailable = this.pdfKitDoc.getFontFile('Cairo', false, false) !== null;
-		let defaultStyle = docDefinition.defaultStyle || (isRTL && isCairoAvailable ? { fontSize: 14, font: 'Cairo' } : { fontSize: 12 });
+		const arabicFont = getArabicFont(this.pdfKitDoc);
+		let defaultStyle = docDefinition.defaultStyle || (isRTL && arabicFont ? { fontSize: 14, font: arabicFont } : { fontSize: 12 });
 		if (typeof docDefinition.rtl === 'boolean') {
 			defaultStyle = { ...defaultStyle, rtl: docDefinition.rtl };
 		}

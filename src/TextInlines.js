@@ -1,6 +1,6 @@
 import TextBreaker from './TextBreaker';
 import StyleContextStack from './StyleContextStack';
-import { containsArabic } from './rtlUtils';
+import { containsArabic, getArabicFont } from './rtlUtils';
 import { splitByDirection } from './bidi';
 
 const LEADING = /^(\s)+/g;
@@ -111,16 +111,14 @@ class TextInlines {
 			// 1. Item-level font (set directly on the text node)
 			// 2. Style/named-style font (from style stack)
 			// 3. defaultStyle font (from document definition)
-			// 4. Auto-detect: Cairo for Arabic script, Roboto for other text
+			// 4. Auto-detect: the Arabic font (Cairo by default) for Arabic script, Roboto for other text
 			let font = StyleContextStack.getStyleProperty(item, styleContextStack, 'font', null);
 			let bold = StyleContextStack.getStyleProperty(item, styleContextStack, 'bold', false);
 			let italics = StyleContextStack.getStyleProperty(item, styleContextStack, 'italics', false);
 
 			if (!font) {
-				font = 'Roboto';
-				if (containsArabic(item._bidi ? item._bidi.sourceText : item.text) && this.pdfDocument.getFontFile('Cairo', bold, italics)) {
-					font = 'Cairo';
-				}
+				const isArabic = containsArabic(item._bidi ? item._bidi.sourceText : item.text);
+				font = (isArabic && getArabicFont(this.pdfDocument, bold, italics)) || 'Roboto';
 			}
 
 			item.font = this.pdfDocument.provideFont(font, bold, italics);

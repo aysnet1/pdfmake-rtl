@@ -6,7 +6,7 @@ import { isString, isNumber, isObject } from './helpers/variableType.js';
 import { stringifyNode, getNodeId, getNodeMargin } from './helpers/node.js';
 import { pack } from './helpers/tools.js';
 import qrEncoder from './qrEnc.js';
-import { isListRTL } from './rtlUtils.js';
+import { isListRTL, getArabicFont } from './rtlUtils.js';
 import { getVisualParts } from './bidi.js';
 
 class DocMeasure {
@@ -422,8 +422,8 @@ class DocMeasure {
 		};
 
 		// numbers look the same as digits in the text of items
-		if (isRTL && !StyleContextStack.getStyleProperty(item, styleStack, 'font', null) && this.pdfDocument.getFontFile('Cairo', false, false)) {
-			textArray.font = 'Cairo';
+		if (isRTL && !StyleContextStack.getStyleProperty(item, styleStack, 'font', null) && getArabicFont(this.pdfDocument)) {
+			textArray.font = getArabicFont(this.pdfDocument);
 		}
 
 		const inlines = this.textInlines.buildInlines(textArray, styleStack).items;

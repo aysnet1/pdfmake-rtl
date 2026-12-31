@@ -22,6 +22,19 @@ export function containsArabic(text) {
 }
 
 /**
+ * Name of the font used for Arabic text without its own font, Cairo unless the application chose another one
+ *
+ * @param {object} pdfDocument
+ * @param {boolean} bold
+ * @param {boolean} italics
+ * @returns {?string} null if the font is not available in this style
+ */
+export function getArabicFont(pdfDocument, bold = false, italics = false) {
+	const name = pdfDocument.arabicFont || 'Cairo';
+	return pdfDocument.getFontFile(name, bold, italics) ? name : null;
+}
+
+/**
  * @param {any} text
  * @returns {boolean}
  */

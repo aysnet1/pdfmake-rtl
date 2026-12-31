@@ -20,14 +20,13 @@ class TableProcessor {
 		const prepareRowSpanData = () => {
 			let rsd = [];
 			let x = 0;
-			let lastWidth = 0;
 
 			rsd.push({ left: 0, rowSpan: 0 });
 
 			for (let i = 0, l = this.tableNode.table.body[0].length; i < l; i++) {
 				let paddings = this.layout.paddingLeft(i, this.tableNode) + this.layout.paddingRight(i, this.tableNode);
 				let lBorder = this.layout.vLineWidth(i, this.tableNode);
-				lastWidth = paddings + lBorder + this.tableNode.table.widths[i]._calcWidth;
+				let lastWidth = paddings + lBorder + this.tableNode.table.widths[i]._calcWidth;
 				rsd[rsd.length - 1].width = lastWidth;
 				x += lastWidth;
 				rsd.push({ left: x, rowSpan: 0, width: 0 });
@@ -287,7 +286,6 @@ class TableProcessor {
 							lineColor: borderColor
 						}, false, isNumber(overrideY), null, forcePage);
 						currentLine = null;
-						borderColor = null;
 						cellAbove = null;
 						currentCell = null;
 						rowCellAbove = null;
@@ -369,9 +367,6 @@ class TableProcessor {
 			dash: dash,
 			lineColor: borderColor
 		}, false, true);
-		cellBefore = null;
-		currentCell = null;
-		borderColor = null;
 	}
 
 	endTable(writer) {
@@ -505,6 +500,7 @@ class TableProcessor {
 							bottomY = bottomY - this.rowPaddingBottom;
 						}
 						body[rowIndex][colIndex]._bottomY = bottomY - this.reservedAtBottom;
+						body[rowIndex][colIndex]._isBottomInUnbreakable = writer.transactionLevel > 0;
 					}
 					body[rowIndex][colIndex]._rowTopPageY = this.rowTopPageY;
 					if (this.dontBreakRows) {

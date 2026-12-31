@@ -1,4 +1,4 @@
-import PDFKit from 'pdfkit';
+import { PDFDocument as PDFKit } from 'pdfkit';
 import { isString } from './helpers/variableType';
 
 const typeName = (bold, italics) => {
@@ -11,6 +11,46 @@ const typeName = (bold, italics) => {
 		type = 'italics';
 	}
 	return type;
+};
+
+/**
+ * pdfkit writes the PostScript name of a font into the PDF as it is, so a crafted font file could add its own
+ * objects to the document (CVE-2026-151173). Characters which are not allowed in a PDF name are replaced.
+ *
+ * @param {object} font fontkit font, undefined for standard fonts
+ */
+const sanitizeFontName = font => {
+	if (font && isString(font.postscriptName)) {
+		const value = font.postscriptName.replace(/[^!-~]|[()<>[\]{}/%#]/g, '_');
+		Object.defineProperty(font, 'postscriptName', { value, configurable: true });
+	}
+};
+
+const MAX_DECODED_PIXELS = 64 * 1024 * 1024;
+const MAX_DEFLATE_RATIO = 1032;
+
+/**
+ * pdfkit has to unpack transparent and interlaced PNG images, so a few bytes could take gigabytes of memory
+ *
+ * @param {object} image
+ */
+const validateImageSize = image => {
+	const png = image.image;
+	if (!png || !png.pixelBitlength) { // JPEG is never unpacked
+		return;
+	}
+
+	if (!png.hasAlphaChannel && !png.transparency.indexed && png.interlaceMethod !== 1) {
+		return;
+	}
+
+	const rowLength = Math.ceil(png.width * png.pixelBitlength / 8) + 1;
+	if (png.imgData.length * MAX_DEFLATE_RATIO < rowLength * png.height) {
+		throw new Error('PNG image is not complete');
+	}
+	if (png.width * png.height > MAX_DECODED_PIXELS) {
+		throw new Error(`PNG image with transparency is too large (${png.width}x${png.height}), save it without transparency or with less pixels`);
+	}
 };
 
 class PDFDocument extends PDFKit {
@@ -45,6 +85,19 @@ class PDFDocument extends PDFKit {
 		this.attachments = attachments;
 		this.virtualfs = virtualfs;
 		this.localAccessPolicy = localAccessPolicy;
+		this.arabicFont = null; // Cairo
+	}
+
+	link(x, y, width, height, url, options) {
+		if (isString(url) && /[^\x20-\x7E]/.test(url)) { // PDF readers open only links in ASCII
+			try {
+				url = new URL(url).href;
+			} catch { // not an absolute URL
+				url = encodeURI(url.toWellFormed ? url.toWellFormed() : url);
+			}
+		}
+
+		return super.link(x, y, width, height, url, options);
 	}
 
 	getFontType(bold, italics) {
@@ -79,9 +132,18 @@ class PDFDocument extends PDFKit {
 			def[0] = this.resolveFile(def[0]);
 
 			this.fontCache[familyName][type] = this.font(...def)._font;
+			sanitizeFontName(this.fontCache[familyName][type].font);
 		}
 
 		return this.fontCache[familyName][type];
+	}
+
+	openImage(src) {
+		const image = super.openImage(src);
+		if (image) {
+			validateImageSize(image);
+		}
+		return image;
 	}
 
 	provideImage(src) {
@@ -111,7 +173,7 @@ class PDFDocument extends PDFKit {
 				throw new Error('No image');
 			}
 		} catch (error) {
-			throw new Error(`Invalid image: ${error.toString()}\nImages dictionary should contain dataURL entries (or local file paths in node.js)`);
+			throw new Error(`Invalid image: ${error.toString()}\nImages dictionary should contain dataURL entries (or local file paths in node.js)`, { cause: error });
 		}
 
 		image.embed(this);

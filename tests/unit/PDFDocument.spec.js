@@ -57,4 +57,21 @@ describe('PDFDocument', function () {
 		// TODO
 
 	});
+
+	describe('link', function () {
+		const getUrl = url => {
+			pdfDocument.addPage();
+			pdfDocument.link(0, 0, 10, 10, url);
+			return pdfDocument.page.annotations.at(-1).data.A.data.URI.toString();
+		};
+
+		it('should keep ASCII URL', function () {
+			assert.equal(getUrl('https://example.com/a?b=c d'), 'https://example.com/a?b=c d');
+		});
+
+		it('should encode Arabic URL', function () {
+			assert.equal(getUrl('https://example.com/سلام?q=%20'), 'https://example.com/%D8%B3%D9%84%D8%A7%D9%85?q=%20');
+			assert.equal(getUrl('ملف.pdf'), '%D9%85%D9%84%D9%81.pdf');
+		});
+	});
 });

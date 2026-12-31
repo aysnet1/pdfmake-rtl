@@ -288,4 +288,23 @@ describe('Integration test: tables', function () {
 		assert.deepEqual(getColumnText(lines, { cell: 1 }), 'Row 2');
 	});
 
+	it('should align cell with rowspan next to rows which are kept with header', function () {
+		const getShift = table => {
+			const body = [
+				['header', 'header'],
+				[{ text: 'span', rowSpan: 3, verticalAlignment: 'middle' }, 'row'],
+				['', 'row'],
+				['', 'row'],
+				['text', 'row']
+			];
+			const pages = testHelper.renderPages('A6', { content: ['text', { table: { headerRows: 1, body, ...table } }] });
+			const { item } = pages[0].items.find(node => node.type === 'beginVerticalAlignment');
+			return item.getViewHeight() - item.getNodeHeight();
+		};
+
+		const expected = getShift({});
+		assert(expected > 2 * testHelper.LINE_HEIGHT);
+		assert(Math.abs(getShift({ keepWithHeaderRows: 1 }) - expected) < 1, `${getShift({ keepWithHeaderRows: 1 })} is not ${expected}`);
+	});
+
 });
