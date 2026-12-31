@@ -2,6 +2,9 @@ import { isString, isNumber, isValue, isEmptyObject } from './helpers/variableTy
 import { stringifyNode } from './helpers/node.js';
 import { copyReversedState, isListRTL, isTableRTL, reverseTableColumns } from './rtlUtils.js';
 
+// optional content types and files of the package which add them
+const EXTENSIONS = { markdown: 'markdown', html: 'html', latex: 'latex' };
+
 const convertValueToString = value => {
 	if (isString(value)) {
 		return value.replace(/\t/g, '    '); // expand tab as spaces
@@ -58,6 +61,18 @@ class DocPreprocessor {
 		this.processedNodes = new Set();
 		this.documentRTL = rtl;
 		this.rtl = rtl;
+		this.contentTypes = {};
+		this.contentTypeTools = {};
+		this.lastContentId = 0;
+	}
+
+	/**
+	 * @param {object} contentTypes names of properties and functions which convert their value to a node
+	 * @param {object} tools functions of the library available for the conversion
+	 */
+	registerContentTypes(contentTypes, tools = {}) {
+		this.contentTypes = contentTypes;
+		this.contentTypeTools = tools;
 	}
 
 	preprocessDocument(docStructure) {
@@ -89,6 +104,8 @@ class DocPreprocessor {
 			node.text = convertValueToString(node.text);
 		}
 
+		node = this.convertContentType(node);
+
 		if (this.processedNodes.has(node)) { // the same object is used more times in the document
 			node = cloneNode(node);
 		}
@@ -104,6 +121,28 @@ class DocPreprocessor {
 		this.rtl = parentRTL;
 
 		return node;
+	}
+
+	/**
+	 * Replaces node of an extension, for example { markdown: '# Title', margin: 10 }, with nodes of the library
+	 *
+	 * @param {object} node
+	 * @returns {object}
+	 */
+	convertContentType(node) {
+		const type = Object.keys(this.contentTypes).find(name => Object.prototype.hasOwnProperty.call(node, name));
+		if (type === undefined) {
+			return node;
+		}
+
+		const { [type]: value, ...properties } = node;
+
+		return this.contentTypes[type](value, properties, {
+			...this.contentTypeTools,
+			contentTypes: this.contentTypes,
+			createId: () => `_content${++this.lastContentId}`,
+			isInline: this.parentNode !== null // part of a text
+		});
 	}
 
 	preprocessNodeByType(node, isSectionAllowed) {
@@ -140,6 +179,11 @@ class DocPreprocessor {
 		} else if (node.pageReference || node.textReference) {
 			return this.preprocessText(node);
 		} else {
+			const extension = Object.keys(EXTENSIONS).find(name => node[name] !== undefined);
+			if (extension) {
+				throw new Error(`Content '${extension}' needs an extension: pdfmake.use(require('pdfmake-rtl/${EXTENSIONS[extension]}')())`);
+			}
+
 			throw new Error(`Unrecognized document structure: ${stringifyNode(node)}`);
 		}
 	}

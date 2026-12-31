@@ -2,6 +2,8 @@ import { LineBreaker } from 'linebreak';
 import { isObject } from './helpers/variableType.js';
 import StyleContextStack from './StyleContextStack.js';
 
+const OBJECT_REPLACEMENT_CHARACTER = '\uFFFC';
+
 /**
  * @param {string} text
  * @returns {Array}
@@ -122,7 +124,8 @@ class TextBreaker {
 				if (item._textRef && item._textRef._textNodeRef.text) {
 					item.text = item._textRef._textNodeRef.text;
 				}
-				text = item.text;
+				// SVG in the text behaves like one character
+				text = item.svg ? OBJECT_REPLACEMENT_CHARACTER : item.text;
 				style = StyleContextStack.copyStyle(item);
 			}
 

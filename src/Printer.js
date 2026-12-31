@@ -91,10 +91,11 @@ class PdfPrinter {
 		if (options.tableLayouts) {
 			builder.registerTableLayouts(options.tableLayouts);
 		}
+		builder.registerContentTypes(options.contentTypes);
 
 		// the Arabic font (Cairo unless another one was chosen) is the default font of documents with right-to-left content, if it is available. The font of other
 		// documents is chosen in TextInlines, so Arabic text only in header, footer or image caption is readable too.
-		const isRTL = docDefinition.rtl === true || this._containsRTLContent(docDefinition.content);
+		const isRTL = docDefinition.rtl === true || this._containsRTLContent(docDefinition.content, Object.keys(options.contentTypes || {}));
 		const arabicFont = getArabicFont(this.pdfKitDoc);
 		let defaultStyle = docDefinition.defaultStyle || (isRTL && arabicFont ? { fontSize: 14, font: arabicFont } : { fontSize: 12 });
 		if (typeof docDefinition.rtl === 'boolean') {
@@ -207,17 +208,18 @@ class PdfPrinter {
 	/**
 	 * Check if content contains RTL characters
 	 * @param {any} content - Document content
+	 * @param {Array} contentTypes - Names of content types added by extensions
 	 * @returns {boolean} - True if content contains RTL characters
 	 * @private
 	 */
-	_containsRTLContent(content) {
+	_containsRTLContent(content, contentTypes = []) {
 		if (!content) {
 			return false;
 		}
 
 		// Handle arrays
 		if (Array.isArray(content)) {
-			return content.some(item => this._containsRTLContent(item));
+			return content.some(item => this._containsRTLContent(item, contentTypes));
 		}
 
 		// Handle strings
@@ -232,26 +234,30 @@ class PdfPrinter {
 				return true;
 			}
 
+			if (contentTypes.some(name => containsArabic(content[name]))) {
+				return true;
+			}
+
 			// Check nested structures
-			if (content.text && this._containsRTLContent(content.text)) {
+			if (content.text && this._containsRTLContent(content.text, contentTypes)) {
 				return true;
 			}
-			if (content.section && this._containsRTLContent(content.section)) {
+			if (content.section && this._containsRTLContent(content.section, contentTypes)) {
 				return true;
 			}
-			if (content.stack && this._containsRTLContent(content.stack)) {
+			if (content.stack && this._containsRTLContent(content.stack, contentTypes)) {
 				return true;
 			}
-			if (content.columns && this._containsRTLContent(content.columns)) {
+			if (content.columns && this._containsRTLContent(content.columns, contentTypes)) {
 				return true;
 			}
-			if (content.ul && this._containsRTLContent(content.ul)) {
+			if (content.ul && this._containsRTLContent(content.ul, contentTypes)) {
 				return true;
 			}
-			if (content.ol && this._containsRTLContent(content.ol)) {
+			if (content.ol && this._containsRTLContent(content.ol, contentTypes)) {
 				return true;
 			}
-			if (content.table && content.table.body && this._containsRTLContent(content.table.body)) {
+			if (content.table && content.table.body && this._containsRTLContent(content.table.body, contentTypes)) {
 				return true;
 			}
 		}

@@ -11,7 +11,7 @@ import { stringifyNode, getNodeId } from './helpers/node.js';
 import { pack, offsetVector, convertToDynamicContent } from './helpers/tools.js';
 import { containsArabic, getArabicFont } from './rtlUtils.js';
 import { getVisualParts } from './bidi.js';
-import TextInlines from './TextInlines.js';
+import TextInlines, { fitInlineSVG } from './TextInlines.js';
 import StyleContextStack from './StyleContextStack.js';
 
 function addAll(target, otherArray) {
@@ -37,12 +37,34 @@ class LayoutBuilder {
 		this.svgMeasure = svgMeasure;
 		this.unbreakableOverflow = unbreakableOverflow;
 		this.tableLayouts = {};
+		this.contentTypes = {};
 		this.nestedLevel = 0;
 		this.verticalAlignmentItemStack = [];
 		this.backgroundLevel = 0;
 		this.contentNodes = [];
 		this.breakableBlocks = new Set();
 		this.splitRowSpanGroups = new Set();
+	}
+
+	registerContentTypes(contentTypes) {
+		this.contentTypes = contentTypes || {};
+	}
+
+	/**
+	 * Width of text for extensions, which have no access to fonts
+	 *
+	 * @param {string} text
+	 * @param {object} style
+	 * @param {?string} style.font
+	 * @param {?boolean} style.bold
+	 * @param {?boolean} style.italics
+	 * @param {object} pdfDocument
+	 * @returns {object} name of the used font and width with font size 1
+	 */
+	measureText(text, { font, bold = false, italics = false }, pdfDocument) {
+		const name = font || (containsArabic(text) && getArabicFont(pdfDocument, bold, italics)) || 'Roboto';
+
+		return { font: name, width: pdfDocument.provideFont(name, bold, italics).widthOfString(text, 1000) / 1000 };
 	}
 
 	registerTableLayouts(tableLayouts) {
@@ -165,6 +187,12 @@ class LayoutBuilder {
 		}
 
 		this.docPreprocessor = new DocPreprocessor(defaultStyle && defaultStyle.rtl);
+		this.docPreprocessor.registerContentTypes(this.contentTypes, {
+			defaultStyle: defaultStyle || {},
+			availableWidth: this.pageSize.width - this.pageMargins.left - this.pageMargins.right,
+			availableHeight: this.pageSize.height - this.pageMargins.top - this.pageMargins.bottom,
+			measureText: (text, style) => this.measureText(text, { font: defaultStyle && defaultStyle.font, ...style }, pdfDocument)
+		});
 		this.docMeasure = new DocMeasure(pdfDocument, styleDictionary, defaultStyle, this.svgMeasure, this.tableLayouts);
 
 		function resetXYs(result) {
@@ -1740,6 +1768,10 @@ class LayoutBuilder {
 					textNode._inlines[--index] = newInline;
 					isHardWrap = true;
 				}
+			}
+
+			if (inline._svg && inline.width > line.maxWidth) { // SVG cannot be broken into lines
+				fitInlineSVG(inline, line.maxWidth);
 			}
 
 			line.addInline(inline);

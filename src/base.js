@@ -78,6 +78,7 @@ class pdfmake {
 
 		options.progressCallback = this.progressCallback;
 		options.tableLayouts = this.tableLayouts;
+		options.contentTypes = this.contentTypes;
 
 		const isServer = typeof process !== 'undefined' && process?.versions?.node && !this.accessPolicyWarned;
 		this.accessPolicyWarned = true; // servers create many documents, one warning is enough
@@ -231,6 +232,20 @@ class pdfmake {
 		}
 
 		this.arabicFont = name;
+	}
+
+	/**
+	 * Adds an extension with new types of content, for example { markdown: '# Title' }
+	 *
+	 * @param {object} extension object with "contentTypes": names of properties and functions which convert their value
+	 */
+	use(extension) {
+		const contentTypes = isObject(extension) && extension.contentTypes;
+		if (!isObject(contentTypes) || !Object.values(contentTypes).every(convert => typeof convert === 'function')) {
+			throw new Error("Parameter 'extension' has an invalid type. Object with 'contentTypes' expected.");
+		}
+
+		this.contentTypes = { ...this.contentTypes, ...contentTypes };
 	}
 
 	setFonts(fonts) {

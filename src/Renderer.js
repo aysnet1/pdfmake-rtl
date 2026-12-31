@@ -40,7 +40,7 @@ const offsetText = (y, inline) => {
 // PDFKit creates one annotation per text call. Only join rectangles that
 // touch on the same baseline; character spacing and justification can leave gaps.
 const canJoinLinks = (inline, next) => {
-	return next && inline.link === next.link && inline.text && next.text &&
+	return next && !inline._svg && !next._svg && inline.link === next.link && inline.text && next.text &&
 		!inline.linkToPage && !next.linkToPage && !inline.linkToDestination && !next.linkToDestination &&
 		!inline.characterSpacing && !next.characterSpacing && !next._pageNodeRef &&
 		inline.font === next.font && inline.fontSize === next.fontSize &&
@@ -198,6 +198,11 @@ class Renderer {
 				options.features = inline.fontFeatures;
 			}
 
+			if (inline._svg) {
+				this.renderInlineSVG(inline, x + inline.x, y + ascenderHeight - inline._svg.ascent);
+				continue;
+			}
+
 			let opacity = isNumber(inline.opacity) ? inline.opacity : 1;
 			this.pdfDocument.opacity(opacity);
 			this.pdfDocument.fill(this.pdfDocument.resolveColor(inline.color, 'black'));
@@ -227,6 +232,22 @@ class Renderer {
 
 		// TODO: Decorations won't draw correctly for superscript
 		textDecorator.drawDecorations(line, x, y);
+	}
+
+	renderInlineSVG(inline, x, y) {
+		this.pdfDocument.opacity(isNumber(inline.opacity) ? inline.opacity : 1);
+		this.renderSVG({
+			svg: inline.svg,
+			x: x,
+			y: y,
+			_width: inline._svg.width,
+			_height: inline._svg.height,
+			font: inline._fontName,
+			options: inline.options,
+			link: inline.link,
+			linkToPage: inline.linkToPage,
+			linkToDestination: inline.linkToDestination
+		});
 	}
 
 	renderVector(vector) {

@@ -2,6 +2,8 @@ import TextBreaker from './TextBreaker.js';
 import StyleContextStack from './StyleContextStack.js';
 import { containsArabic, getArabicFont } from './rtlUtils.js';
 import { splitByDirection } from './bidi.js';
+import SVGMeasure from './SVGMeasure.js';
+import { isNumber } from './helpers/variableType.js';
 
 const LEADING = /^(\s)+/g;
 const TRAILING = /(\s)+$/g;
@@ -30,6 +32,55 @@ const flattenTextArray = array => {
 	return array;
 };
 
+
+/**
+ * Measures SVG which is part of a text: { svg: '<svg ...>', width: 20, height: 10, descent: 3 }
+ *
+ * The bottom of the image is "descent" points below the baseline of the text. Dimensions with unit "em" are multiplied
+ * by the font size.
+ *
+ * @param {object} item
+ */
+const measureInlineSVG = item => {
+	const svgMeasure = new SVGMeasure();
+	const scale = item.unit === 'em' ? item.fontSize : 1;
+	const { width: originalWidth, height: originalHeight } = svgMeasure.measureSVG(item.svg);
+	const ratio = originalWidth / originalHeight;
+
+	let width = isNumber(item.width) ? item.width * scale : undefined;
+	let height = isNumber(item.height) ? item.height * scale : undefined;
+	width = width ?? (height !== undefined ? height * ratio : originalWidth);
+	height = height ?? (width !== undefined ? width / ratio : originalHeight);
+	if (!isNumber(width) || !isNumber(height)) {
+		throw new Error('SVG is missing defined width and height.');
+	}
+
+	const descent = (isNumber(item.descent) ? item.descent : 0) * scale;
+	item._svg = { width: width, height: height, ascent: height - descent, descent: descent };
+	item.svg = svgMeasure.writeDimensions(item.svg, { width: width, height: height });
+	if (/^[\w#(),.% ]+$/.test(item.color)) {
+		item.svg = item.svg.replace(/currentColor/g, item.color);
+	}
+	item.width = width;
+	item.height = height;
+	item.naturalHeight = item.font.lineHeight(item.fontSize); // for decorations
+	item.leadingCut = item.leadingCut || 0;
+	item.trailingCut = 0;
+};
+
+/**
+ * @param {object} inline
+ * @param {number} maxWidth
+ */
+export const fitInlineSVG = (inline, maxWidth) => {
+	const scale = maxWidth / inline._svg.width;
+	Object.keys(inline._svg).forEach(key => {
+		inline._svg[key] *= scale;
+	});
+	inline.svg = new SVGMeasure().writeDimensions(inline.svg, { width: inline._svg.width, height: inline._svg.height });
+	inline.width = inline._svg.width;
+	inline.height = inline._svg.height;
+};
 
 /**
  * Text measurement utility
@@ -145,6 +196,12 @@ class TextInlines {
 			if (item.sup || item.sub) {
 				// font size reduction taken from here: https://en.wikipedia.org/wiki/Subscript_and_superscript#Desktop_publishing
 				item.fontSize *= 0.58;
+			}
+
+			if (item.svg) {
+				item._fontName = font;
+				measureInlineSVG(item);
+				return;
 			}
 
 			let lineHeight = StyleContextStack.getStyleProperty(item, styleContextStack, 'lineHeight', null);
