@@ -17,6 +17,7 @@ The code is based on pdfmake 0.3.16 (before 0.3.4). Everything in the [changelog
 
 - `mathDirection: 'rtl'` for the document, a style or a text writes maths from right to left: `8 = 5 + 3`. Numbers, dates and phone numbers are not changed
 - From pdfmake: `tableAlignment`, `snakingColumns`, outlines (bookmarks), `lineHeightMode`, the option `unbreakableOverflow`, binary data as fonts and images, `registerUrlProtocol()`, `setUrlResourceConcurrency()` and `clearUrlResourceCache()`
+- `snakingColumns` start on the right for Arabic text or with `rtl: true`
 - `addFont(name, source, options)` defines a font from a URL, a file, binary data, or an object with styles. Missing styles use the closest one
 - `setArabicFont(name)` and the option `arabic: true` of `addFont()` choose the font for Arabic, Persian and Urdu text, instead of Cairo
 - Ordered lists with Arabic letters: `type: 'arabic-alpha'` (أ ب ت ث) and `type: 'arabic-abjad'` (أ ب ج د)

@@ -826,7 +826,8 @@ class LayoutBuilder {
 			cells: columns,
 			widths: columns,
 			gaps,
-			snakingColumns: columnNode.snakingColumns
+			snakingColumns: columnNode.snakingColumns,
+			snakingRTL: columnNode._snakingRTL
 		});
 		addAll(columnNode.positions, result.positions);
 		this.nestedLevel--;
@@ -1061,7 +1062,7 @@ class LayoutBuilder {
 		return null;
 	}
 
-	processRow({ marginX = [0, 0], dontBreakRows = false, keepRowSpanTogether = false, rowsWithoutPageBreak = 0, cells, widths, gaps, tableNode, tableBody, rowIndex, height, snakingColumns = false }) {
+	processRow({ marginX = [0, 0], dontBreakRows = false, keepRowSpanTogether = false, rowsWithoutPageBreak = 0, cells, widths, gaps, tableNode, tableBody, rowIndex, height, snakingColumns = false, snakingRTL = false }) {
 		const isUnbreakableRow = dontBreakRows || rowIndex <= rowsWithoutPageBreak - 1;
 		const rowContext = this.writer.context();
 		const rowTop = rowContext.y;
@@ -1087,7 +1088,7 @@ class LayoutBuilder {
 		const columnGapForGroup = (gaps && gaps.length > 1) ? gaps[1] : 0;
 		const columnWidthsForContext = widths.map(w => w._calcWidth);
 		this.writer.context().beginColumnGroup(marginXParent, _bottomByPage,
-			snakingColumns, columnGapForGroup, columnWidthsForContext);
+			snakingColumns, columnGapForGroup, columnWidthsForContext, snakingRTL);
 
 		// IMPORTANT: We iterate ALL columns even when snakingColumns is enabled.
 		// This is intentional — beginColumn() must be called for each column to set up

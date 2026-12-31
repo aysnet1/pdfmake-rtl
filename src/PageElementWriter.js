@@ -280,6 +280,11 @@ class PageElementWriter extends ElementWriter {
 			let currentColumnWidth = ctx.availableWidth || ctx.lastColumnWidth || 0;
 			let nextColumnWidth = snakingSnapshot.columnWidths ?
 				snakingSnapshot.columnWidths[overflowCount + 1] : currentColumnWidth;
+
+			if (snakingSnapshot.snakingRTL) { // next column is on the left
+				return overflowCount + 1 < snakingSnapshot.rtlColumnCount;
+			}
+
 			let nextX = ctx.x + currentColumnWidth + (snakingSnapshot.gap || 0);
 			let page = ctx.getCurrentPage();
 			let pageWidth = page.pageSize.width;

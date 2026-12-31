@@ -238,7 +238,7 @@ The direction is detected from the content. Use these properties when you need a
 
 | Property | Where | Effect |
 | --- | --- | --- |
-| `rtl: true` or `rtl: false` | the document, or any node, also a parent `stack` or `columns` | default alignment, order of table columns and side of list markers |
+| `rtl: true` or `rtl: false` | the document, or any node, also a parent `stack` or `columns` | default alignment, order of table columns, side of list markers and the first column of `snakingColumns` |
 | `rtl: true` or `rtl: false` | `table` | order of columns of this table |
 | `alignment` | any node or style | always wins over the automatic alignment |
 | `direction: 'rtl'` or `'ltr'` | text or a part of it | order of words in the text |

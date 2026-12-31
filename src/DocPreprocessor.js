@@ -1,6 +1,6 @@
 import { isString, isNumber, isValue, isEmptyObject } from './helpers/variableType.js';
 import { stringifyNode } from './helpers/node.js';
-import { copyReversedState, isTableRTL, reverseTableColumns } from './rtlUtils.js';
+import { copyReversedState, isListRTL, isTableRTL, reverseTableColumns } from './rtlUtils.js';
 
 const convertValueToString = value => {
 	if (isString(value)) {
@@ -155,6 +155,11 @@ class DocPreprocessor {
 
 		for (let i = 0, l = columns.length; i < l; i++) {
 			columns[i] = this.preprocessNode(columns[i]);
+		}
+
+		if (node.snakingColumns && columns.length > 0) {
+			// all content is in the first column
+			node._snakingRTL = this.rtl ?? isListRTL(columns[0].stack || [columns[0]]);
 		}
 
 		return node;
