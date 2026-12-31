@@ -1,4 +1,4 @@
-/*! pdfmake-rtl v2.1.2, @license MIT, @link https://github.com/aysnet1/pdfmake-rtl#readme */
+/*! pdfmake-rtl v3.0.0, @license MIT, @link https://github.com/aysnet1/pdfmake-rtl#readme */
 (function webpackUniversalModuleDefinition(root, factory) {
 	if(typeof exports === 'object' && typeof module === 'object')
 		module.exports = factory();
@@ -3865,7 +3865,7 @@ if ( true && module && typeof module.exports !== 'undefined') {
 
 /***/ },
 
-/***/ 5968
+/***/ 9014
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
@@ -19614,8 +19614,9 @@ const well_known_symbol_namespaceFn = () => {
 };
 
 // EXTERNAL MODULE: ./node_modules/core-js/modules/es.array-buffer.slice.js
-const es_array_buffer_slice_namespaceFn = () => {
-	return __webpack_require__(9557);
+let es_array_buffer_slice;
+const es_array_buffer_slice_namespaceFn = (es_array_buffer_slice_uncached) => {
+	return es_array_buffer_slice_uncached ? __webpack_require__(9557) : es_array_buffer_slice || (es_array_buffer_slice = __webpack_require__(9557));
 };
 
 // MODULE: ./node_modules/core-js/modules/es.array.from.js
@@ -19853,8 +19854,9 @@ $({ target: 'Array', proto: true, forced: FORCED }, {
 });
 
 // EXTERNAL MODULE: ./node_modules/core-js/modules/es.data-view.js
-const es_data_view_namespaceFn = () => {
-	return __webpack_require__(3617);
+let es_data_view;
+const es_data_view_namespaceFn = (es_data_view_uncached) => {
+	return es_data_view_uncached ? __webpack_require__(3617) : es_data_view || (es_data_view = __webpack_require__(3617));
 };
 
 // MODULE: ./node_modules/core-js/modules/es.object.freeze.js
@@ -20045,18 +20047,21 @@ const es_string_replace_namespaceFn = (es_string_replace_uncached) => {
 };
 
 // EXTERNAL MODULE: ./node_modules/core-js/modules/es.typed-array.fill.js
-const es_typed_array_fill_namespaceFn = () => {
-	return __webpack_require__(8376);
+let es_typed_array_fill;
+const es_typed_array_fill_namespaceFn = (es_typed_array_fill_uncached) => {
+	return es_typed_array_fill_uncached ? __webpack_require__(8376) : es_typed_array_fill || (es_typed_array_fill = __webpack_require__(8376));
 };
 
 // EXTERNAL MODULE: ./node_modules/core-js/modules/es.typed-array.set.js
-const es_typed_array_set_namespaceFn = () => {
-	return __webpack_require__(6401);
+let es_typed_array_set;
+const es_typed_array_set_namespaceFn = (es_typed_array_set_uncached) => {
+	return es_typed_array_set_uncached ? __webpack_require__(6401) : es_typed_array_set || (es_typed_array_set = __webpack_require__(6401));
 };
 
 // EXTERNAL MODULE: ./node_modules/core-js/modules/es.typed-array.sort.js
-const es_typed_array_sort_namespaceFn = () => {
-	return __webpack_require__(2017);
+let es_typed_array_sort;
+const es_typed_array_sort_namespaceFn = (es_typed_array_sort_uncached) => {
+	return es_typed_array_sort_uncached ? __webpack_require__(2017) : es_typed_array_sort || (es_typed_array_sort = __webpack_require__(2017));
 };
 
 // MODULE: ./node_modules/core-js/modules/esnext.string.replace-all.js
@@ -22930,6 +22935,9 @@ class PDFDocument_PDFDocument extends (pdfkit_es_namespaceFn().A) {
 ;// ./node_modules/core-js/modules/es.array.from.js
 es_array_from_namespaceFn();
 
+;// ./node_modules/core-js/modules/es.object.from-entries.js
+es_object_from_entries_namespaceFn();
+
 ;// ./src/helpers/node.js
 
 function fontStringify(key, val) {
@@ -23054,530 +23062,141 @@ function getNodeMargin(node, styleStack) {
   }
   return margin;
 }
-;// ./node_modules/core-js/modules/es.array.splice.js
-es_array_splice_namespaceFn();
-
 ;// ./src/rtlUtils.js
-
-/**
- * RTL (Right-to-Left) utilities for handling Arabic, Persian (Farsi), and Urdu languages
- * Production-ready module for pdfmake RTL support
+/*
+ * Detection of right-to-left content. Order of characters is solved in bidi.js.
  */
 
-// Unicode ranges for Arabic script (includes Persian and Urdu characters)
-const ARABIC_RANGE = (/* unused pure expression or super */ null && ([[0x0600, 0x06FF],
-// Arabic block
-[0x0750, 0x077F],
-// Arabic Supplement
-[0x08A0, 0x08FF],
-// Arabic Extended-A
-[0xFB50, 0xFDFF],
-// Arabic Presentation Forms-A
-[0xFE70, 0xFEFF] // Arabic Presentation Forms-B
-]));
+// Arabic script (Arabic, Persian, Urdu, ...) with its digits and punctuation
+const ARABIC = /[\u0600-\u06FF\u0750-\u077F\u0870-\u08FF\uFB50-\uFDFF\uFE70-\uFEFC]/;
 
-// Unicode ranges for Persian (Farsi) specific characters
-const PERSIAN_RANGE = (/* unused pure expression or super */ null && ([[0x06A9, 0x06AF],
-// Persian Kaf, Gaf
-[0x06C0, 0x06C3],
-// Persian Heh, Marbuta variants
-[0x06CC, 0x06CE],
-// Persian Yeh variants
-[0x06D0, 0x06D5],
-// Persian Yeh Barree, Arabic-Indic digits
-[0x200C, 0x200D] // Zero Width Non-Joiner, Zero Width Joiner (used in Persian)
-]));
+// Arabic script and Hebrew
+const RTL = /[\u0590-\u06FF\u0750-\u077F\u0870-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;
+const LETTERS = /\p{L}/gu;
 
-// Unicode ranges for Urdu specific characters
-const URDU_RANGE = (/* unused pure expression or super */ null && ([[0x0679, 0x0679],
-// Urdu Tteh
-[0x067E, 0x067E],
-// Urdu Peh
-[0x0686, 0x0686],
-// Urdu Tcheh
-[0x0688, 0x0688],
-// Urdu Ddal
-[0x0691, 0x0691],
-// Urdu Rreh
-[0x0698, 0x0698],
-// Urdu Jeh
-[0x06A9, 0x06A9],
-// Urdu Keheh
-[0x06AF, 0x06AF],
-// Urdu Gaf
-[0x06BA, 0x06BA],
-// Urdu Noon Ghunna
-[0x06BE, 0x06BE],
-// Urdu Heh Doachashmee
-[0x06C1, 0x06C1],
-// Urdu Heh Goal
-[0x06D2, 0x06D2],
-// Urdu Yeh Barree
-[0x06D3, 0x06D3] // Urdu Yeh Barree with Hamza
-]));
-
-// Strong RTL characters (Arabic, Persian, Urdu)
-const RTL_CHARS = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\u200C-\u200D]/;
-
-// Strong LTR characters (Latin, etc.)
-const LTR_CHARS = /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]/;
+// table or list is right-to-left if at least this part of its cells or items is right-to-left
+const RTL_CONTENT_RATIO = 0.3;
 
 /**
- * Check if a character is in Arabic script (includes Persian and Urdu)
- * @param {string} char - Single character to check
- * @returns {boolean} - True if character is Arabic/Persian/Urdu
+ * @param {any} text
+ * @returns {boolean}
  */
-function isArabicChar(char) {
-  const code = char.charCodeAt(0);
-  return ARABIC_RANGE.some(range => code >= range[0] && code <= range[1]);
+function containsArabic(text) {
+  return typeof text === 'string' && ARABIC.test(text);
 }
 
 /**
- * Check if a character is in Persian (Farsi) script
- * @param {string} char - Single character to check
- * @returns {boolean} - True if character is Persian
- */
-function isPersianChar(char) {
-  const code = char.charCodeAt(0);
-  return PERSIAN_RANGE.some(range => code >= range[0] && code <= range[1]) || isArabicChar(char);
-}
-
-/**
- * Check if a character is in Urdu script
- * @param {string} char - Single character to check
- * @returns {boolean} - True if character is Urdu
- */
-function isUrduChar(char) {
-  const code = char.charCodeAt(0);
-  return URDU_RANGE.some(range => code >= range[0] && code <= range[1]) || isArabicChar(char);
-}
-
-/**
- * Check if a character requires RTL rendering
- * @param {string} char - Single character to check
- * @returns {boolean} - True if character requires RTL
- */
-function isRTLChar(char) {
-  return RTL_CHARS.test(char);
-}
-
-/**
- * Check if a character is strongly LTR
- * @param {string} char - Single character to check
- * @returns {boolean} - True if character is strongly LTR
- */
-function isLTRChar(char) {
-  return LTR_CHARS.test(char);
-}
-
-/**
- * Check if text contains any RTL characters
- * @param {string} text - Text to check
- * @returns {boolean} - True if text contains RTL characters
+ * @param {any} text
+ * @returns {boolean}
  */
 function containsRTL(text) {
-  if (!text || typeof text !== 'string') {
-    return false;
-  }
-  return RTL_CHARS.test(text);
+  return typeof text === 'string' && RTL.test(text);
 }
 
 /**
- * Determine the predominant text direction of a string
- * @param {string} text - Text to analyze
- * @returns {string} - 'rtl', 'ltr', or 'neutral'
+ * Text is right-to-left if it starts with a right-to-left letter or if most of its letters are right-to-left,
+ * so "استعمل pdfmake-rtl" is right-to-left and "The word سلام means peace" is left-to-right
+ *
+ * @param {any} text
+ * @returns {string} 'rtl', 'ltr' or 'neutral' if there are no letters
  */
 function getTextDirection(text) {
-  if (!text || typeof text !== 'string') {
+  const letters = typeof text === 'string' && text.match(LETTERS) || [];
+  if (letters.length === 0) {
     return 'neutral';
   }
-  let rtlCount = 0;
-  let ltrCount = 0;
-  for (let i = 0; i < text.length; i++) {
-    const char = text.charAt(i);
-    if (isRTLChar(char)) {
-      rtlCount++;
-    } else if (isLTRChar(char)) {
-      ltrCount++;
-    }
-  }
-
-  // If we have any strong directional characters
-  if (rtlCount > 0 || ltrCount > 0) {
-    if (rtlCount > ltrCount) {
-      return 'rtl';
-    } else if (ltrCount > rtlCount) {
-      return 'ltr';
-    } else {
-      // Equal counts - slight preference for RTL if both exist
-      return rtlCount > 0 ? 'rtl' : 'ltr';
-    }
-  }
-  return 'neutral';
+  const rtlCount = letters.filter(letter => RTL.test(letter)).length;
+  return RTL.test(letters[0]) || rtlCount > letters.length / 2 ? 'rtl' : 'ltr';
 }
 
 /**
- * Fix bracket directionality for RTL text
- * Only mirrors brackets that are in RTL context (adjacent to RTL characters)
- * Brackets next to numbers or LTR text are preserved (e.g. "1)" stays as "1)")
- * @param {string} text - Text to process
- * @returns {string} - Text with contextually mirrored brackets
+ * Text of the node without its nested structures (stack, columns, table, ...)
+ *
+ * @param {any} node
+ * @returns {string}
  */
-function fixArabicTextUsingReplace(text) {
-  if (!text || typeof text !== 'string') {
-    return text;
+function getNodeText(node) {
+  if (Array.isArray(node)) {
+    return node.map(getNodeText).join('');
   }
-
-  // Remove leading dot if present
-  if (text.startsWith('.')) {
-    text = text.slice(1);
+  if (node !== null && typeof node === 'object') {
+    return getNodeText(node.text);
   }
-  const DIGIT_OR_LTR = /[0-9A-Za-z\u00C0-\u024F\u1E00-\u1EFF]/;
-  const mirrorMap = {
-    '(': ')',
-    ')': '(',
-    '[': ']',
-    ']': '[',
-    '{': '}',
-    '}': '{',
-    '<': '>',
-    '>': '<'
-  };
-  const openBrackets = {
-    '(': ')',
-    '[': ']',
-    '{': '}',
-    '<': '>'
-  };
+  return node === undefined || node === null ? '' : String(node);
+}
 
-  // --- Pre-pass: find matched bracket pairs ---
-  // Any bracket that is part of a balanced open/close pair within the same
-  // text should NOT be mirrored, because the PDF engine will display them
-  // in visual order and mirroring would invert them.
-  let pairedIndices = new Set();
-  let stack = [];
-  for (let i = 0; i < text.length; i++) {
-    let ch = text[i];
-    if (openBrackets[ch] !== undefined) {
-      stack.push({
-        ch: ch,
-        idx: i
-      });
-    } else if (ch === ')' || ch === ']' || ch === '}' || ch === '>') {
-      // Find matching opening bracket on stack
-      for (let s = stack.length - 1; s >= 0; s--) {
-        if (openBrackets[stack[s].ch] === ch) {
-          pairedIndices.add(stack[s].idx);
-          pairedIndices.add(i);
-          stack.splice(s, 1);
-          break;
-        }
-      }
-    }
+/**
+ * @param {Array} body
+ * @returns {boolean}
+ */
+function isTableRTL(body) {
+  const cells = body.flatMap(row => Array.isArray(row) ? row : []);
+  const rtlCells = cells.filter(cell => containsRTL(getNodeText(cell)));
+  return cells.length > 0 && rtlCells.length / cells.length >= RTL_CONTENT_RATIO;
+}
+
+/**
+ * @param {Array} items
+ * @returns {boolean}
+ */
+function isListRTL(items) {
+  const texts = items.map(getNodeText).filter(text => text !== '');
+  const rtlTexts = texts.filter(containsRTL);
+  return texts.length > 0 && rtlTexts.length / texts.length >= RTL_CONTENT_RATIO;
+}
+
+// Arrays which are already reversed. The document definition can be processed more times: when it is used
+// for the next document, when header returns the same object for every page or because of pageBreakBefore.
+const reversedArrays = new WeakSet();
+
+/**
+ * @param {Array} source
+ * @param {Array} copy
+ * @returns {Array} copy, which is not reversed again if the source is already reversed
+ */
+function copyReversedState(source, copy) {
+  if (reversedArrays.has(source)) {
+    reversedArrays.add(copy);
   }
-  let result = '';
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (mirrorMap[ch] !== undefined) {
-      // If this bracket is part of a balanced pair, do NOT mirror it
-      if (pairedIndices.has(i)) {
-        result += ch;
-        continue;
-      }
-
-      // Find the previous non-space character
-      let prevChar = null;
-      for (let j = i - 1; j >= 0; j--) {
-        if (text[j] !== ' ') {
-          prevChar = text[j];
-          break;
-        }
-      }
-      // Find the next non-space character
-      let nextChar = null;
-      for (let j = i + 1; j < text.length; j++) {
-        if (text[j] !== ' ') {
-          nextChar = text[j];
-          break;
-        }
-      }
-
-      // If previous char is a digit or LTR letter, bracket belongs to it — don't mirror
-      // e.g. "1)" or "a)" — the bracket is part of numbering
-      if (prevChar && DIGIT_OR_LTR.test(prevChar)) {
-        result += ch;
-      }
-      // If next char is a digit or LTR letter and no RTL before, don't mirror
-      // e.g. "(Hello"
-      else if (!prevChar && nextChar && DIGIT_OR_LTR.test(nextChar)) {
-        result += ch;
-      }
-      // Otherwise mirror — bracket is in RTL context (unpaired bracket)
-      else {
-        result += mirrorMap[ch];
-      }
-    } else {
-      result += ch;
-    }
+  return copy;
+}
+const reverseOnce = (array, reverse) => {
+  if (!Array.isArray(array) || reversedArrays.has(array)) {
+    return array;
   }
+  const result = reverse(array);
+  reversedArrays.add(result);
   return result;
-}
+};
 
 /**
- * Apply RTL properties to a node
- * @param {object} node - Document node
- * @param {boolean} forceRTL - Force RTL regardless of content
- * @returns {object} - Node with RTL properties applied
+ * Cell with colSpan stays before its empty placeholders
+ *
+ * @param {Array} row
+ * @returns {Array}
  */
-function applyRTLToNode(node, forceRTL) {
-  if (forceRTL === void 0) {
-    forceRTL = false;
-  }
-  if (!node || typeof node !== 'object') {
-    return node;
-  }
-
-  // Determine if node should be RTL
-  let shouldBeRTL = forceRTL;
-  if (!forceRTL && node.text) {
-    const textStr = typeof node.text === 'string' ? node.text : Array.isArray(node.text) ? node.text.join('') : '';
-    shouldBeRTL = getTextDirection(textStr) === 'rtl';
-  }
-  if (shouldBeRTL) {
-    // Set structural RTL properties (alignment)
-    // Font is resolved later by TextInlines.measure with priority:
-    // item font > style font > defaultStyle font > auto-detect (Cairo for RTL, Roboto for LTR)
-    // Text shaping (bracket mirroring) is handled at render time in ElementWriter
-    if (!node.alignment) {
-      node.alignment = 'right';
-    }
-  }
-  return node;
-}
-
-/**
- * Process table for RTL layout
- * @param {object} tableNode - Table definition object
- * @param {boolean} forceRTL - Force RTL layout
- * @returns {object} - Processed table node
- */
-/**
- * Reverse a table row for RTL layout, correctly handling colSpan groups.
- * A colSpan cell and its trailing empty placeholders ({}) are kept together
- * as a single logical group and reversed as a unit.
- * @param {Array} row - Table row array
- * @returns {Array} - Reversed row
- */
-function reverseTableRow(row) {
-  // Build logical groups: each group is either a single cell or a colSpan cell + its placeholders
-  let groups = [];
-  let i = 0;
-  while (i < row.length) {
-    let cell = row[i];
-    let span = cell && typeof cell === 'object' && cell.colSpan && cell.colSpan > 1 ? cell.colSpan : 1;
-    let group = row.slice(i, i + span);
-    groups.push(group);
+const reverseRow = row => {
+  const groups = [];
+  for (let i = 0; i < row.length;) {
+    const span = row[i] && row[i].colSpan > 1 ? row[i].colSpan : 1;
+    groups.push(row.slice(i, i + span));
     i += span;
   }
-  // Reverse the groups, then flatten back to a single array
-  groups.reverse();
-  let result = [];
-  for (let g = 0; g < groups.length; g++) {
-    for (let k = 0; k < groups[g].length; k++) {
-      result.push(groups[g][k]);
-    }
-  }
-  return result;
-}
-function processRTLTable(tableNode, forceRTL) {
-  if (forceRTL === void 0) {
-    forceRTL = false;
-  }
-  if (!tableNode || !tableNode.table || !tableNode.table.body) {
-    return tableNode;
-  }
-
-  // Support rtl: true directly on the table object: table: { rtl: true, body: [...] }
-  // This forces RTL layout regardless of content detection
-  if (tableNode.table.rtl === true) {
-    forceRTL = true;
-  }
-
-  // Determine if table should be RTL
-  let shouldBeRTL = forceRTL;
-  if (!forceRTL) {
-    // Auto-detect based on content
-    let rtlCellCount = 0;
-    let totalCells = 0;
-    tableNode.table.body.forEach(row => {
-      if (Array.isArray(row)) {
-        row.forEach(cell => {
-          totalCells++;
-          const cellText = typeof cell === 'string' ? cell : cell && cell.text ? typeof cell.text === 'string' ? cell.text : String(cell.text) : '';
-          if (containsRTL(cellText)) {
-            rtlCellCount++;
-          }
-        });
-      }
-    });
-
-    // If more than 30% of cells contain RTL content, treat as RTL table
-    shouldBeRTL = totalCells > 0 && rtlCellCount / totalCells >= 0.3;
-  }
-  if (shouldBeRTL) {
-    // Mark the table as RTL for the drawing phase (TableProcessor uses this)
-    tableNode.table._rtl = true;
-
-    // Reverse table columns for RTL layout, handling colSpan correctly
-    tableNode.table.body = tableNode.table.body.map(row => {
-      if (Array.isArray(row)) {
-        return reverseTableRow(row);
-      }
-      return row;
-    });
-
-    // Reverse widths if defined
-    if (tableNode.table.widths && Array.isArray(tableNode.table.widths)) {
-      tableNode.table.widths = tableNode.table.widths.slice().reverse();
-    }
-
-    // Apply RTL properties to cells (skip empty span placeholders)
-    tableNode.table.body = tableNode.table.body.map(row => {
-      if (Array.isArray(row)) {
-        return row.map(cell => {
-          // Convert string cells to objects so we can set alignment
-          if (typeof cell === 'string') {
-            return {
-              text: cell,
-              alignment: 'right'
-            };
-          }
-          // Skip null/undefined
-          if (!cell || typeof cell !== 'object') return cell;
-          // Skip empty span placeholders {} — they must stay empty for colSpan/rowSpan
-          if (Object.keys(cell).length === 0) return cell;
-          // Skip cells that are only span markers (e.g. {_span: true})
-          if (cell._span) return cell;
-          return applyRTLToNode(cell, true);
-        });
-      }
-      return row;
-    });
-  }
-  return tableNode;
-}
+  return groups.reverse().flat();
+};
 
 /**
- * Process list items for RTL support
- * @param {Array} listItems - ul/ol content
- * @param {boolean} forceRTL - Force RTL layout
- * @returns {Array} - Processed list
+ * Reverses columns of the table
+ *
+ * @param {object} table
  */
-function processRTLList(listItems, forceRTL) {
-  if (forceRTL === void 0) {
-    forceRTL = false;
-  }
-  if (!listItems || !Array.isArray(listItems)) {
-    return listItems;
-  }
-  return listItems.map(item => {
-    if (typeof item === 'string') {
-      const shouldBeRTL = forceRTL || getTextDirection(item) === 'rtl';
-      if (shouldBeRTL) {
-        return {
-          text: item,
-          alignment: 'right'
-        };
-      }
-      return item;
-    }
-    if (typeof item === 'object') {
-      const shouldBeRTL = forceRTL || item.text && getTextDirection(String(item.text)) === 'rtl';
-      if (shouldBeRTL) {
-        item = applyRTLToNode(item, true);
-      }
-
-      // Process nested lists recursively
-      if (item.ul) {
-        item.ul = processRTLList(item.ul, forceRTL);
-      }
-      if (item.ol) {
-        item.ol = processRTLList(item.ol, forceRTL);
-      }
-    }
-    return item;
-  });
+function reverseTableColumns(table) {
+  table.body = table.body.map(row => reverseOnce(row, reverseRow));
+  table.widths = reverseOnce(table.widths, widths => widths.slice().reverse());
 }
-
-/**
- * Process document element for RTL support
- * @param {any} element - Document element
- * @param {boolean} forceRTL - Force RTL layout
- * @returns {any} - Processed element
- */
-function processRTLElement(element, forceRTL) {
-  if (forceRTL === void 0) {
-    forceRTL = false;
-  }
-  if (!element) {
-    return element;
-  }
-
-  // Handle arrays
-  if (Array.isArray(element)) {
-    return element.map(item => processRTLElement(item, forceRTL));
-  }
-
-  // Handle strings
-  if (typeof element === 'string') {
-    const shouldBeRTL = forceRTL || getTextDirection(element) === 'rtl';
-    if (shouldBeRTL) {
-      return {
-        text: element,
-        alignment: 'right'
-      };
-    }
-    return element;
-  }
-
-  // Handle objects
-  if (typeof element === 'object') {
-    // Check for explicit rtl property
-    const elementForceRTL = element.rtl === true || forceRTL;
-
-    // Process text nodes
-    if (element.text !== undefined) {
-      element = applyRTLToNode(element, elementForceRTL);
-    }
-
-    // Process tables
-    if (element.table) {
-      element = processRTLTable(element, elementForceRTL);
-    }
-
-    // Process lists
-    if (element.ul) {
-      element.ul = processRTLList(element.ul, elementForceRTL);
-    }
-    if (element.ol) {
-      element.ol = processRTLList(element.ol, elementForceRTL);
-    }
-
-    // Process columns
-    if (element.columns && Array.isArray(element.columns)) {
-      element.columns = element.columns.map(col => processRTLElement(col, elementForceRTL));
-    }
-
-    // Process stack
-    if (element.stack && Array.isArray(element.stack)) {
-      element.stack = element.stack.map(item => processRTLElement(item, elementForceRTL));
-    }
-  }
-  return element;
-}
-
 ;// ./src/DocPreprocessor.js
 /* provided dependency */ var DocPreprocessor_Buffer = __webpack_require__(783).Buffer;
+
 
 
 
@@ -23595,25 +23214,49 @@ const convertValueToString = value => {
 
   return value;
 };
+
+/**
+ * Copy of the node without properties calculated by the library
+ *
+ * @param {any} value
+ * @returns {any}
+ */
+const cloneNode = value => {
+  if (Array.isArray(value)) {
+    return copyReversedState(value, value.map(cloneNode));
+  }
+  if (value === null || typeof value !== 'object' || Object.getPrototypeOf(value) !== Object.prototype) {
+    return value;
+  }
+  return Object.fromEntries(Object.entries(value).filter(_ref => {
+    let key = _ref[0];
+    return !key.startsWith('_') && key !== 'positions';
+  }).map(_ref2 => {
+    let key = _ref2[0],
+      item = _ref2[1];
+    return [key, cloneNode(item)];
+  }));
+};
 class DocPreprocessor {
+  constructor() {
+    this.processedNodes = new Set();
+    this.rtl = null;
+  }
   preprocessDocument(docStructure) {
     this.parentNode = null;
     this.tocs = [];
     this.nodeReferences = [];
+    this.processedNodes = new Set();
+    this.rtl = null; // property "rtl" of the closest parent node
 
-    // Check if RTL is enabled at document level
-    const documentRTL = docStructure.rtl === true;
-
-    // Process content for RTL if enabled
-    if (documentRTL && docStructure.content) {
-      docStructure.content = processRTLElement(docStructure.content, true);
-    }
     return this.preprocessNode(docStructure, true);
   }
   preprocessBlock(node) {
     this.parentNode = null;
     this.tocs = [];
     this.nodeReferences = [];
+    this.processedNodes = new Set();
+    this.rtl = null; // property "rtl" of the closest parent node
     return this.preprocessNode(node);
   }
   preprocessNode(node, isSectionAllowed) {
@@ -23634,19 +23277,20 @@ class DocPreprocessor {
       // cast value in text property
       node.text = convertValueToString(node.text);
     }
-
-    // Apply RTL processing if rtl property is set on this node
-    if (node && typeof node === 'object' && node.rtl === true) {
-      node = processRTLElement(node, true);
+    if (this.processedNodes.has(node)) {
+      // the same object is used more times in the document
+      node = cloneNode(node);
     }
-    // Auto-detect RTL for text nodes without explicit rtl property
-    else if (node && typeof node === 'object' && node.text && typeof node.text === 'string' && containsRTL(node.text) && !node.rtl) {
-      node = applyRTLToNode(node, false);
+    this.processedNodes.add(node);
+    const parentRTL = this.rtl;
+    if (typeof node.rtl === 'boolean') {
+      this.rtl = node.rtl;
     }
-    // Auto-detect RTL for table nodes - reverse columns if table has RTL content
-    else if (node && typeof node === 'object' && node.table && !node.rtl) {
-      node = processRTLTable(node);
-    }
+    node = this.preprocessNodeByType(node, isSectionAllowed);
+    this.rtl = parentRTL;
+    return node;
+  }
+  preprocessNodeByType(node, isSectionAllowed) {
     if (node.section) {
       if (!isSectionAllowed) {
         throw new Error(`Incorrect document structure, section node is only allowed at the root level of document structure: ${stringifyNode(node)}`);
@@ -23708,6 +23352,13 @@ class DocPreprocessor {
     return node;
   }
   preprocessTable(node) {
+    const table = node.table;
+    const isRTL = typeof table.rtl === 'boolean' ? table.rtl : this.rtl ?? isTableRTL(table.body);
+    node._rtl = isRTL;
+    table._rtl = isRTL;
+    if (isRTL) {
+      reverseTableColumns(table);
+    }
     let col;
     let row;
     let cols;
@@ -25599,7 +25250,1506 @@ class TextBreaker {
   }
 }
 /* harmony default export */ const src_TextBreaker = (TextBreaker);
+;// ./node_modules/core-js/modules/es.array.splice.js
+es_array_splice_namespaceFn();
+
+;// EXTERNAL MODULE: ./node_modules/core-js/modules/es.array-buffer.slice.js
+es_array_buffer_slice_namespaceFn();
+
+;// EXTERNAL MODULE: ./node_modules/core-js/modules/es.data-view.js
+es_data_view_namespaceFn();
+
+;// EXTERNAL MODULE: ./node_modules/core-js/modules/es.typed-array.fill.js
+es_typed_array_fill_namespaceFn();
+
+;// EXTERNAL MODULE: ./node_modules/core-js/modules/es.typed-array.set.js
+es_typed_array_set_namespaceFn();
+
+;// EXTERNAL MODULE: ./node_modules/core-js/modules/es.typed-array.sort.js
+es_typed_array_sort_namespaceFn();
+
+;// ./node_modules/core-js/modules/es.object.freeze.js
+es_object_freeze_namespaceFn();
+
+;// ./src/3rd-party/bidi-js/bidi.js
+
+
+
+
+
+
+function bidiFactory() {
+  var bidi = function (exports) {
+    // Bidi character types data, auto generated
+    var DATA = {
+      "R": "13k,1a,2,3,3,2+1j,ch+16,a+1,5+2,2+n,5,a,4,6+16,4+3,h+1b,4mo,179q,2+9,2+11,2i9+7y,2+68,4,3+4,5+13,4+3,2+4k,3+29,8+cf,1t+7z,w+17,3+3m,1t+3z,16o1+5r,8+30,8+mc,29+1r,29+4v,75+73",
+      "EN": "1c+9,3d+1,6,187+9,513,4+5,7+9,sf+j,175h+9,qw+q,161f+1d,4xt+a,25i+9",
+      "ES": "17,2,6dp+1,f+1,av,16vr,mx+1,4o,2",
+      "ET": "z+2,3h+3,b+1,ym,3e+1,2o,p4+1,8,6u,7c,g6,1wc,1n9+4,30+1b,2n,6d,qhx+1,h0m,a+1,49+2,63+1,4+1,6bb+3,12jj",
+      "AN": "16o+5,2j+9,2+1,35,ed,1ff2+9,87+u",
+      "CS": "18,2+1,b,2u,12k,55v,l,17v0,2,3,53,2+1,b",
+      "B": "a,3,f+2,2v,690",
+      "S": "9,2,k",
+      "WS": "c,k,4f4,1vk+a,u,1j,335",
+      "ON": "x+1,4+4,h+5,r+5,r+3,z,5+3,2+1,2+1,5,2+2,3+4,o,w,ci+1,8+d,3+d,6+8,2+g,39+1,9,6+1,2,33,b8,3+1,3c+1,7+1,5r,b,7h+3,sa+5,2,3i+6,jg+3,ur+9,2v,ij+1,9g+9,7+a,8m,4+1,49+x,14u,2+2,c+2,e+2,e+2,e+1,i+n,e+e,2+p,u+2,e+2,36+1,2+3,2+1,b,2+2,6+5,2,2,2,h+1,5+4,6+3,3+f,16+2,5+3l,3+81,1y+p,2+40,q+a,m+13,2r+ch,2+9e,75+hf,3+v,2+2w,6e+5,f+6,75+2a,1a+p,2+2g,d+5x,r+b,6+3,4+o,g,6+1,6+2,2k+1,4,2j,5h+z,1m+1,1e+f,t+2,1f+e,d+3,4o+3,2s+1,w,535+1r,h3l+1i,93+2,2s,b+1,3l+x,2v,4g+3,21+3,kz+1,g5v+1,5a,j+9,n+v,2,3,2+8,2+1,3+2,2,3,46+1,4+4,h+5,r+5,r+a,3h+2,4+6,b+4,78,1r+24,4+c,4,1hb,ey+6,103+j,16j+c,1ux+7,5+g,fsh,jdq+1t,4,57+2e,p1,1m,1m,1m,1m,4kt+1,7j+17,5+2r,d+e,3+e,2+e,2+10,m+4,w,1n+5,1q,4z+5,4b+rb,9+c,4+c,4+37,d+2g,8+b,l+b,5+1j,9+9,7+13,9+t,3+1,27+3c,2+29,2+3q,d+d,3+4,4+2,6+6,a+o,8+6,a+2,e+6,16+42,2+1i",
+      "BN": "0+8,6+d,2s+5,2+p,e,4m9,1kt+2,2b+5,5+5,17q9+v,7k,6p+8,6+1,119d+3,440+7,96s+1,1ekf+1,1ekf+1,1ekf+1,1ekf+1,1ekf+1,1ekf+1,1ekf+1,1ekf+1,1ekf+1,1ekf+1,1ekf+1,1ekf+75,6p+2rz,1ben+1,1ekf+1,1ekf+1",
+      "NSM": "lc+33,7o+6,7c+18,2,2+1,2+1,2,21+a,1d+k,h,2u+6,3+5,3+1,2+3,10,v+q,2k+a,1n+8,a,p+3,2+8,2+2,2+4,18+2,3c+e,2+v,1k,2,5+7,5,4+6,b+1,u,1n,5+3,9,l+1,r,3+1,1m,5+1,5+1,3+2,4,v+1,4,c+1,1m,5+4,2+1,5,l+1,n+5,2,1n,3,2+3,9,8+1,c+1,v,1q,d,1f,4,1m+2,6+2,2+3,8+1,c+1,u,1n,g+1,l+1,t+1,1m+1,5+3,9,l+1,u,21,8+2,2,2j,3+6,d+7,2r,3+8,c+5,23+1,s,2,2,1k+d,2+4,2+1,6+a,2+z,a,2v+3,2+5,2+1,3+1,q+1,5+2,h+3,e,3+1,7,g,jk+2,qb+2,u+2,u+1,v+1,1t+1,2+6,9,3+a,a,1a+2,3c+1,z,3b+2,5+1,a,7+2,64+1,3,1n,2+6,2,2,3+7,7+9,3,1d+g,1s+3,1d,2+4,2,6,15+8,d+1,x+3,3+1,2+2,1l,2+1,4,2+2,1n+7,3+1,49+2,2+c,2+6,5,7,4+1,5j+1l,2+4,k1+w,2db+2,3y,2p+v,ff+3,30+1,n9x+3,2+9,x+1,29+1,7l,4,5,q+1,6,48+1,r+h,e,13+7,q+a,1b+2,1d,3+3,3+1,14,1w+5,3+1,3+1,d,9,1c,1g,2+2,3+1,6+1,2,17+1,9,6n,3,5,fn5,ki+f,h+f,r2,6b,46+4,1af+2,2+1,6+3,15+2,5,4m+1,fy+3,as+1,4a+a,4x,1j+e,1l+2,1e+3,3+1,1y+2,11+4,2+7,1r,d+1,1h+8,b+3,3,2o+2,3,2+1,7,4h,4+7,m+1,1m+1,4,12+6,4+4,5g+7,3+2,2,o,2d+5,2,5+1,2+1,6n+3,7+1,2+1,s+1,2e+7,3,2+1,2z,2,3+5,2,2u+2,3+3,2+4,78+8,2+1,75+1,2,5,41+3,3+1,5,x+5,3+1,15+5,3+3,9,a+5,3+2,1b+c,2+1,bb+6,2+5,2d+l,3+6,2+1,2+1,3f+5,4,2+1,2+6,2,21+1,4,2,9o+1,f0c+4,1o+6,t5,1s+3,2a,f5l+1,43t+2,i+7,3+6,v+3,45+2,1j0+1i,5+1d,9,f,n+4,2+e,11t+6,2+g,3+6,2+1,2+4,7a+6,c6+3,15t+6,32+6,gzhy+6n",
+      "AL": "16w,3,2,e+1b,z+2,2+2s,g+1,8+1,b+m,2+t,s+2i,c+e,4h+f,1d+1e,1bwe+dp,3+3z,x+c,2+1,35+3y,2rm+z,5+7,b+5,dt+l,c+u,17nl+27,1t+27,4x+6n,3+d",
+      "LRO": "6ct",
+      "RLO": "6cu",
+      "LRE": "6cq",
+      "RLE": "6cr",
+      "PDF": "6cs",
+      "LRI": "6ee",
+      "RLI": "6ef",
+      "FSI": "6eg",
+      "PDI": "6eh"
+    };
+    var TYPES = {};
+    var TYPES_TO_NAMES = {};
+    TYPES.L = 1; //L is the default
+    TYPES_TO_NAMES[1] = 'L';
+    Object.keys(DATA).forEach(function (type, i) {
+      TYPES[type] = 1 << i + 1;
+      TYPES_TO_NAMES[TYPES[type]] = type;
+    });
+    Object.freeze(TYPES);
+    var ISOLATE_INIT_TYPES = TYPES.LRI | TYPES.RLI | TYPES.FSI;
+    var STRONG_TYPES = TYPES.L | TYPES.R | TYPES.AL;
+    var NEUTRAL_ISOLATE_TYPES = TYPES.B | TYPES.S | TYPES.WS | TYPES.ON | TYPES.FSI | TYPES.LRI | TYPES.RLI | TYPES.PDI;
+    var BN_LIKE_TYPES = TYPES.BN | TYPES.RLE | TYPES.LRE | TYPES.RLO | TYPES.LRO | TYPES.PDF;
+    var TRAILING_TYPES = TYPES.S | TYPES.WS | TYPES.B | ISOLATE_INIT_TYPES | TYPES.PDI | BN_LIKE_TYPES;
+    var map = null;
+    function parseData() {
+      if (!map) {
+        //const start = performance.now()
+        map = new Map();
+        var start = 0;
+        for (var type in DATA) {
+          if (DATA.hasOwnProperty(type)) {
+            var segments = DATA[type];
+            var temp = '';
+            var end = void 0;
+            var state = false;
+            var lastCode = 0;
+            for (var i = 0; i <= segments.length + 1; i += 1) {
+              var char = segments[i];
+              if (char !== ',' && i !== segments.length) {
+                if (char === '+') {
+                  state = true;
+                  lastCode = start = lastCode + parseInt(temp, 36);
+                  temp = '';
+                } else {
+                  temp += char;
+                }
+              } else {
+                if (!state) {
+                  lastCode = start = lastCode + parseInt(temp, 36);
+                  end = start;
+                } else {
+                  end = start + parseInt(temp, 36);
+                }
+                state = false;
+                temp = '';
+                lastCode = end;
+                for (var j = start; j < end + 1; j += 1) {
+                  map.set(j, TYPES[type]);
+                }
+              }
+            }
+          }
+        }
+        //console.log(`char types parsed in ${performance.now() - start}ms`)
+      }
+    }
+
+    /**
+     * @param {string} char
+     * @return {number}
+     */
+    function getBidiCharType(char) {
+      parseData();
+      return map.get(char.codePointAt(0)) || TYPES.L;
+    }
+
+    /**
+     * Get Bidi Character Type Name
+     * @param {string} char
+     * @returns { "L" | "R" | "EN" | "ES" | "ET" | "AN" | "CS" | "B" | "S" | "WS" | "ON" | "BN" | "NSM" | "AL" | "LRO" | "RLO" | "LRE" | "RLE" | "PDF" | "LRI" | "RLI" | "FSI" | "PDI" }
+     */
+    function getBidiCharTypeName(char) {
+      return TYPES_TO_NAMES[getBidiCharType(char)];
+    }
+
+    // Bidi bracket pairs data, auto generated
+    var data$1 = {
+      "pairs": "14>1,1e>2,u>2,2wt>1,1>1,1ge>1,1wp>1,1j>1,f>1,hm>1,1>1,u>1,u6>1,1>1,+5,28>1,w>1,1>1,+3,b8>1,1>1,+3,1>3,-1>-1,3>1,1>1,+2,1s>1,1>1,x>1,th>1,1>1,+2,db>1,1>1,+3,3>1,1>1,+2,14qm>1,1>1,+1,4q>1,1e>2,u>2,2>1,+1",
+      "canonical": "6f1>-6dx,6dy>-6dx,6ec>-6ed,6ee>-6ed,6ww>2jj,-2ji>2jj,14r4>-1e7l,1e7m>-1e7l,1e7m>-1e5c,1e5d>-1e5b,1e5c>-14qx,14qy>-14qx,14vn>-1ecg,1ech>-1ecg,1edu>-1ecg,1eci>-1ecg,1eda>-1ecg,1eci>-1ecg,1eci>-168q,168r>-168q,168s>-14ye,14yf>-14ye"
+    };
+
+    /**
+     * Parses an string that holds encoded codepoint mappings, e.g. for bracket pairs or
+     * mirroring characters, as encoded by scripts/generateBidiData.js. Returns an object
+     * holding the `map`, and optionally a `reverseMap` if `includeReverse:true`.
+     * @param {string} encodedString
+     * @param {boolean} includeReverse - true if you want reverseMap in the output
+     * @return {{map: Map<number, number>, reverseMap?: Map<number, number>}}
+     */
+    function parseCharacterMap(encodedString, includeReverse) {
+      var radix = 36;
+      var lastCode = 0;
+      var map = new Map();
+      var reverseMap = includeReverse && new Map();
+      var prevPair;
+      encodedString.split(',').forEach(function visit(entry) {
+        if (entry.indexOf('+') !== -1) {
+          for (var i = +entry; i--;) {
+            visit(prevPair);
+          }
+        } else {
+          prevPair = entry;
+          var ref = entry.split('>');
+          var a = ref[0];
+          var b = ref[1];
+          a = String.fromCodePoint(lastCode += parseInt(a, radix));
+          b = String.fromCodePoint(lastCode += parseInt(b, radix));
+          map.set(a, b);
+          includeReverse && reverseMap.set(b, a);
+        }
+      });
+      return {
+        map: map,
+        reverseMap: reverseMap
+      };
+    }
+    var openToClose, closeToOpen, canonical;
+    function parse$1() {
+      if (!openToClose) {
+        //const start = performance.now()
+        var ref = parseCharacterMap(data$1.pairs, true);
+        var map = ref.map;
+        var reverseMap = ref.reverseMap;
+        openToClose = map;
+        closeToOpen = reverseMap;
+        canonical = parseCharacterMap(data$1.canonical, false).map;
+        //console.log(`brackets parsed in ${performance.now() - start}ms`)
+      }
+    }
+
+    /**
+     * Get the opening bracket character corresponding to a given closing bracket character.
+     * @param {string} char
+     * @returns {string | null}
+     */
+    function openingToClosingBracket(char) {
+      parse$1();
+      return openToClose.get(char) || null;
+    }
+
+    /**
+     * Get the closing bracket character corresponding to a given opening bracket character.
+     * @param {string} char
+     * @returns {string | null}
+     */
+    function closingToOpeningBracket(char) {
+      parse$1();
+      return closeToOpen.get(char) || null;
+    }
+
+    /**
+     * Retrieves the canonical form of a bracket character.
+     * @param {string} char
+     * @returns {string | null}
+     */
+    function getCanonicalBracket(char) {
+      parse$1();
+      return canonical.get(char) || null;
+    }
+
+    // Local type aliases
+    var TYPE_L = TYPES.L;
+    var TYPE_R = TYPES.R;
+    var TYPE_EN = TYPES.EN;
+    var TYPE_ES = TYPES.ES;
+    var TYPE_ET = TYPES.ET;
+    var TYPE_AN = TYPES.AN;
+    var TYPE_CS = TYPES.CS;
+    var TYPE_B = TYPES.B;
+    var TYPE_S = TYPES.S;
+    var TYPE_ON = TYPES.ON;
+    var TYPE_BN = TYPES.BN;
+    var TYPE_NSM = TYPES.NSM;
+    var TYPE_AL = TYPES.AL;
+    var TYPE_LRO = TYPES.LRO;
+    var TYPE_RLO = TYPES.RLO;
+    var TYPE_LRE = TYPES.LRE;
+    var TYPE_RLE = TYPES.RLE;
+    var TYPE_PDF = TYPES.PDF;
+    var TYPE_LRI = TYPES.LRI;
+    var TYPE_RLI = TYPES.RLI;
+    var TYPE_FSI = TYPES.FSI;
+    var TYPE_PDI = TYPES.PDI;
+
+    /**
+     * @typedef {object} GetEmbeddingLevelsResult
+     * @property {{start: number, end: number, level: number}[]} paragraphs
+     * @property {Uint8Array} levels
+     */
+
+    /**
+     * This function applies the Bidirectional Algorithm to a string, returning the resolved embedding levels
+     * in a single Uint8Array plus a list of objects holding each paragraph's start and end indices and resolved
+     * base embedding level.
+     *
+     * @param {string} string - The input string
+     * @param {"ltr"|"rtl"|"auto"} [baseDirection] - Use "ltr" or "rtl" to force a base paragraph direction,
+     *        otherwise a direction will be chosen automatically from each paragraph's contents.
+     * @return {GetEmbeddingLevelsResult}
+     */
+    function getEmbeddingLevels(string, baseDirection) {
+      var MAX_DEPTH = 125;
+
+      // Start by mapping all characters to their unicode type, as a bitmask integer
+      var charTypes = new Uint32Array(string.length);
+      for (var i = 0; i < string.length; i++) {
+        charTypes[i] = getBidiCharType(string[i]);
+      }
+      var charTypeCounts = new Map(); //will be cleared at start of each paragraph
+      function changeCharType(i, type) {
+        var oldType = charTypes[i];
+        charTypes[i] = type;
+        charTypeCounts.set(oldType, charTypeCounts.get(oldType) - 1);
+        if (oldType & NEUTRAL_ISOLATE_TYPES) {
+          charTypeCounts.set(NEUTRAL_ISOLATE_TYPES, charTypeCounts.get(NEUTRAL_ISOLATE_TYPES) - 1);
+        }
+        charTypeCounts.set(type, (charTypeCounts.get(type) || 0) + 1);
+        if (type & NEUTRAL_ISOLATE_TYPES) {
+          charTypeCounts.set(NEUTRAL_ISOLATE_TYPES, (charTypeCounts.get(NEUTRAL_ISOLATE_TYPES) || 0) + 1);
+        }
+      }
+      var embedLevels = new Uint8Array(string.length);
+      var isolationPairs = new Map(); //init->pdi and pdi->init
+
+      // === 3.3.1 The Paragraph Level ===
+      // 3.3.1 P1: Split the text into paragraphs
+      var paragraphs = []; // [{start, end, level}, ...]
+      var paragraph = null;
+      for (var i$1 = 0; i$1 < string.length; i$1++) {
+        if (!paragraph) {
+          paragraphs.push(paragraph = {
+            start: i$1,
+            end: string.length - 1,
+            // 3.3.1 P2-P3: Determine the paragraph level
+            level: baseDirection === 'rtl' ? 1 : baseDirection === 'ltr' ? 0 : determineAutoEmbedLevel(i$1, false)
+          });
+        }
+        if (charTypes[i$1] & TYPE_B) {
+          paragraph.end = i$1;
+          paragraph = null;
+        }
+      }
+      var FORMATTING_TYPES = TYPE_RLE | TYPE_LRE | TYPE_RLO | TYPE_LRO | ISOLATE_INIT_TYPES | TYPE_PDI | TYPE_PDF | TYPE_B;
+      var nextEven = function (n) {
+        return n + (n & 1 ? 1 : 2);
+      };
+      var nextOdd = function (n) {
+        return n + (n & 1 ? 2 : 1);
+      };
+
+      // Everything from here on will operate per paragraph.
+      for (var paraIdx = 0; paraIdx < paragraphs.length; paraIdx++) {
+        paragraph = paragraphs[paraIdx];
+        var statusStack = [{
+          _level: paragraph.level,
+          _override: 0,
+          //0=neutral, 1=L, 2=R
+          _isolate: 0 //bool
+        }];
+        var stackTop = void 0;
+        var overflowIsolateCount = 0;
+        var overflowEmbeddingCount = 0;
+        var validIsolateCount = 0;
+        charTypeCounts.clear();
+
+        // === 3.3.2 Explicit Levels and Directions ===
+        for (var i$2 = paragraph.start; i$2 <= paragraph.end; i$2++) {
+          var charType = charTypes[i$2];
+          stackTop = statusStack[statusStack.length - 1];
+
+          // Set initial counts
+          charTypeCounts.set(charType, (charTypeCounts.get(charType) || 0) + 1);
+          if (charType & NEUTRAL_ISOLATE_TYPES) {
+            charTypeCounts.set(NEUTRAL_ISOLATE_TYPES, (charTypeCounts.get(NEUTRAL_ISOLATE_TYPES) || 0) + 1);
+          }
+
+          // Explicit Embeddings: 3.3.2 X2 - X3
+          if (charType & FORMATTING_TYPES) {
+            //prefilter all formatters
+            if (charType & (TYPE_RLE | TYPE_LRE)) {
+              embedLevels[i$2] = stackTop._level; // 5.2
+              var level = (charType === TYPE_RLE ? nextOdd : nextEven)(stackTop._level);
+              if (level <= MAX_DEPTH && !overflowIsolateCount && !overflowEmbeddingCount) {
+                statusStack.push({
+                  _level: level,
+                  _override: 0,
+                  _isolate: 0
+                });
+              } else if (!overflowIsolateCount) {
+                overflowEmbeddingCount++;
+              }
+            }
+
+            // Explicit Overrides: 3.3.2 X4 - X5
+            else if (charType & (TYPE_RLO | TYPE_LRO)) {
+              embedLevels[i$2] = stackTop._level; // 5.2
+              var level$1 = (charType === TYPE_RLO ? nextOdd : nextEven)(stackTop._level);
+              if (level$1 <= MAX_DEPTH && !overflowIsolateCount && !overflowEmbeddingCount) {
+                statusStack.push({
+                  _level: level$1,
+                  _override: charType & TYPE_RLO ? TYPE_R : TYPE_L,
+                  _isolate: 0
+                });
+              } else if (!overflowIsolateCount) {
+                overflowEmbeddingCount++;
+              }
+            }
+
+            // Isolates: 3.3.2 X5a - X5c
+            else if (charType & ISOLATE_INIT_TYPES) {
+              // X5c - FSI becomes either RLI or LRI
+              if (charType & TYPE_FSI) {
+                charType = determineAutoEmbedLevel(i$2 + 1, true) === 1 ? TYPE_RLI : TYPE_LRI;
+              }
+              embedLevels[i$2] = stackTop._level;
+              if (stackTop._override) {
+                changeCharType(i$2, stackTop._override);
+              }
+              var level$2 = (charType === TYPE_RLI ? nextOdd : nextEven)(stackTop._level);
+              if (level$2 <= MAX_DEPTH && overflowIsolateCount === 0 && overflowEmbeddingCount === 0) {
+                validIsolateCount++;
+                statusStack.push({
+                  _level: level$2,
+                  _override: 0,
+                  _isolate: 1,
+                  _isolInitIndex: i$2
+                });
+              } else {
+                overflowIsolateCount++;
+              }
+            }
+
+            // Terminating Isolates: 3.3.2 X6a
+            else if (charType & TYPE_PDI) {
+              if (overflowIsolateCount > 0) {
+                overflowIsolateCount--;
+              } else if (validIsolateCount > 0) {
+                overflowEmbeddingCount = 0;
+                while (!statusStack[statusStack.length - 1]._isolate) {
+                  statusStack.pop();
+                }
+                // Add to isolation pairs bidirectional mapping:
+                var isolInitIndex = statusStack[statusStack.length - 1]._isolInitIndex;
+                if (isolInitIndex != null) {
+                  isolationPairs.set(isolInitIndex, i$2);
+                  isolationPairs.set(i$2, isolInitIndex);
+                }
+                statusStack.pop();
+                validIsolateCount--;
+              }
+              stackTop = statusStack[statusStack.length - 1];
+              embedLevels[i$2] = stackTop._level;
+              if (stackTop._override) {
+                changeCharType(i$2, stackTop._override);
+              }
+            }
+
+            // Terminating Embeddings and Overrides: 3.3.2 X7
+            else if (charType & TYPE_PDF) {
+              if (overflowIsolateCount === 0) {
+                if (overflowEmbeddingCount > 0) {
+                  overflowEmbeddingCount--;
+                } else if (!stackTop._isolate && statusStack.length > 1) {
+                  statusStack.pop();
+                  stackTop = statusStack[statusStack.length - 1];
+                }
+              }
+              embedLevels[i$2] = stackTop._level; // 5.2
+            }
+
+            // End of Paragraph: 3.3.2 X8
+            else if (charType & TYPE_B) {
+              embedLevels[i$2] = paragraph.level;
+            }
+          }
+
+          // Non-formatting characters: 3.3.2 X6
+          else {
+            embedLevels[i$2] = stackTop._level;
+            // NOTE: This exclusion of BN seems to go against what section 5.2 says, but is required for test passage
+            if (stackTop._override && charType !== TYPE_BN) {
+              changeCharType(i$2, stackTop._override);
+            }
+          }
+        }
+
+        // === 3.3.3 Preparations for Implicit Processing ===
+
+        // Remove all RLE, LRE, RLO, LRO, PDF, and BN characters: 3.3.3 X9
+        // Note: Due to section 5.2, we won't remove them, but we'll use the BN_LIKE_TYPES bitset to
+        // easily ignore them all from here on out.
+
+        // 3.3.3 X10
+        // Compute the set of isolating run sequences as specified by BD13
+        var levelRuns = [];
+        var currentRun = null;
+        for (var i$3 = paragraph.start; i$3 <= paragraph.end; i$3++) {
+          var charType$1 = charTypes[i$3];
+          if (!(charType$1 & BN_LIKE_TYPES)) {
+            var lvl = embedLevels[i$3];
+            var isIsolInit = charType$1 & ISOLATE_INIT_TYPES;
+            var isPDI = charType$1 === TYPE_PDI;
+            if (currentRun && lvl === currentRun._level) {
+              currentRun._end = i$3;
+              currentRun._endsWithIsolInit = isIsolInit;
+            } else {
+              levelRuns.push(currentRun = {
+                _start: i$3,
+                _end: i$3,
+                _level: lvl,
+                _startsWithPDI: isPDI,
+                _endsWithIsolInit: isIsolInit
+              });
+            }
+          }
+        }
+        var isolatingRunSeqs = []; // [{seqIndices: [], sosType: L|R, eosType: L|R}]
+        for (var runIdx = 0; runIdx < levelRuns.length; runIdx++) {
+          var run = levelRuns[runIdx];
+          if (!run._startsWithPDI || run._startsWithPDI && !isolationPairs.has(run._start)) {
+            var seqRuns = [currentRun = run];
+            for (var pdiIndex = void 0; currentRun && currentRun._endsWithIsolInit && (pdiIndex = isolationPairs.get(currentRun._end)) != null;) {
+              for (var i$4 = runIdx + 1; i$4 < levelRuns.length; i$4++) {
+                if (levelRuns[i$4]._start === pdiIndex) {
+                  seqRuns.push(currentRun = levelRuns[i$4]);
+                  break;
+                }
+              }
+            }
+            // build flat list of indices across all runs:
+            var seqIndices = [];
+            for (var i$5 = 0; i$5 < seqRuns.length; i$5++) {
+              var run$1 = seqRuns[i$5];
+              for (var j = run$1._start; j <= run$1._end; j++) {
+                seqIndices.push(j);
+              }
+            }
+            // determine the sos/eos types:
+            var firstLevel = embedLevels[seqIndices[0]];
+            var prevLevel = paragraph.level;
+            for (var i$6 = seqIndices[0] - 1; i$6 >= 0; i$6--) {
+              if (!(charTypes[i$6] & BN_LIKE_TYPES)) {
+                //5.2
+                prevLevel = embedLevels[i$6];
+                break;
+              }
+            }
+            var lastIndex = seqIndices[seqIndices.length - 1];
+            var lastLevel = embedLevels[lastIndex];
+            var nextLevel = paragraph.level;
+            if (!(charTypes[lastIndex] & ISOLATE_INIT_TYPES)) {
+              for (var i$7 = lastIndex + 1; i$7 <= paragraph.end; i$7++) {
+                if (!(charTypes[i$7] & BN_LIKE_TYPES)) {
+                  //5.2
+                  nextLevel = embedLevels[i$7];
+                  break;
+                }
+              }
+            }
+            isolatingRunSeqs.push({
+              _seqIndices: seqIndices,
+              _sosType: Math.max(prevLevel, firstLevel) % 2 ? TYPE_R : TYPE_L,
+              _eosType: Math.max(nextLevel, lastLevel) % 2 ? TYPE_R : TYPE_L
+            });
+          }
+        }
+
+        // The next steps are done per isolating run sequence
+        for (var seqIdx = 0; seqIdx < isolatingRunSeqs.length; seqIdx++) {
+          var ref = isolatingRunSeqs[seqIdx];
+          var seqIndices$1 = ref._seqIndices;
+          var sosType = ref._sosType;
+          var eosType = ref._eosType;
+          /**
+           * All the level runs in an isolating run sequence have the same embedding level.
+           * 
+           * DO NOT change any `embedLevels[i]` within the current scope.
+           */
+          var embedDirection = embedLevels[seqIndices$1[0]] & 1 ? TYPE_R : TYPE_L;
+
+          // === 3.3.4 Resolving Weak Types ===
+
+          // W1 + 5.2. Search backward from each NSM to the first character in the isolating run sequence whose
+          // bidirectional type is not BN, and set the NSM to ON if it is an isolate initiator or PDI, and to its
+          // type otherwise. If the NSM is the first non-BN character, change the NSM to the type of sos.
+          if (charTypeCounts.get(TYPE_NSM)) {
+            for (var si = 0; si < seqIndices$1.length; si++) {
+              var i$8 = seqIndices$1[si];
+              if (charTypes[i$8] & TYPE_NSM) {
+                var prevType = sosType;
+                for (var sj = si - 1; sj >= 0; sj--) {
+                  if (!(charTypes[seqIndices$1[sj]] & BN_LIKE_TYPES)) {
+                    //5.2 scan back to first non-BN
+                    prevType = charTypes[seqIndices$1[sj]];
+                    break;
+                  }
+                }
+                changeCharType(i$8, prevType & (ISOLATE_INIT_TYPES | TYPE_PDI) ? TYPE_ON : prevType);
+              }
+            }
+          }
+
+          // W2. Search backward from each instance of a European number until the first strong type (R, L, AL, or sos)
+          // is found. If an AL is found, change the type of the European number to Arabic number.
+          if (charTypeCounts.get(TYPE_EN)) {
+            for (var si$1 = 0; si$1 < seqIndices$1.length; si$1++) {
+              var i$9 = seqIndices$1[si$1];
+              if (charTypes[i$9] & TYPE_EN) {
+                for (var sj$1 = si$1 - 1; sj$1 >= -1; sj$1--) {
+                  var prevCharType = sj$1 === -1 ? sosType : charTypes[seqIndices$1[sj$1]];
+                  if (prevCharType & STRONG_TYPES) {
+                    if (prevCharType === TYPE_AL) {
+                      changeCharType(i$9, TYPE_AN);
+                    }
+                    break;
+                  }
+                }
+              }
+            }
+          }
+
+          // W3. Change all ALs to R
+          if (charTypeCounts.get(TYPE_AL)) {
+            for (var si$2 = 0; si$2 < seqIndices$1.length; si$2++) {
+              var i$10 = seqIndices$1[si$2];
+              if (charTypes[i$10] & TYPE_AL) {
+                changeCharType(i$10, TYPE_R);
+              }
+            }
+          }
+
+          // W4. A single European separator between two European numbers changes to a European number. A single common
+          // separator between two numbers of the same type changes to that type.
+          if (charTypeCounts.get(TYPE_ES) || charTypeCounts.get(TYPE_CS)) {
+            for (var si$3 = 1; si$3 < seqIndices$1.length - 1; si$3++) {
+              var i$11 = seqIndices$1[si$3];
+              if (charTypes[i$11] & (TYPE_ES | TYPE_CS)) {
+                var prevType$1 = 0,
+                  nextType = 0;
+                for (var sj$2 = si$3 - 1; sj$2 >= 0; sj$2--) {
+                  prevType$1 = charTypes[seqIndices$1[sj$2]];
+                  if (!(prevType$1 & BN_LIKE_TYPES)) {
+                    //5.2
+                    break;
+                  }
+                }
+                for (var sj$3 = si$3 + 1; sj$3 < seqIndices$1.length; sj$3++) {
+                  nextType = charTypes[seqIndices$1[sj$3]];
+                  if (!(nextType & BN_LIKE_TYPES)) {
+                    //5.2
+                    break;
+                  }
+                }
+                if (prevType$1 === nextType && (charTypes[i$11] === TYPE_ES ? prevType$1 === TYPE_EN : prevType$1 & (TYPE_EN | TYPE_AN))) {
+                  changeCharType(i$11, prevType$1);
+                }
+              }
+            }
+          }
+
+          // W5. A sequence of European terminators adjacent to European numbers changes to all European numbers.
+          if (charTypeCounts.get(TYPE_EN)) {
+            for (var si$4 = 0; si$4 < seqIndices$1.length; si$4++) {
+              var i$12 = seqIndices$1[si$4];
+              if (charTypes[i$12] & TYPE_EN) {
+                for (var sj$4 = si$4 - 1; sj$4 >= 0 && charTypes[seqIndices$1[sj$4]] & (TYPE_ET | BN_LIKE_TYPES); sj$4--) {
+                  changeCharType(seqIndices$1[sj$4], TYPE_EN);
+                }
+                for (si$4++; si$4 < seqIndices$1.length && charTypes[seqIndices$1[si$4]] & (TYPE_ET | BN_LIKE_TYPES | TYPE_EN); si$4++) {
+                  if (charTypes[seqIndices$1[si$4]] !== TYPE_EN) {
+                    changeCharType(seqIndices$1[si$4], TYPE_EN);
+                  }
+                }
+              }
+            }
+          }
+
+          // W6. Otherwise, separators and terminators change to Other Neutral.
+          if (charTypeCounts.get(TYPE_ET) || charTypeCounts.get(TYPE_ES) || charTypeCounts.get(TYPE_CS)) {
+            for (var si$5 = 0; si$5 < seqIndices$1.length; si$5++) {
+              var i$13 = seqIndices$1[si$5];
+              if (charTypes[i$13] & (TYPE_ET | TYPE_ES | TYPE_CS)) {
+                changeCharType(i$13, TYPE_ON);
+                // 5.2 transform adjacent BNs too:
+                for (var sj$5 = si$5 - 1; sj$5 >= 0 && charTypes[seqIndices$1[sj$5]] & BN_LIKE_TYPES; sj$5--) {
+                  changeCharType(seqIndices$1[sj$5], TYPE_ON);
+                }
+                for (var sj$6 = si$5 + 1; sj$6 < seqIndices$1.length && charTypes[seqIndices$1[sj$6]] & BN_LIKE_TYPES; sj$6++) {
+                  changeCharType(seqIndices$1[sj$6], TYPE_ON);
+                }
+              }
+            }
+          }
+
+          // W7. Search backward from each instance of a European number until the first strong type (R, L, or sos)
+          // is found. If an L is found, then change the type of the European number to L.
+          // NOTE: implemented in single forward pass for efficiency
+          if (charTypeCounts.get(TYPE_EN)) {
+            for (var si$6 = 0, prevStrongType = sosType; si$6 < seqIndices$1.length; si$6++) {
+              var i$14 = seqIndices$1[si$6];
+              var type = charTypes[i$14];
+              if (type & TYPE_EN) {
+                if (prevStrongType === TYPE_L) {
+                  changeCharType(i$14, TYPE_L);
+                }
+              } else if (type & STRONG_TYPES) {
+                prevStrongType = type;
+              }
+            }
+          }
+
+          // === 3.3.5 Resolving Neutral and Isolate Formatting Types ===
+
+          if (charTypeCounts.get(NEUTRAL_ISOLATE_TYPES)) {
+            // N0. Process bracket pairs in an isolating run sequence sequentially in the logical order of the text
+            // positions of the opening paired brackets using the logic given below. Within this scope, bidirectional
+            // types EN and AN are treated as R.
+            var R_TYPES_FOR_N_STEPS = TYPE_R | TYPE_EN | TYPE_AN;
+            var STRONG_TYPES_FOR_N_STEPS = R_TYPES_FOR_N_STEPS | TYPE_L;
+
+            // * Identify the bracket pairs in the current isolating run sequence according to BD16.
+            var bracketPairs = [];
+            {
+              var openerStack = [];
+              for (var si$7 = 0; si$7 < seqIndices$1.length; si$7++) {
+                // NOTE: for any potential bracket character we also test that it still carries a NI
+                // type, as that may have been changed earlier. This doesn't seem to be explicitly
+                // called out in the spec, but is required for passage of certain tests.
+                if (charTypes[seqIndices$1[si$7]] & NEUTRAL_ISOLATE_TYPES) {
+                  var char = string[seqIndices$1[si$7]];
+                  var oppositeBracket = void 0;
+                  // Opening bracket
+                  if (openingToClosingBracket(char) !== null) {
+                    if (openerStack.length < 63) {
+                      openerStack.push({
+                        char: char,
+                        seqIndex: si$7
+                      });
+                    } else {
+                      break;
+                    }
+                  }
+                  // Closing bracket
+                  else if ((oppositeBracket = closingToOpeningBracket(char)) !== null) {
+                    for (var stackIdx = openerStack.length - 1; stackIdx >= 0; stackIdx--) {
+                      var stackChar = openerStack[stackIdx].char;
+                      if (stackChar === oppositeBracket || stackChar === closingToOpeningBracket(getCanonicalBracket(char)) || openingToClosingBracket(getCanonicalBracket(stackChar)) === char) {
+                        bracketPairs.push([openerStack[stackIdx].seqIndex, si$7]);
+                        openerStack.length = stackIdx; //pop the matching bracket and all following
+                        break;
+                      }
+                    }
+                  }
+                }
+              }
+              bracketPairs.sort(function (a, b) {
+                return a[0] - b[0];
+              });
+            }
+            // * For each bracket-pair element in the list of pairs of text positions
+            for (var pairIdx = 0; pairIdx < bracketPairs.length; pairIdx++) {
+              var ref$1 = bracketPairs[pairIdx];
+              var openSeqIdx = ref$1[0];
+              var closeSeqIdx = ref$1[1];
+              // a. Inspect the bidirectional types of the characters enclosed within the bracket pair.
+              // b. If any strong type (either L or R) matching the embedding direction is found, set the type for both
+              // brackets in the pair to match the embedding direction.
+              var foundStrongType = false;
+              var useStrongType = 0;
+              for (var si$8 = openSeqIdx + 1; si$8 < closeSeqIdx; si$8++) {
+                var i$15 = seqIndices$1[si$8];
+                if (charTypes[i$15] & STRONG_TYPES_FOR_N_STEPS) {
+                  foundStrongType = true;
+                  var lr = charTypes[i$15] & R_TYPES_FOR_N_STEPS ? TYPE_R : TYPE_L;
+                  if (lr === embedDirection) {
+                    useStrongType = lr;
+                    break;
+                  }
+                }
+              }
+              // c. Otherwise, if there is a strong type it must be opposite the embedding direction. Therefore, test
+              // for an established context with a preceding strong type by checking backwards before the opening paired
+              // bracket until the first strong type (L, R, or sos) is found.
+              //    1. If the preceding strong type is also opposite the embedding direction, context is established, so
+              //    set the type for both brackets in the pair to that direction.
+              //    2. Otherwise set the type for both brackets in the pair to the embedding direction.
+              if (foundStrongType && !useStrongType) {
+                useStrongType = sosType;
+                for (var si$9 = openSeqIdx - 1; si$9 >= 0; si$9--) {
+                  var i$16 = seqIndices$1[si$9];
+                  if (charTypes[i$16] & STRONG_TYPES_FOR_N_STEPS) {
+                    var lr$1 = charTypes[i$16] & R_TYPES_FOR_N_STEPS ? TYPE_R : TYPE_L;
+                    if (lr$1 !== embedDirection) {
+                      useStrongType = lr$1;
+                    } else {
+                      useStrongType = embedDirection;
+                    }
+                    break;
+                  }
+                }
+              }
+              if (useStrongType) {
+                charTypes[seqIndices$1[openSeqIdx]] = charTypes[seqIndices$1[closeSeqIdx]] = useStrongType;
+                // * Any number of characters that had original bidirectional character type NSM prior to the application
+                // of W1 that immediately follow a paired bracket which changed to L or R under N0 should change to match
+                // the type of their preceding bracket.
+                if (useStrongType !== embedDirection) {
+                  for (var si$10 = openSeqIdx + 1; si$10 < seqIndices$1.length; si$10++) {
+                    if (!(charTypes[seqIndices$1[si$10]] & BN_LIKE_TYPES)) {
+                      if (getBidiCharType(string[seqIndices$1[si$10]]) & TYPE_NSM) {
+                        charTypes[seqIndices$1[si$10]] = useStrongType;
+                      }
+                      break;
+                    }
+                  }
+                }
+                if (useStrongType !== embedDirection) {
+                  for (var si$11 = closeSeqIdx + 1; si$11 < seqIndices$1.length; si$11++) {
+                    if (!(charTypes[seqIndices$1[si$11]] & BN_LIKE_TYPES)) {
+                      if (getBidiCharType(string[seqIndices$1[si$11]]) & TYPE_NSM) {
+                        charTypes[seqIndices$1[si$11]] = useStrongType;
+                      }
+                      break;
+                    }
+                  }
+                }
+              }
+            }
+
+            // N1. A sequence of NIs takes the direction of the surrounding strong text if the text on both sides has the
+            // same direction.
+            // N2. Any remaining NIs take the embedding direction.
+            for (var si$12 = 0; si$12 < seqIndices$1.length; si$12++) {
+              if (charTypes[seqIndices$1[si$12]] & NEUTRAL_ISOLATE_TYPES) {
+                var niRunStart = si$12,
+                  niRunEnd = si$12;
+                var prevType$2 = sosType; //si === 0 ? sosType : (charTypes[seqIndices[si - 1]] & R_TYPES_FOR_N_STEPS) ? TYPE_R : TYPE_L
+                for (var si2 = si$12 - 1; si2 >= 0; si2--) {
+                  if (charTypes[seqIndices$1[si2]] & BN_LIKE_TYPES) {
+                    niRunStart = si2; //5.2 treat BNs adjacent to NIs as NIs
+                  } else {
+                    prevType$2 = charTypes[seqIndices$1[si2]] & R_TYPES_FOR_N_STEPS ? TYPE_R : TYPE_L;
+                    break;
+                  }
+                }
+                var nextType$1 = eosType;
+                for (var si2$1 = si$12 + 1; si2$1 < seqIndices$1.length; si2$1++) {
+                  if (charTypes[seqIndices$1[si2$1]] & (NEUTRAL_ISOLATE_TYPES | BN_LIKE_TYPES)) {
+                    niRunEnd = si2$1;
+                  } else {
+                    nextType$1 = charTypes[seqIndices$1[si2$1]] & R_TYPES_FOR_N_STEPS ? TYPE_R : TYPE_L;
+                    break;
+                  }
+                }
+                for (var sj$7 = niRunStart; sj$7 <= niRunEnd; sj$7++) {
+                  charTypes[seqIndices$1[sj$7]] = prevType$2 === nextType$1 ? prevType$2 : embedDirection;
+                }
+                si$12 = niRunEnd;
+              }
+            }
+          }
+        }
+
+        // === 3.3.6 Resolving Implicit Levels ===
+
+        for (var i$17 = paragraph.start; i$17 <= paragraph.end; i$17++) {
+          var level$3 = embedLevels[i$17];
+          var type$1 = charTypes[i$17];
+          // I2. For all characters with an odd (right-to-left) embedding level, those of type L, EN or AN go up one level.
+          if (level$3 & 1) {
+            if (type$1 & (TYPE_L | TYPE_EN | TYPE_AN)) {
+              embedLevels[i$17]++;
+            }
+          }
+          // I1. For all characters with an even (left-to-right) embedding level, those of type R go up one level
+          // and those of type AN or EN go up two levels.
+          else {
+            if (type$1 & TYPE_R) {
+              embedLevels[i$17]++;
+            } else if (type$1 & (TYPE_AN | TYPE_EN)) {
+              embedLevels[i$17] += 2;
+            }
+          }
+
+          // 5.2: Resolve any LRE, RLE, LRO, RLO, PDF, or BN to the level of the preceding character if there is one,
+          // and otherwise to the base level.
+          if (type$1 & BN_LIKE_TYPES) {
+            embedLevels[i$17] = i$17 === 0 ? paragraph.level : embedLevels[i$17 - 1];
+          }
+
+          // 3.4 L1.1-4: Reset the embedding level of segment/paragraph separators, and any sequence of whitespace or
+          // isolate formatting characters preceding them or the end of the paragraph, to the paragraph level.
+          // NOTE: this will also need to be applied to each individual line ending after line wrapping occurs.
+          if (i$17 === paragraph.end || getBidiCharType(string[i$17]) & (TYPE_S | TYPE_B)) {
+            for (var j$1 = i$17; j$1 >= 0 && getBidiCharType(string[j$1]) & TRAILING_TYPES; j$1--) {
+              embedLevels[j$1] = paragraph.level;
+            }
+          }
+        }
+      }
+
+      // DONE! The resolved levels can then be used, after line wrapping, to flip runs of characters
+      // according to section 3.4 Reordering Resolved Levels
+      return {
+        levels: embedLevels,
+        paragraphs: paragraphs
+      };
+      function determineAutoEmbedLevel(start, isFSI) {
+        // 3.3.1 P2 - P3
+        for (var i = start; i < string.length; i++) {
+          var charType = charTypes[i];
+          if (charType & (TYPE_R | TYPE_AL)) {
+            return 1;
+          }
+          if (charType & (TYPE_B | TYPE_L) || isFSI && charType === TYPE_PDI) {
+            return 0;
+          }
+          if (charType & ISOLATE_INIT_TYPES) {
+            var pdi = indexOfMatchingPDI(i);
+            i = pdi === -1 ? string.length : pdi;
+          }
+        }
+        return 0;
+      }
+      function indexOfMatchingPDI(isolateStart) {
+        // 3.1.2 BD9
+        var isolationLevel = 1;
+        for (var i = isolateStart + 1; i < string.length; i++) {
+          var charType = charTypes[i];
+          if (charType & TYPE_B) {
+            break;
+          }
+          if (charType & TYPE_PDI) {
+            if (--isolationLevel === 0) {
+              return i;
+            }
+          } else if (charType & ISOLATE_INIT_TYPES) {
+            isolationLevel++;
+          }
+        }
+        return -1;
+      }
+    }
+
+    // Bidi mirrored chars data, auto generated
+    var data = "14>1,j>2,t>2,u>2,1a>g,2v3>1,1>1,1ge>1,1wd>1,b>1,1j>1,f>1,ai>3,-2>3,+1,8>1k0,-1jq>1y7,-1y6>1hf,-1he>1h6,-1h5>1ha,-1h8>1qi,-1pu>1,6>3u,-3s>7,6>1,1>1,f>1,1>1,+2,3>1,1>1,+13,4>1,1>1,6>1eo,-1ee>1,3>1mg,-1me>1mk,-1mj>1mi,-1mg>1mi,-1md>1,1>1,+2,1>10k,-103>1,1>1,4>1,5>1,1>1,+10,3>1,1>8,-7>8,+1,-6>7,+1,a>1,1>1,u>1,u6>1,1>1,+5,26>1,1>1,2>1,2>2,8>1,7>1,4>1,1>1,+5,b8>1,1>1,+3,1>3,-2>1,2>1,1>1,+2,c>1,3>1,1>1,+2,h>1,3>1,a>1,1>1,2>1,3>1,1>1,d>1,f>1,3>1,1a>1,1>1,6>1,7>1,13>1,k>1,1>1,+19,4>1,1>1,+2,2>1,1>1,+18,m>1,a>1,1>1,lk>1,1>1,4>1,2>1,f>1,3>1,1>1,+3,db>1,1>1,+3,3>1,1>1,+2,14qm>1,1>1,+1,6>1,4j>1,j>2,t>2,u>2,2>1,+1";
+    var mirrorMap;
+    function parse() {
+      if (!mirrorMap) {
+        //const start = performance.now()
+        var ref = parseCharacterMap(data, true);
+        var map = ref.map;
+        var reverseMap = ref.reverseMap;
+        // Combine both maps into one
+        reverseMap.forEach(function (value, key) {
+          map.set(key, value);
+        });
+        mirrorMap = map;
+        //console.log(`mirrored chars parsed in ${performance.now() - start}ms`)
+      }
+    }
+
+    /**
+     * Get the mirrored character for a given character, if one exists.
+     * @param {string} char
+     * @return {string|null}
+     */
+    function getMirroredCharacter(char) {
+      parse();
+      return mirrorMap.get(char) || null;
+    }
+
+    /**
+     * Given a string and its resolved embedding levels, build a map of indices to replacement chars
+     * for any characters in right-to-left segments that have defined mirrored characters.
+     * @param {string} string
+     * @param {Uint8Array} embeddingLevels
+     * @param {number?} [start]
+     * @param {number?} [end]
+     * @return {Map<number, string>}
+     */
+    function getMirroredCharactersMap(string, embeddingLevels, start, end) {
+      var strLen = string.length;
+      start = Math.max(0, start == null ? 0 : +start);
+      end = Math.min(strLen - 1, end == null ? strLen - 1 : +end);
+      var map = new Map();
+      for (var i = start; i <= end; i++) {
+        if (embeddingLevels[i] & 1) {
+          //only odd (rtl) levels
+          var mirror = getMirroredCharacter(string[i]);
+          if (mirror !== null) {
+            map.set(i, mirror);
+          }
+        }
+      }
+      return map;
+    }
+
+    /**
+     * Given a start and end denoting a single line within a string, and a set of precalculated
+     * bidi embedding levels, produce a list of segments whose ordering should be flipped, in sequence.
+     * @param {string} string - the full input string
+     * @param {GetEmbeddingLevelsResult} embeddingLevelsResult - the result object from getEmbeddingLevels
+     * @param {number} [start] - first character in a subset of the full string
+     * @param {number} [end] - last character in a subset of the full string
+     * @return {number[][]} - the list of start/end segments that should be flipped, in order.
+     */
+    function getReorderSegments(string, embeddingLevelsResult, start, end) {
+      var strLen = string.length;
+      start = Math.max(0, start == null ? 0 : +start);
+      end = Math.min(strLen - 1, end == null ? strLen - 1 : +end);
+      var segments = [];
+      embeddingLevelsResult.paragraphs.forEach(function (paragraph) {
+        var lineStart = Math.max(start, paragraph.start);
+        var lineEnd = Math.min(end, paragraph.end);
+        if (lineStart < lineEnd) {
+          // Local slice for mutation
+          var lineLevels = embeddingLevelsResult.levels.slice(lineStart, lineEnd + 1);
+
+          // 3.4 L1.4: Reset any sequence of whitespace characters and/or isolate formatting characters at the
+          // end of the line to the paragraph level.
+          for (var i = lineEnd; i >= lineStart && getBidiCharType(string[i]) & TRAILING_TYPES; i--) {
+            lineLevels[i] = paragraph.level;
+          }
+
+          // L2. From the highest level found in the text to the lowest odd level on each line, including intermediate levels
+          // not actually present in the text, reverse any contiguous sequence of characters that are at that level or higher.
+          var maxLevel = paragraph.level;
+          var minOddLevel = Infinity;
+          for (var i$1 = 0; i$1 < lineLevels.length; i$1++) {
+            var level = lineLevels[i$1];
+            if (level > maxLevel) {
+              maxLevel = level;
+            }
+            if (level < minOddLevel) {
+              minOddLevel = level | 1;
+            }
+          }
+          for (var lvl = maxLevel; lvl >= minOddLevel; lvl--) {
+            for (var i$2 = 0; i$2 < lineLevels.length; i$2++) {
+              if (lineLevels[i$2] >= lvl) {
+                var segStart = i$2;
+                while (i$2 + 1 < lineLevels.length && lineLevels[i$2 + 1] >= lvl) {
+                  i$2++;
+                }
+                if (i$2 > segStart) {
+                  segments.push([segStart + lineStart, i$2 + lineStart]);
+                }
+              }
+            }
+          }
+        }
+      });
+      return segments;
+    }
+
+    /**
+     * @param {string} string
+     * @param {GetEmbeddingLevelsResult} embedLevelsResult
+     * @param {number} [start]
+     * @param {number} [end]
+     * @return {string} the new string with bidi segments reordered
+     */
+    function getReorderedString(string, embedLevelsResult, start, end) {
+      var indices = getReorderedIndices(string, embedLevelsResult, start, end);
+      var chars = [].concat(string);
+      indices.forEach(function (charIndex, i) {
+        chars[i] = (embedLevelsResult.levels[charIndex] & 1 ? getMirroredCharacter(string[charIndex]) : null) || string[charIndex];
+      });
+      return chars.join('');
+    }
+
+    /**
+     * @param {string} string
+     * @param {GetEmbeddingLevelsResult} embedLevelsResult
+     * @param {number} [start]
+     * @param {number} [end]
+     * @return {number[]} an array with character indices in their new bidi order
+     */
+    function getReorderedIndices(string, embedLevelsResult, start, end) {
+      var segments = getReorderSegments(string, embedLevelsResult, start, end);
+      // Fill an array with indices
+      var indices = [];
+      for (var i = 0; i < string.length; i++) {
+        indices[i] = i;
+      }
+      // Reverse each segment in order
+      segments.forEach(function (ref) {
+        var start = ref[0];
+        var end = ref[1];
+        var slice = indices.slice(start, end + 1);
+        for (var i = slice.length; i--;) {
+          indices[end - i] = slice[i];
+        }
+      });
+      return indices;
+    }
+    exports.closingToOpeningBracket = closingToOpeningBracket;
+    exports.getBidiCharType = getBidiCharType;
+    exports.getBidiCharTypeName = getBidiCharTypeName;
+    exports.getCanonicalBracket = getCanonicalBracket;
+    exports.getEmbeddingLevels = getEmbeddingLevels;
+    exports.getMirroredCharacter = getMirroredCharacter;
+    exports.getMirroredCharactersMap = getMirroredCharactersMap;
+    exports.getReorderSegments = getReorderSegments;
+    exports.getReorderedIndices = getReorderedIndices;
+    exports.getReorderedString = getReorderedString;
+    exports.openingToClosingBracket = openingToClosingBracket;
+    Object.defineProperty(exports, '__esModule', {
+      value: true
+    });
+    return exports;
+  }({});
+  return bidi;
+}
+
+;// ./src/bidi.js
+
+
+
+
+
+
+
+
+
+
+
+
+/*
+ * Bidirectional text, see https://www.unicode.org/reports/tr9/
+ *
+ * 1. splitByDirection() finds the direction of every paragraph and splits its inlines, so that each inline
+ *    has only one embedding level. It works on whole paragraphs, before they are broken into lines.
+ * 2. reorderLine() puts the inlines of a finished line into visual order.
+ */
+
+const bidi = bidiFactory();
+const LEFT_TO_RIGHT_ISOLATE = '\u2066';
+const RIGHT_TO_LEFT_ISOLATE = '\u2067';
+const POP_DIRECTIONAL_ISOLATE = '\u2069';
+const ARABIC_DIGIT = '[\u0660-\u0669\u06F0-\u06F9]';
+
+// number written with Arabic digits: from its first to its last digit, separators included
+const ARABIC_NUMBER = new RegExp(`${ARABIC_DIGIT}(?:[^\\s\\p{L}]*${ARABIC_DIGIT})?`, 'gu');
+
+// Parts which people read from left to right also inside of Arabic text, but the algorithm would order them from
+// right to left, because it knows only separate numbers: +216 20 123 456, 1 250 000, -5, 50%, (5 + 3) × 2 = 16
+// Lengths are limited to keep the search fast in any text.
+const PHONE_NUMBER = /\+\p{Nd}+(?:[ \u00A0.-]?\(?\p{Nd}+\)?)+/gu;
+const GROUPED_NUMBER = /[+\-\u2212]?\p{Nd}{1,3}(?:[ \u00A0\u202F]\p{Nd}{3})+(?:[.,]\p{Nd}+)?(?!\p{Nd})/gu;
+const NUMBER_WITH_SIGN = /[+\-\u2212\u00B1$\u20AC\u00A3]\d(?:[\d.,]*\d)?[%\u2030]?/gu;
+const NUMBER_WITH_UNIT = /\d(?:[\d.,]{0,30}\d)?[%\u2030$\u20AC\u00A3]/gu;
+const OPERAND = '\\({0,9}[+\\-\\u2212\\u221A]?\\({0,9}(?:\\d{1,30}(?:[.,]\\d{1,30}){0,9}%?|[?\u061F\u2026\u25A1]|_{2,30}|\\.{2,30})\\){0,9}[\u00B2\u00B3]?';
+const OPERATOR = '\\s{0,9}[+\\-\\u2212\u00B1\u00D7*\u00F7/=<>\u2264\u2265\u2260\u2248^]\\s{0,9}';
+const MATH_EXPRESSION = new RegExp(`${OPERAND}(?:${OPERATOR}${OPERAND})+(?![\\p{L}\\p{Nd}])`, 'gu');
+const isWhitespace = text => /^\s+$/.test(text);
+
+/**
+ * @param {string} text
+ * @param {?string} explicitDirection
+ * @returns {string} 'rtl' or 'ltr'
+ */
+const getParagraphDirection = (text, explicitDirection) => {
+  if (explicitDirection === 'rtl' || explicitDirection === 'ltr') {
+    return explicitDirection;
+  }
+  const direction = getTextDirection(text);
+  if (direction === 'neutral') {
+    // no letters, but maybe Arabic digits
+    return containsRTL(text) ? 'rtl' : 'ltr';
+  }
+  return direction;
+};
+
+/**
+ * Finds positions where text of one inline must be split
+ *
+ * @param {string} text
+ * @param {Array} levels embedding level of every character
+ * @returns {Array} positions in ascending order
+ */
+const getSplitPositions = (text, levels) => {
+  const positions = new Set();
+  for (let i = 1; i < text.length; i++) {
+    const isWordStart = /\s/.test(text[i - 1]) && !/\s/.test(text[i]); // pdfkit writes words always from left to right
+    if (levels[i] !== levels[i - 1] || isWordStart) {
+      positions.add(i);
+    }
+  }
+  for (const match of text.matchAll(ARABIC_NUMBER)) {
+    // font engine reverses Arabic digits, see getDrawnText()
+    positions.add(match.index);
+    positions.add(match.index + match[0].length);
+  }
+  positions.delete(0);
+  positions.delete(text.length);
+  return [...positions].sort((a, b) => a - b);
+};
+
+/**
+ * Brackets around the expression belong to it only in pairs
+ *
+ * @param {string} text
+ * @param {number} begin
+ * @param {number} end
+ * @returns {Array} new begin and end
+ */
+const trimUnpairedBrackets = (text, begin, end) => {
+  const count = bracket => text.slice(begin, end).split(bracket).length - 1;
+  while (text[begin] === '(' && count('(') > count(')')) {
+    begin++;
+  }
+  while (text[end - 1] === ')' && count(')') > count('(')) {
+    end--;
+  }
+  return [begin, end];
+};
+
+/**
+ * @param {string} text
+ * @returns {Array} parts of the text with numbers which are always written from left to right
+ */
+const findNumericParts = text => {
+  const parts = [];
+  const isUsed = new Uint8Array(text.length);
+  const isAfterLatin = []; // numbers after a Latin letter are already left-to-right
+  let isLatin = false;
+  for (let i = 0; i < text.length; i++) {
+    isAfterLatin.push(isLatin);
+    if (/\p{L}/u.test(text[i])) {
+      isLatin = !containsRTL(text[i]);
+    }
+  }
+  [MATH_EXPRESSION, PHONE_NUMBER, GROUPED_NUMBER, NUMBER_WITH_SIGN, NUMBER_WITH_UNIT].forEach(pattern => {
+    for (const match of text.matchAll(pattern)) {
+      // negative lookbehind in regular expressions is not supported by older browsers
+      const previous = text.slice(Math.max(0, match.index - 1), match.index);
+      if (/[\p{Nd}.,]$/u.test(previous) || pattern === NUMBER_WITH_SIGN && /[\p{L})%]$/u.test(previous)) {
+        continue;
+      }
+      const _trimUnpairedBrackets = trimUnpairedBrackets(text, match.index, match.index + match[0].length),
+        begin = _trimUnpairedBrackets[0],
+        end = _trimUnpairedBrackets[1];
+      if (!isAfterLatin[begin] && !isUsed.subarray(begin, end).includes(1)) {
+        isUsed.fill(1, begin, end);
+        parts.push({
+          begin: begin,
+          end: end,
+          direction: 'ltr'
+        });
+      }
+    }
+  });
+  return parts;
+};
+
+/**
+ * @param {string} text
+ * @param {string} direction direction of the paragraph
+ * @param {Array} isolates parts of the text which are isolated from the text around
+ * @returns {Array} embedding level of every character
+ */
+const getLevels = (text, direction, isolates) => {
+  let isolatedText = '';
+  const positions = [];
+  const begins = new Map(isolates.map(isolate => [isolate.begin, isolate.direction]));
+  const ends = new Set(isolates.map(isolate => isolate.end));
+  for (let i = 0; i < text.length; i++) {
+    if (ends.has(i)) {
+      isolatedText += POP_DIRECTIONAL_ISOLATE;
+    }
+    if (begins.has(i)) {
+      isolatedText += begins.get(i) === 'rtl' ? RIGHT_TO_LEFT_ISOLATE : LEFT_TO_RIGHT_ISOLATE;
+    }
+    positions.push(isolatedText.length);
+    isolatedText += text[i];
+  }
+  const _bidi$getEmbeddingLev = bidi.getEmbeddingLevels(isolatedText, direction),
+    levels = _bidi$getEmbeddingLev.levels;
+  return positions.map(position => levels[position]);
+};
+
+/**
+ * @param {Array} items inlines of one paragraph
+ * @param {StyleContextStack} styleContextStack
+ * @returns {Array}
+ */
+const splitParagraph = (items, styleContextStack) => {
+  const text = items.map(item => item.text).join('');
+  const paragraphDirection = src_StyleContextStack.getStyleProperty({}, styleContextStack, 'direction', null);
+  const direction = getParagraphDirection(text, paragraphDirection);
+
+  // parts of the paragraph with their own direction
+  let isolates = [];
+  const positions = [];
+  let position = 0;
+  items.forEach(item => {
+    const itemDirection = src_StyleContextStack.getStyleProperty(item, styleContextStack, 'direction', null);
+    const begin = position;
+    positions.push(position);
+    position += item.text.length;
+    if (itemDirection && itemDirection !== paragraphDirection && item.text !== '') {
+      const last = isolates[isolates.length - 1];
+      if (last && last.end === begin && last.direction === itemDirection) {
+        last.end = position;
+      } else {
+        isolates.push({
+          begin: begin,
+          end: position,
+          direction: itemDirection
+        });
+      }
+    }
+  });
+  if (direction === 'ltr' && !containsRTL(text) && !isolates.some(isolate => isolate.direction === 'rtl')) {
+    return items;
+  }
+  if (!paragraphDirection || getTextDirection(text) !== 'neutral') {
+    isolates = isolates.concat(findNumericParts(text).filter(part => !isolates.some(isolate => part.begin < isolate.end && part.end > isolate.begin)));
+  }
+  const levels = getLevels(text, direction, isolates);
+  const result = [];
+  items.forEach((item, index) => {
+    const itemLevels = levels.slice(positions[index], positions[index] + item.text.length);
+    const splits = getSplitPositions(item.text, itemLevels);
+    const baseLevel = direction === 'rtl' ? 1 : 0;
+    [0, ...splits].forEach((begin, i) => {
+      const isLast = i === splits.length;
+      const inline = Object.assign({}, item, {
+        text: item.text.slice(begin, isLast ? undefined : splits[i]),
+        _bidi: {
+          baseLevel: baseLevel,
+          level: itemLevels.length > 0 ? itemLevels[begin] : baseLevel,
+          sourceText: item.text
+        }
+      });
+      if (!isLast) {
+        inline.noNewLine = true;
+        inline._bidi.isJoined = true;
+        delete inline.lineEnd;
+      }
+      result.push(inline);
+    });
+  });
+  return result;
+};
+
+/**
+ * Splits inlines so that each of them has one direction. Inlines of paragraphs without right-to-left text are not changed.
+ *
+ * @param {Array} items
+ * @param {StyleContextStack} styleContextStack
+ * @returns {Array}
+ */
+function splitByDirection(items, styleContextStack) {
+  const hasDirection = items.some(item => containsRTL(item.text) || src_StyleContextStack.getStyleProperty(item, styleContextStack, 'direction', null) === 'rtl');
+  if (!hasDirection) {
+    return items;
+  }
+  let result = [];
+  let paragraph = [];
+  items.forEach((item, index) => {
+    paragraph.push(item);
+    if (item.lineEnd || index === items.length - 1) {
+      result = result.concat(splitParagraph(paragraph, styleContextStack));
+      paragraph = [];
+    }
+  });
+  return result;
+}
+
+/**
+ * Font engine lays out text of Arabic script from right to left, digits included, and all other text from left to right
+ *
+ * @param {object} inline
+ * @returns {boolean}
+ */
+const isReversedByFont = inline => {
+  if (!containsRTL(inline.text)) {
+    return false;
+  }
+  if (getTextDirection(inline.text) !== 'neutral') {
+    return true;
+  }
+
+  // digits and punctuation, it depends on the version of Unicode data in the font engine
+  const font = inline.font && inline.font.font;
+  return !!font && typeof font.layout === 'function' && font.layout(inline.text).direction === 'rtl';
+};
+
+/**
+ * Text to pass to the font engine to get the required visual order
+ *
+ * @param {object} inline
+ * @param {number} level
+ * @returns {string}
+ */
+const getDrawnText = (inline, level) => {
+  const isRTL = level % 2 === 1;
+  let characters = Array.from(inline.text);
+  if (isRTL) {
+    characters = characters.map(character => bidi.getMirroredCharacter(character) || character);
+  }
+  if (isRTL !== isReversedByFont(inline)) {
+    characters.reverse();
+  }
+  return characters.join('');
+};
+
+/**
+ * @param {Array} items objects with level in logical order
+ * @returns {Array} items in visual order from left to right (rule L2)
+ */
+const sortVisually = items => {
+  const result = items.slice();
+  const levels = items.map(item => item.level);
+  const lowestOddLevel = Math.min(...levels.map(level => level | 1));
+  for (let level = Math.max(...levels); level >= lowestOddLevel; level--) {
+    for (let begin = 0; begin < result.length; begin++) {
+      let end = begin;
+      while (end < result.length && result[end].level >= level) {
+        end++;
+      }
+      if (end > begin) {
+        result.splice(begin, end - begin, ...result.slice(begin, end).reverse());
+        begin = end;
+      }
+    }
+  }
+  return result;
+};
+
+/**
+ * Puts inlines of the line into visual order and calculates their positions
+ *
+ * @param {object} line
+ * @param {number} justifiedSpace space to divide between words of the line
+ * @param {Function} widthOfText
+ */
+function reorderLine(line, justifiedSpace, widthOfText) {
+  const _ref = line.inlines[0]._bidi || {
+      baseLevel: 0
+    },
+    baseLevel = _ref.baseLevel;
+  const items = line.inlines.map(inline => ({
+    inline: inline,
+    level: inline._bidi ? inline._bidi.level : baseLevel
+  }));
+
+  // whitespace at the end of the line has always direction of the paragraph (rule L1)
+  let last = items.length - 1;
+  while (last > 0 && isWhitespace(items[last].inline.text)) {
+    items[last].level = baseLevel;
+    last--;
+  }
+  const _items$last$inline$te = items[last].inline.text.match(/^([^]*?)(\s*)$/),
+    word = _items$last$inline$te[1],
+    whitespace = _items$last$inline$te[2];
+  if (word && whitespace && items[last].level !== baseLevel) {
+    const wordInline = Object.assign({}, items[last].inline, {
+      text: word
+    });
+    const whitespaceInline = Object.assign({}, items[last].inline, {
+      text: whitespace
+    });
+    whitespaceInline.width = widthOfText(whitespace, whitespaceInline);
+    wordInline.width -= whitespaceInline.width;
+    items.splice(last, 1, {
+      inline: wordInline,
+      level: items[last].level
+    }, {
+      inline: whitespaceInline,
+      level: baseLevel
+    });
+  }
+  const spaces = items.filter((item, index) => index < last && /\s$/.test(item.inline.text)).length;
+  const additionalSpacing = spaces > 0 ? justifiedSpace / spaces : 0;
+  items.forEach((item, index) => {
+    item.hasSpacing = index < last && /\s$/.test(item.inline.text);
+  });
+  let x = baseLevel % 2 === 1 ? -line.trailingCut : -line.leadingCut;
+  let justifyShift = 0;
+  line.inlines = sortVisually(items).map(_ref2 => {
+    let inline = _ref2.inline,
+      level = _ref2.level,
+      hasSpacing = _ref2.hasSpacing;
+    const isRTL = level % 2 === 1;
+    if (hasSpacing && isRTL) {
+      // space follows the word, so it is on the left
+      justifyShift += additionalSpacing;
+    }
+    x += justifyShift;
+    const result = Object.assign({}, inline, {
+      text: getDrawnText(inline, level),
+      x: x
+    });
+    if (justifyShift > 0) {
+      result.justifyShift = justifyShift;
+    }
+    x += inline.width;
+    justifyShift = hasSpacing && !isRTL ? additionalSpacing : 0;
+    return result;
+  });
+}
+
+/**
+ * Parts of the text in visual order, for texts which are written without lines and inlines.
+ * Every part must be written separately, because the font engine finds the direction of each written text again.
+ *
+ * @param {string} text
+ * @param {?object} font
+ * @param {?string} direction 'rtl' or 'ltr', direction of the text if it is not defined
+ * @returns {Array}
+ */
+function getVisualParts(text, font, direction) {
+  if (font === void 0) {
+    font = null;
+  }
+  if (direction === void 0) {
+    direction = null;
+  }
+  const items = splitByDirection([{
+    text: text
+  }], new src_StyleContextStack({}, {
+    direction: direction
+  }));
+  if (!items[0]._bidi) {
+    return [text];
+  }
+  return sortVisually(items.map(item => ({
+    item: item,
+    level: item._bidi.level
+  }))).map(_ref3 => {
+    let item = _ref3.item,
+      level = _ref3.level;
+    return getDrawnText({
+      text: item.text,
+      font: font
+    }, level);
+  });
+}
 ;// ./src/TextInlines.js
+
 
 
 
@@ -25657,9 +26807,11 @@ class TextInlines {
     let flattenedTextArray = flattenTextArray(textArray);
     const textBreaker = new src_TextBreaker();
     let brokenText = textBreaker.getBreaks(flattenedTextArray, styleContextStack);
-    let measuredText = this.measure(brokenText, styleContextStack);
+    let measuredText = this.measure(splitByDirection(brokenText, styleContextStack), styleContextStack);
+    let joinedWidth = 0; // width of parts of one word with different directions
     measuredText.forEach(inline => {
-      minWidth = Math.max(minWidth, getTrimmedWidth(inline));
+      minWidth = Math.max(minWidth, joinedWidth + getTrimmedWidth(inline));
+      joinedWidth = inline._bidi && inline._bidi.isJoined ? joinedWidth + inline.width : 0;
       if (!currentLineWidth) {
         currentLineWidth = {
           width: 0,
@@ -25696,43 +26848,18 @@ class TextInlines {
       // 1. Item-level font (set directly on the text node)
       // 2. Style/named-style font (from style stack)
       // 3. defaultStyle font (from document definition)
-      // 4. Auto-detect: Cairo for RTL/Arabic text, Roboto for LTR/Latin text
+      // 4. Auto-detect: Cairo for Arabic script, Roboto for other text
       let font = src_StyleContextStack.getStyleProperty(item, styleContextStack, 'font', null);
       let bold = src_StyleContextStack.getStyleProperty(item, styleContextStack, 'bold', false);
       let italics = src_StyleContextStack.getStyleProperty(item, styleContextStack, 'italics', false);
       if (!font) {
-        // No font set by item, style, or defaultStyle — auto-detect from text content
-        if (item.text && containsRTL(item.text)) {
+        font = 'Roboto';
+        if (containsArabic(item._bidi ? item._bidi.sourceText : item.text) && this.pdfDocument.getFontFile('Cairo', bold, italics)) {
           font = 'Cairo';
-        } else {
-          font = 'Roboto';
         }
       }
       item.font = this.pdfDocument.provideFont(font, bold, italics);
-      item.alignment = src_StyleContextStack.getStyleProperty(item, styleContextStack, 'alignment', 'left');
-
-      // RTL Support: detect direction and set isRTL on each inline
-      let direction = src_StyleContextStack.getStyleProperty(item, styleContextStack, 'direction', null);
-      if (direction === 'rtl') {
-        item.isRTL = true;
-        item.direction = 'rtl';
-      } else if (direction === 'ltr') {
-        item.isRTL = false;
-        item.direction = 'ltr';
-      } else {
-        // Auto-detect from text content
-        let textDir = getTextDirection(item.text);
-        item.isRTL = textDir === 'rtl';
-        item.direction = textDir === 'rtl' ? 'rtl' : 'ltr';
-      }
-
-      // For RTL text, auto-default alignment to 'right' if not explicitly set
-      if (item.isRTL && item.alignment === 'left') {
-        let explicitAlignment = src_StyleContextStack.getStyleProperty(item, styleContextStack, 'alignment', null);
-        if (!explicitAlignment) {
-          item.alignment = 'right';
-        }
-      }
+      item.alignment = src_StyleContextStack.getStyleProperty(item, styleContextStack, 'alignment', null) || (this.isRTL(item, styleContextStack) ? 'right' : 'left');
       item.fontSize = src_StyleContextStack.getStyleProperty(item, styleContextStack, 'fontSize', 12);
       item.fontFeatures = src_StyleContextStack.getStyleProperty(item, styleContextStack, 'fontFeatures', null);
       item.characterSpacing = src_StyleContextStack.getStyleProperty(item, styleContextStack, 'characterSpacing', 0);
@@ -25755,6 +26882,10 @@ class TextInlines {
       }
       let lineHeight = src_StyleContextStack.getStyleProperty(item, styleContextStack, 'lineHeight', 1);
       item.width = this.widthOfText(item.text, item);
+      if (item._bidi && item._bidi.isJoined) {
+        // next part of the word follows
+        item.width += item.characterSpacing || 0;
+      }
       item.height = item.font.lineHeight(item.fontSize) * lineHeight;
       if (!item.leadingCut) {
         item.leadingCut = 0;
@@ -25776,6 +26907,17 @@ class TextInlines {
       }
     }, this);
     return array;
+  }
+
+  /**
+   * Is right the default alignment of the text?
+   *
+   * @param {object} item
+   * @param {StyleContextStack} styleContextStack
+   * @returns {boolean}
+   */
+  isRTL(item, styleContextStack) {
+    return src_StyleContextStack.getStyleProperty(item, styleContextStack, 'rtl', null) ?? (src_StyleContextStack.getStyleProperty(item, styleContextStack, '_rtl', false) || !!item._bidi && item._bidi.baseLevel === 1);
   }
 
   /**
@@ -26854,6 +27996,7 @@ function qrEnc_measure(node) {
 
 
 
+
 class DocMeasure {
   constructor(pdfDocument, styleDictionary, defaultStyle, svgMeasure, tableLayouts) {
     this.pdfDocument = pdfDocument;
@@ -27027,31 +28170,33 @@ class DocMeasure {
           return a._textNodeRef.text.localeCompare(b._textNodeRef.text, node.toc.sortLocale);
         });
       }
+      const isRTL = this.styleStack.getProperty('rtl') ?? isListRTL(node.toc._items.map(item => item._textNodeRef));
       for (let i = 0, l = node.toc._items.length; i < l; i++) {
         let item = node.toc._items[i];
         let lineStyle = item._textNodeRef.tocStyle || textStyle;
         let lineMargin = item._textNodeRef.tocMargin || textMargin;
         let lineNumberStyle = item._textNodeRef.tocNumberStyle || numberStyle;
         let destination = getNodeId(item._nodeRef);
-        body.push([{
+        let row = [{
           text: item._textNodeRef.text,
           linkToDestination: destination,
-          alignment: 'left',
+          alignment: isRTL ? 'right' : 'left',
           style: lineStyle,
           margin: lineMargin
         }, {
           text: '00000',
           linkToDestination: destination,
-          alignment: 'right',
+          alignment: isRTL ? 'left' : 'right',
           _tocItemRef: item._nodeRef,
           style: lineNumberStyle,
           margin: [0, lineMargin[1], 0, lineMargin[3]]
-        }]);
+        }];
+        body.push(isRTL ? row.reverse() : row);
       }
       node.toc._table = {
         table: {
           dontBreakRows: true,
-          widths: ['*', 'auto'],
+          widths: isRTL ? ['auto', '*'] : ['*', 'auto'],
           body: body
         },
         layout: 'noBorders'
@@ -27206,54 +28351,56 @@ class DocMeasure {
       return {};
     }
     if (separator) {
-      if (isRTL) {
-        // RTL: place separator before the number so it renders as  .1  (right-to-left: 1. )
-        if (Array.isArray(separator)) {
-          if (separator[1]) {
-            counterText = separator[1] + counterText;
-          }
-          if (separator[0]) {
-            counterText += separator[0];
-          }
-          counterText = ' ' + counterText;
-        } else {
-          counterText = ` ${separator}${counterText}`;
+      if (Array.isArray(separator)) {
+        if (separator[0]) {
+          counterText = separator[0] + counterText;
         }
+        if (separator[1]) {
+          counterText += separator[1];
+        }
+        counterText += ' ';
       } else {
-        if (Array.isArray(separator)) {
-          if (separator[0]) {
-            counterText = separator[0] + counterText;
-          }
-          if (separator[1]) {
-            counterText += separator[1];
-          }
-          counterText += ' ';
-        } else {
-          counterText += `${separator} `;
-        }
+        counterText += `${separator} `;
       }
     }
     let markerColor = src_StyleContextStack.getStyleProperty(item, styleStack, 'markerColor', undefined) || styleStack.getProperty('color') || 'black';
-
-    // Resolve font: item font > style stack font > defaultStyle font > auto-detect (Cairo for RTL, Roboto for LTR)
-    let markerFont = src_StyleContextStack.getStyleProperty(item, styleStack, 'font', null);
-    if (!markerFont) {
-      markerFont = isRTL ? 'Cairo' : undefined;
-    }
     let textArray = {
       text: counterText,
       color: markerColor
     };
-    if (markerFont) {
-      textArray.font = markerFont;
+
+    // numbers look the same as digits in the text of items
+    if (isRTL && !src_StyleContextStack.getStyleProperty(item, styleStack, 'font', null) && this.pdfDocument.getFontFile('Cairo', false, false)) {
+      textArray.font = 'Cairo';
+    }
+    const inlines = this.textInlines.buildInlines(textArray, styleStack).items;
+    if (isRTL) {
+      // lines of markers are not reordered, so the text is already in visual order here
+      inlines.forEach(inline => {
+        inline.text = getVisualParts(inline.text, null, 'rtl').join('');
+      });
     }
     return {
-      _inlines: this.textInlines.buildInlines(textArray, styleStack).items
+      _inlines: inlines
     };
+  }
+
+  /**
+   * Direction of the list: its property "rtl", property "rtl" of parent nodes, direction of its items or of the parent list
+   *
+   * @param {object} node
+   * @param {Array} items
+   */
+  setListDirection(node, items) {
+    node._rtl = this.styleStack.getProperty('rtl') ?? (isListRTL(items) || node._isInRTLList === true);
+    items.filter(item => item.ul || item.ol).forEach(item => {
+      item._isInRTLList = node._rtl;
+    });
   }
   measureUnorderedList(node) {
     let style = this.styleStack.clone();
     let items = node.ul;
+    this.setListDirection(node, items);
     node.type = node.type || 'disc';
     node._gapSize = this.gapSizeForList();
     node._minWidth = 0;
@@ -27271,6 +28418,7 @@ class DocMeasure {
   measureOrderedList(node) {
     let style = this.styleStack.clone();
     let items = node.ol;
+    this.setListDirection(node, items);
     node.type = node.type || 'decimal';
     node.separator = node.separator || '.';
     node.reversed = node.reversed || false;
@@ -27280,15 +28428,12 @@ class DocMeasure {
     node._gapSize = this.gapSizeForList();
     node._minWidth = 0;
     node._maxWidth = 0;
-
-    // Detect if this is an RTL list
-    let isRTL = node.rtl || this._isListRTL(items);
     let counter = node.start;
     for (let i = 0, l = items.length; i < l; i++) {
       let item = items[i] = this.measureNode(items[i]);
       if (!item.ol && !item.ul) {
         let counterValue = isNumber(item.counter) ? item.counter : counter;
-        item.listMarker = this.buildOrderedMarker(item, counterValue, style, item.listType || node.type, node.separator, isRTL);
+        item.listMarker = this.buildOrderedMarker(item, counterValue, style, item.listType || node.type, node.separator, node._rtl);
         if (item.listMarker._inlines) {
           node._gapSize.width = Math.max(node._gapSize.width, item.listMarker._inlines[0].width);
         }
@@ -27310,33 +28455,6 @@ class DocMeasure {
       }
     }
     return node;
-  }
-
-  /**
-   * Check if a list contains predominantly RTL content
-   * @param {Array} items - List items
-   * @returns {boolean}
-   */
-  _isListRTL(items) {
-    if (!items || !Array.isArray(items)) return false;
-    let rtlCount = 0;
-    let total = 0;
-    for (let i = 0; i < items.length; i++) {
-      let item = items[i];
-      let text = '';
-      if (typeof item === 'string') {
-        text = item;
-      } else if (item && item.text) {
-        text = typeof item.text === 'string' ? item.text : Array.isArray(item.text) ? item.text.map(t => typeof t === 'string' ? t : t && t.text || '').join('') : '';
-      }
-      if (text) {
-        total++;
-        if (containsRTL(text)) {
-          rtlCount++;
-        }
-      }
-    }
-    return total > 0 && rtlCount / total >= 0.3;
   }
   measureSection(node) {
     // TODO: properties
@@ -27923,25 +29041,14 @@ class ElementWriter extends (events_namespaceFn().EventEmitter) {
     return position;
   }
   alignLine(line) {
-    // Skip alignment for list marker lines - their position is manually
-    // calculated in processList and should not be affected by inherited
-    // alignment or direction properties
     if (line.listMarker) {
+      // position of the marker is calculated in processList
       return;
     }
     let width = this.context().availableWidth;
     let lineWidth = line.getWidth();
     let alignment = line.inlines && line.inlines.length > 0 && line.inlines[0].alignment;
-    let isRTL = line.isRTL && line.isRTL();
     let offset = 0;
-
-    // For RTL lines, apply special handling
-    if (isRTL) {
-      if (!alignment || alignment === 'left') {
-        alignment = 'right';
-      }
-      this.adjustRTLInlines(line, width);
-    }
     switch (alignment) {
       case 'right':
         offset = width - lineWidth;
@@ -27950,10 +29057,18 @@ class ElementWriter extends (events_namespaceFn().EventEmitter) {
         offset = (width - lineWidth) / 2;
         break;
     }
+    let isJustified = alignment === 'justify' && !line.newLineForced && !line.lastLineInParagraph && line.inlines.length > 1;
+    if (line.inlines && line.inlines.some(inline => inline._bidi)) {
+      if (alignment === 'justify' && !isJustified && line.inlines[0]._bidi && line.inlines[0]._bidi.baseLevel === 1) {
+        offset = width - lineWidth; // last line of the paragraph starts on the right
+      }
+      reorderLine(line, isJustified ? width - lineWidth : 0, (text, inline) => new src_TextInlines(null).widthOfText(text, inline));
+      isJustified = false;
+    }
     if (offset) {
       line.x = (line.x || 0) + offset;
     }
-    if (alignment === 'justify' && !line.newLineForced && !line.lastLineInParagraph && line.inlines.length > 1) {
+    if (isJustified) {
       let additionalSpacing = (width - lineWidth) / (line.inlines.length - 1);
       for (let i = 1, l = line.inlines.length; i < l; i++) {
         offset = i * additionalSpacing;
@@ -27961,297 +29076,6 @@ class ElementWriter extends (events_namespaceFn().EventEmitter) {
         line.inlines[i].justifyShift = additionalSpacing;
       }
     }
-  }
-
-  /**
-   * Adjust RTL inline positioning - reorder inlines for proper visual display.
-   *
-   * Implements a simplified Unicode Bidirectional Algorithm (UBA):
-   * 0. Pre-split inlines at RTL↔neutral boundaries so punctuation like "/" between
-   *    Arabic and Latin text is treated as a separate neutral inline
-   * 1. Classify each inline as RTL, LTR, or neutral
-   * 2. Group consecutive same-direction inlines into directional "runs"
-   * 3. Resolve neutral runs: attach to adjacent run based on surrounding context
-   * 4. Reverse the order of runs (base direction is RTL)
-   * 5. Within each LTR run keep order; within each RTL run reverse inlines
-   * 6. Recalculate x positions
-   *
-   * This preserves the positional relationship between adjacent text and
-   * punctuation (e.g. "العربية/arabic" keeps the "/" attached correctly).
-   *
-   * @param {object} line - Line containing RTL text
-   */
-  adjustRTLInlines(line) {
-    if (!line.inlines || line.inlines.length === 0) {
-      return;
-    }
-    const LTR_REGEX = /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]/;
-    const NUMBER_PUNCTUATION_REGEX = /^(\d+)([.:/\-)(]+)(\s*)$/;
-    // Characters that are "boundary neutral" — separators/punctuation between scripts
-    const BOUNDARY_NEUTRAL = /[/\\\-()[\]{}<>:;.,!?@#$%^&*_=+|~`'"،؛؟\s]/;
-
-    // --- Step 0: Pre-split inlines at RTL↔neutral and LTR↔neutral boundaries ---
-    // e.g. "العربية/" → ["العربية", "/"]  and  "hello-" → ["hello", "-"]
-    let splitInlines = [];
-    line.inlines.forEach(inline => {
-      let text = inline.text;
-      if (!text || text.length === 0) {
-        splitInlines.push(inline);
-        return;
-      }
-      let hasStrongRTL = containsRTL(text);
-      let hasStrongLTR = LTR_REGEX.test(text);
-
-      // Only split if the inline has strong directional chars AND trailing/leading neutrals
-      if ((hasStrongRTL || hasStrongLTR) && text.length > 1) {
-        // Split trailing neutral characters (e.g. "العربية/" → "العربية" + "/")
-        let trailingStart = text.length;
-        while (trailingStart > 0) {
-          let ch = text[trailingStart - 1];
-          if (BOUNDARY_NEUTRAL.test(ch) && !containsRTL(ch) && !LTR_REGEX.test(ch)) {
-            trailingStart--;
-          } else {
-            break;
-          }
-        }
-
-        // Split leading neutral characters (e.g. "/العربية" → "/" + "العربية")
-        let leadingEnd = 0;
-        while (leadingEnd < text.length) {
-          let ch = text[leadingEnd];
-          if (BOUNDARY_NEUTRAL.test(ch) && !containsRTL(ch) && !LTR_REGEX.test(ch)) {
-            leadingEnd++;
-          } else {
-            break;
-          }
-        }
-
-        // Only split if there's a meaningful core left
-        if ((leadingEnd > 0 || trailingStart < text.length) && leadingEnd < trailingStart) {
-          let leadingText = text.slice(0, leadingEnd);
-          let coreText = text.slice(leadingEnd, trailingStart);
-          let trailingText = text.slice(trailingStart);
-          if (leadingText) {
-            let clone = Object.assign({}, inline);
-            clone.text = leadingText;
-            clone.width = inline.font ? inline.font.widthOfString(leadingText, inline.fontSize, inline.fontFeatures) + (inline.characterSpacing || 0) * (leadingText.length - 1) : 0;
-            clone._isSplit = true;
-            splitInlines.push(clone);
-          }
-          if (coreText) {
-            let clone = Object.assign({}, inline);
-            clone.text = coreText;
-            clone.width = inline.font ? inline.font.widthOfString(coreText, inline.fontSize, inline.fontFeatures) + (inline.characterSpacing || 0) * (coreText.length - 1) : 0;
-            clone._isSplit = true;
-            splitInlines.push(clone);
-          }
-          if (trailingText) {
-            let clone = Object.assign({}, inline);
-            clone.text = trailingText;
-            clone.width = inline.font ? inline.font.widthOfString(trailingText, inline.fontSize, inline.fontFeatures) + (inline.characterSpacing || 0) * (trailingText.length - 1) : 0;
-            clone._isSplit = true;
-            splitInlines.push(clone);
-          }
-        } else {
-          splitInlines.push(inline);
-        }
-      } else {
-        splitInlines.push(inline);
-      }
-    });
-
-    // --- Step 1: Classify each inline ---
-    const classified = splitInlines.map(inline => {
-      let hasStrongLTR = LTR_REGEX.test(inline.text);
-      let hasStrongRTL = containsRTL(inline.text);
-      let dir;
-      if (hasStrongRTL && hasStrongLTR) {
-        // Mixed — treat as RTL (predominant for RTL lines)
-        dir = 'rtl';
-      } else if (hasStrongRTL) {
-        dir = 'rtl';
-      } else if (hasStrongLTR) {
-        dir = 'ltr';
-      } else {
-        dir = 'neutral'; // punctuation, digits, spaces only
-      }
-      return {
-        inline,
-        dir
-      };
-    });
-
-    // --- Step 2: Build directional runs (groups of consecutive same-direction) ---
-    let runs = [];
-    let currentRun = null;
-    classified.forEach(item => {
-      if (!currentRun || currentRun.dir !== item.dir) {
-        currentRun = {
-          dir: item.dir,
-          inlines: []
-        };
-        runs.push(currentRun);
-      }
-      currentRun.inlines.push(item.inline);
-    });
-
-    // --- Step 3: Resolve neutral runs ---
-    // Step 3a: Bracket pair resolution (UBA rule N0).
-    // Find matching bracket pairs across runs. If the content between
-    // a "(" neutral run and a ")" neutral run is predominantly one direction,
-    // merge the opening bracket, content, and closing bracket into that direction.
-    const OPEN_BRACKETS = /[(\\[{<]/;
-    //	const CLOSE_BRACKETS = /[)\]}>]/;
-    const BRACKET_MATCH = {
-      '(': ')',
-      '[': ']',
-      '{': '}',
-      '<': '>'
-    };
-    for (let i = 0; i < runs.length; i++) {
-      if (runs[i].dir !== 'neutral') continue;
-
-      // Check if this neutral run contains an opening bracket
-      let openBracket = null;
-      for (let k = 0; k < runs[i].inlines.length; k++) {
-        let txt = runs[i].inlines[k].text.trim();
-        if (OPEN_BRACKETS.test(txt)) {
-          openBracket = txt.match(OPEN_BRACKETS)[0];
-          break;
-        }
-      }
-      if (!openBracket) continue;
-      let closeBracket = BRACKET_MATCH[openBracket];
-
-      // Search forward for the matching closing bracket
-      for (let j = i + 1; j < runs.length; j++) {
-        if (runs[j].dir === 'neutral') {
-          let hasClose = false;
-          for (let k = 0; k < runs[j].inlines.length; k++) {
-            if (runs[j].inlines[k].text.indexOf(closeBracket) >= 0) {
-              hasClose = true;
-              break;
-            }
-          }
-          if (!hasClose) continue;
-
-          // Found matching close bracket at run j.
-          // Determine predominant direction of content between i and j
-          let innerLtr = 0,
-            innerRtl = 0;
-          for (let m = i + 1; m < j; m++) {
-            if (runs[m].dir === 'ltr') innerLtr += runs[m].inlines.length;else if (runs[m].dir === 'rtl') innerRtl += runs[m].inlines.length;
-          }
-
-          // Resolve bracket pair to inner content direction, or LTR if neutral-only
-          let pairDir = innerLtr >= innerRtl ? 'ltr' : 'rtl';
-
-          // Set the direction for the opening and closing bracket runs
-          runs[i].dir = pairDir;
-          runs[j].dir = pairDir;
-          break; // only match the first closing bracket
-        }
-      }
-    }
-
-    // Step 3b: General neutral resolution.
-    // A neutral run takes the direction of its neighbors. If both neighbors
-    // agree, use that direction. If they disagree, use the base direction (RTL).
-    // If only one neighbor exists, use that neighbor's resolved direction.
-    for (let i = 0; i < runs.length; i++) {
-      if (runs[i].dir !== 'neutral') continue;
-      let prevDir = null;
-      for (let j = i - 1; j >= 0; j--) {
-        if (runs[j].dir !== 'neutral') {
-          prevDir = runs[j].dir;
-          break;
-        }
-      }
-      let nextDir = null;
-      for (let j = i + 1; j < runs.length; j++) {
-        if (runs[j].dir !== 'neutral') {
-          nextDir = runs[j].dir;
-          break;
-        }
-      }
-      if (prevDir && nextDir) {
-        runs[i].dir = prevDir === nextDir ? prevDir : 'rtl';
-      } else if (prevDir) {
-        runs[i].dir = prevDir;
-      } else if (nextDir) {
-        runs[i].dir = nextDir;
-      } else {
-        runs[i].dir = 'rtl'; // all neutral → base direction
-      }
-    }
-
-    // --- Step 3c: Merge adjacent runs that now share the same direction ---
-    let merged = [runs[0]];
-    for (let i = 1; i < runs.length; i++) {
-      let last = merged[merged.length - 1];
-      if (last.dir === runs[i].dir) {
-        last.inlines = last.inlines.concat(runs[i].inlines);
-      } else {
-        merged.push(runs[i]);
-      }
-    }
-    runs = merged;
-
-    // --- Step 4: Reverse run order (base direction is RTL) ---
-    runs.reverse();
-
-    // --- Step 5: Within each RTL run, reverse the inline order ---
-    runs.forEach(run => {
-      if (run.dir === 'rtl') {
-        run.inlines.reverse();
-      }
-      // LTR runs keep their original inline order
-    });
-
-    // --- Step 6: Flatten, apply bracket mirroring, recalculate x positions ---
-    // UBA Rule L4: after reordering, mirror bracket glyphs in RTL context
-    let reorderedInlines = [];
-    let currentX = 0;
-    const MIRROR_MAP = {
-      '(': ')',
-      ')': '(',
-      '[': ']',
-      ']': '[',
-      '{': '}',
-      '}': '{',
-      '<': '>',
-      '>': '<'
-    };
-    runs.forEach(run => {
-      run.inlines.forEach(inline => {
-        // Apply context-aware bracket mirroring for RTL inlines that contain Arabic text
-        if (run.dir === 'rtl' && containsRTL(inline.text)) {
-          inline.text = fixArabicTextUsingReplace(inline.text);
-        }
-
-        // UBA Rule L4: Mirror standalone bracket characters in RTL runs.
-        // After Step 5 reversed the inline order, brackets like "(" and ")"
-        // are in swapped positions. Mirroring the glyph restores correct visuals.
-        // e.g. reversed ")" at position 0 → mirror to "(" → visually correct.
-        if (run.dir === 'rtl' && !containsRTL(inline.text) && !LTR_REGEX.test(inline.text)) {
-          let mirrored = '';
-          for (let c = 0; c < inline.text.length; c++) {
-            let ch = inline.text[c];
-            mirrored += MIRROR_MAP[ch] !== undefined ? MIRROR_MAP[ch] : ch;
-          }
-          inline.text = mirrored;
-        }
-
-        // Fix number+punctuation rendering in RTL context
-        if (run.dir === 'rtl' && NUMBER_PUNCTUATION_REGEX.test(inline.text)) {
-          inline.text = inline.text.replace(NUMBER_PUNCTUATION_REGEX, ' $3$2$1');
-        }
-        inline.x = currentX;
-        currentX += inline.width;
-        reorderedInlines.push(inline);
-      });
-    });
-    line.inlines = reorderedInlines;
   }
   addImage(image, index) {
     let context = this.context();
@@ -29509,14 +30333,6 @@ class Line_Line {
     }
     return this.inlineWidths + inlineWidth - this.leadingCut - inlineTrailingCut <= this.maxWidth;
   }
-
-  /**
-   * Check if this line should be rendered RTL
-   * @returns {boolean}
-   */
-  isRTL() {
-    return this.inlines.some(inline => inline.isRTL || inline.direction === 'rtl');
-  }
   clone() {
     let result = new Line_Line(this.maxWidth);
     for (let key in this) {
@@ -29529,6 +30345,7 @@ class Line_Line {
 }
 /* harmony default export */ const src_Line = (Line_Line);
 ;// ./src/LayoutBuilder.js
+
 
 
 
@@ -29775,7 +30592,7 @@ class LayoutBuilder {
       }, pages[i].pageSize, pdfDocument, defaultStyle);
     }
     function getWatermarkObject(watermark, pageSize, pdfDocument, defaultStyle) {
-      watermark.font = watermark.font || defaultStyle.font || 'Roboto';
+      watermark.font = watermark.font || defaultStyle.font || (containsArabic(watermark.text) && pdfDocument.getFontFile('Cairo', !!watermark.bold, !!watermark.italics) ? 'Cairo' : 'Roboto');
       watermark.fontSize = watermark.fontSize || 'auto';
       watermark.color = watermark.color || 'black';
       watermark.opacity = isNumber(watermark.opacity) ? watermark.opacity : 0.6;
@@ -29788,9 +30605,11 @@ class LayoutBuilder {
       if (watermark.fontSize === 'auto') {
         watermark.fontSize = getWatermarkFontSize(pageSize, watermark, pdfDocument);
       }
+      const font = pdfDocument.provideFont(watermark.font, watermark.bold, watermark.italics);
       let watermarkObject = {
         text: watermark.text,
-        font: pdfDocument.provideFont(watermark.font, watermark.bold, watermark.italics),
+        parts: getVisualParts(String(watermark.text), font),
+        font: font,
         fontSize: watermark.fontSize,
         color: watermark.color,
         opacity: watermark.opacity,
@@ -29938,7 +30757,9 @@ class LayoutBuilder {
     };
     this.linearNodeList.push(node);
     decorateNode(node);
-    var prevTop = this.writer.context().getCurrentPosition().top;
+    if (this.writer.context().getCurrentPage() !== null) {
+      var prevTop = this.writer.context().getCurrentPosition().top;
+    }
     applyMargins(() => {
       let verticalAlignment = node.verticalAlignment;
       if (isVerticalAlignmentAllowed && verticalAlignment) {
@@ -30000,9 +30821,10 @@ class LayoutBuilder {
         });
       }
     });
-
-    // TODO: for vertical alignment and does not work (at least) when page break in node
-    node.__height = this.writer.context().getCurrentPosition().top - prevTop;
+    if (prevTop !== undefined) {
+      // TODO: for vertical alignment and does not work (at least) when page break in node
+      node.__height = this.writer.context().getCurrentPosition().top - prevTop;
+    }
   }
 
   // vertical container
@@ -30461,9 +31283,7 @@ class LayoutBuilder {
 
   // lists
   processList(orderedList, node) {
-    // Detect if list is RTL based on content
-    let listItems = orderedList ? node.ol : node.ul;
-    let isRTLList = this._isListRTL(listItems);
+    let isRTLList = node._rtl;
     const addMarkerToFirstLeaf = line => {
       // I'm not very happy with the way list processing is implemented
       // (both code and algorithm should be rethinked)
@@ -30473,27 +31293,19 @@ class LayoutBuilder {
         if (marker.canvas) {
           let vector = marker.canvas[0];
           if (isRTLList) {
-            // RTL: place marker in the right gap area
-            // availableWidth is the right edge of content area, marker goes just past it
-            offsetVector(vector, this.writer.context().availableWidth + 10, 0);
+            // mirrored position of the marker in the gap on the right side
+            const width = vector.type === 'rect' ? 2 * vector.x + vector.w : 2 * vector.x;
+            offsetVector(vector, this.writer.context().availableWidth + marker._minWidth - width, 0);
           } else {
             offsetVector(vector, -marker._minWidth, 0);
           }
           this.writer.addVector(vector);
         } else if (marker._inlines) {
           let markerLine = new src_Line(this.pageSize.width);
-          // Reset alignment and direction on marker inlines to prevent
-          // alignLine() from applying alignment offset on top of the
-          // manually calculated marker position
-          let markerInline = Object.assign({}, marker._inlines[0]);
-          markerInline.alignment = 'left';
-          markerInline.isRTL = false;
-          markerInline.direction = 'ltr';
-          markerLine.addInline(markerInline);
+          markerLine.addInline(marker._inlines[0]);
           markerLine.listMarker = true;
           if (isRTLList) {
-            // RTL: place text marker (number) in the right gap area with spacing
-            markerLine.x = this.writer.context().availableWidth + 3;
+            markerLine.x = this.writer.context().availableWidth + marker._minWidth - marker._inlines[0].width;
           } else {
             markerLine.x = -marker._minWidth;
           }
@@ -30523,33 +31335,6 @@ class LayoutBuilder {
     } else {
       this.writer.context().addMargin(-gapSize.width);
     }
-  }
-
-  /**
-   * Check if a list contains predominantly RTL content
-   * @param {Array} items - List items
-   * @returns {boolean}
-   */
-  _isListRTL(items) {
-    if (!items || !Array.isArray(items)) return false;
-    let rtlCount = 0;
-    let total = 0;
-    for (let i = 0; i < items.length; i++) {
-      let item = items[i];
-      let text = '';
-      if (typeof item === 'string') {
-        text = item;
-      } else if (item && item.text) {
-        text = typeof item.text === 'string' ? item.text : Array.isArray(item.text) ? item.text.map(t => typeof t === 'string' ? t : t && t.text || '').join('') : '';
-      }
-      if (text) {
-        total++;
-        if (containsRTL(text)) {
-          rtlCount++;
-        }
-      }
-    }
-    return total > 0 && rtlCount / total >= 0.3;
   }
 
   // tables
@@ -31431,8 +32216,11 @@ class Renderer {
     let y = this.pdfDocument.page.height / 2 - watermark._size.size.height / 2;
     this.pdfDocument._font = watermark.font;
     this.pdfDocument.fontSize(watermark.fontSize);
-    this.pdfDocument.text(watermark.text, x, y, {
-      lineBreak: false
+    watermark.parts.forEach(part => {
+      this.pdfDocument.text(part, x, y, {
+        lineBreak: false
+      });
+      x += this.pdfDocument.widthOfString(part);
     });
     this.pdfDocument.restore();
   }
@@ -31543,13 +32331,15 @@ class PdfPrinter {
       builder.registerTableLayouts(options.tableLayouts);
     }
 
-    // Set default style with Cairo font for RTL content if available
-    const defaultStyle = docDefinition.defaultStyle || (docDefinition.rtl === true || this._containsRTLContent(docDefinition.content) ? {
+    // Cairo is the default font of documents with right-to-left content, if it is available. The font of other
+    // documents is chosen in TextInlines, so Arabic text only in header, footer or image caption is readable too.
+    const isRTL = docDefinition.rtl === true || this._containsRTLContent(docDefinition.content);
+    const isCairoAvailable = this.pdfKitDoc.getFontFile('Cairo', false, false) !== null;
+    const defaultStyle = docDefinition.defaultStyle || (isRTL && isCairoAvailable ? {
       fontSize: 14,
       font: 'Cairo'
     } : {
-      fontSize: 12,
-      font: 'Roboto'
+      fontSize: 12
     });
     let pages = builder.layoutDocument(docDefinition.content, this.pdfKitDoc, docDefinition.styles || {}, defaultStyle, docDefinition.background, docDefinition.header, docDefinition.footer, docDefinition.watermark, docDefinition.pageBreakBefore);
     let maxNumberPages = docDefinition.maxPagesNumber || -1;
@@ -31678,7 +32468,7 @@ class PdfPrinter {
 
     // Handle strings
     if (typeof content === 'string') {
-      return containsRTL(content);
+      return containsArabic(content);
     }
 
     // Handle objects
@@ -31688,15 +32478,13 @@ class PdfPrinter {
         return true;
       }
 
-      // Check text content
-      if (content.text) {
-        const textStr = typeof content.text === 'string' ? content.text : Array.isArray(content.text) ? content.text.join('') : String(content.text);
-        if (containsRTL(textStr)) {
-          return true;
-        }
-      }
-
       // Check nested structures
+      if (content.text && this._containsRTLContent(content.text)) {
+        return true;
+      }
+      if (content.section && this._containsRTLContent(content.section)) {
+        return true;
+      }
       if (content.stack && this._containsRTLContent(content.stack)) {
         return true;
       }
@@ -32244,7 +33032,7 @@ class browser_extensions_pdfmake extends src_base {
 /***/ 2736
 (module, __unused_webpack_exports, __webpack_require__) {
 
-module.exports = __webpack_require__(5968)["default"];
+module.exports = __webpack_require__(9014)["default"];
 
 /***/ },
 
