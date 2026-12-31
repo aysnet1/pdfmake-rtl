@@ -25,3846 +25,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
 
 /***/ },
 
-/***/ 4018
-(module, __unused_webpack_exports, __webpack_require__) {
-
-/* module decorator */ module = __webpack_require__.nmd(module);
-var SVGtoPDF = function (doc, svg, x, y, options) {
-  "use strict";
-
-  const NamedColors = {
-    aliceblue: [240, 248, 255],
-    antiquewhite: [250, 235, 215],
-    aqua: [0, 255, 255],
-    aquamarine: [127, 255, 212],
-    azure: [240, 255, 255],
-    beige: [245, 245, 220],
-    bisque: [255, 228, 196],
-    black: [0, 0, 0],
-    blanchedalmond: [255, 235, 205],
-    blue: [0, 0, 255],
-    blueviolet: [138, 43, 226],
-    brown: [165, 42, 42],
-    burlywood: [222, 184, 135],
-    cadetblue: [95, 158, 160],
-    chartreuse: [127, 255, 0],
-    chocolate: [210, 105, 30],
-    coral: [255, 127, 80],
-    cornflowerblue: [100, 149, 237],
-    cornsilk: [255, 248, 220],
-    crimson: [220, 20, 60],
-    cyan: [0, 255, 255],
-    darkblue: [0, 0, 139],
-    darkcyan: [0, 139, 139],
-    darkgoldenrod: [184, 134, 11],
-    darkgray: [169, 169, 169],
-    darkgrey: [169, 169, 169],
-    darkgreen: [0, 100, 0],
-    darkkhaki: [189, 183, 107],
-    darkmagenta: [139, 0, 139],
-    darkolivegreen: [85, 107, 47],
-    darkorange: [255, 140, 0],
-    darkorchid: [153, 50, 204],
-    darkred: [139, 0, 0],
-    darksalmon: [233, 150, 122],
-    darkseagreen: [143, 188, 143],
-    darkslateblue: [72, 61, 139],
-    darkslategray: [47, 79, 79],
-    darkslategrey: [47, 79, 79],
-    darkturquoise: [0, 206, 209],
-    darkviolet: [148, 0, 211],
-    deeppink: [255, 20, 147],
-    deepskyblue: [0, 191, 255],
-    dimgray: [105, 105, 105],
-    dimgrey: [105, 105, 105],
-    dodgerblue: [30, 144, 255],
-    firebrick: [178, 34, 34],
-    floralwhite: [255, 250, 240],
-    forestgreen: [34, 139, 34],
-    fuchsia: [255, 0, 255],
-    gainsboro: [220, 220, 220],
-    ghostwhite: [248, 248, 255],
-    gold: [255, 215, 0],
-    goldenrod: [218, 165, 32],
-    gray: [128, 128, 128],
-    grey: [128, 128, 128],
-    green: [0, 128, 0],
-    greenyellow: [173, 255, 47],
-    honeydew: [240, 255, 240],
-    hotpink: [255, 105, 180],
-    indianred: [205, 92, 92],
-    indigo: [75, 0, 130],
-    ivory: [255, 255, 240],
-    khaki: [240, 230, 140],
-    lavender: [230, 230, 250],
-    lavenderblush: [255, 240, 245],
-    lawngreen: [124, 252, 0],
-    lemonchiffon: [255, 250, 205],
-    lightblue: [173, 216, 230],
-    lightcoral: [240, 128, 128],
-    lightcyan: [224, 255, 255],
-    lightgoldenrodyellow: [250, 250, 210],
-    lightgray: [211, 211, 211],
-    lightgrey: [211, 211, 211],
-    lightgreen: [144, 238, 144],
-    lightpink: [255, 182, 193],
-    lightsalmon: [255, 160, 122],
-    lightseagreen: [32, 178, 170],
-    lightskyblue: [135, 206, 250],
-    lightslategray: [119, 136, 153],
-    lightslategrey: [119, 136, 153],
-    lightsteelblue: [176, 196, 222],
-    lightyellow: [255, 255, 224],
-    lime: [0, 255, 0],
-    limegreen: [50, 205, 50],
-    linen: [250, 240, 230],
-    magenta: [255, 0, 255],
-    maroon: [128, 0, 0],
-    mediumaquamarine: [102, 205, 170],
-    mediumblue: [0, 0, 205],
-    mediumorchid: [186, 85, 211],
-    mediumpurple: [147, 112, 219],
-    mediumseagreen: [60, 179, 113],
-    mediumslateblue: [123, 104, 238],
-    mediumspringgreen: [0, 250, 154],
-    mediumturquoise: [72, 209, 204],
-    mediumvioletred: [199, 21, 133],
-    midnightblue: [25, 25, 112],
-    mintcream: [245, 255, 250],
-    mistyrose: [255, 228, 225],
-    moccasin: [255, 228, 181],
-    navajowhite: [255, 222, 173],
-    navy: [0, 0, 128],
-    oldlace: [253, 245, 230],
-    olive: [128, 128, 0],
-    olivedrab: [107, 142, 35],
-    orange: [255, 165, 0],
-    orangered: [255, 69, 0],
-    orchid: [218, 112, 214],
-    palegoldenrod: [238, 232, 170],
-    palegreen: [152, 251, 152],
-    paleturquoise: [175, 238, 238],
-    palevioletred: [219, 112, 147],
-    papayawhip: [255, 239, 213],
-    peachpuff: [255, 218, 185],
-    peru: [205, 133, 63],
-    pink: [255, 192, 203],
-    plum: [221, 160, 221],
-    powderblue: [176, 224, 230],
-    purple: [128, 0, 128],
-    rebeccapurple: [102, 51, 153],
-    red: [255, 0, 0],
-    rosybrown: [188, 143, 143],
-    royalblue: [65, 105, 225],
-    saddlebrown: [139, 69, 19],
-    salmon: [250, 128, 114],
-    sandybrown: [244, 164, 96],
-    seagreen: [46, 139, 87],
-    seashell: [255, 245, 238],
-    sienna: [160, 82, 45],
-    silver: [192, 192, 192],
-    skyblue: [135, 206, 235],
-    slateblue: [106, 90, 205],
-    slategray: [112, 128, 144],
-    slategrey: [112, 128, 144],
-    snow: [255, 250, 250],
-    springgreen: [0, 255, 127],
-    steelblue: [70, 130, 180],
-    tan: [210, 180, 140],
-    teal: [0, 128, 128],
-    thistle: [216, 191, 216],
-    tomato: [255, 99, 71],
-    turquoise: [64, 224, 208],
-    violet: [238, 130, 238],
-    wheat: [245, 222, 179],
-    white: [255, 255, 255],
-    whitesmoke: [245, 245, 245],
-    yellow: [255, 255, 0]
-  };
-  const DefaultColors = {
-    black: [NamedColors.black, 1],
-    white: [NamedColors.white, 1],
-    transparent: [NamedColors.black, 0]
-  };
-  const Entities = {
-    quot: 34,
-    amp: 38,
-    lt: 60,
-    gt: 62,
-    apos: 39,
-    OElig: 338,
-    oelig: 339,
-    Scaron: 352,
-    scaron: 353,
-    Yuml: 376,
-    circ: 710,
-    tilde: 732,
-    ensp: 8194,
-    emsp: 8195,
-    thinsp: 8201,
-    zwnj: 8204,
-    zwj: 8205,
-    lrm: 8206,
-    rlm: 8207,
-    ndash: 8211,
-    mdash: 8212,
-    lsquo: 8216,
-    rsquo: 8217,
-    sbquo: 8218,
-    ldquo: 8220,
-    rdquo: 8221,
-    bdquo: 8222,
-    dagger: 8224,
-    Dagger: 8225,
-    permil: 8240,
-    lsaquo: 8249,
-    rsaquo: 8250,
-    euro: 8364,
-    nbsp: 160,
-    iexcl: 161,
-    cent: 162,
-    pound: 163,
-    curren: 164,
-    yen: 165,
-    brvbar: 166,
-    sect: 167,
-    uml: 168,
-    copy: 169,
-    ordf: 170,
-    laquo: 171,
-    not: 172,
-    shy: 173,
-    reg: 174,
-    macr: 175,
-    deg: 176,
-    plusmn: 177,
-    sup2: 178,
-    sup3: 179,
-    acute: 180,
-    micro: 181,
-    para: 182,
-    middot: 183,
-    cedil: 184,
-    sup1: 185,
-    ordm: 186,
-    raquo: 187,
-    frac14: 188,
-    frac12: 189,
-    frac34: 190,
-    iquest: 191,
-    Agrave: 192,
-    Aacute: 193,
-    Acirc: 194,
-    Atilde: 195,
-    Auml: 196,
-    Aring: 197,
-    AElig: 198,
-    Ccedil: 199,
-    Egrave: 200,
-    Eacute: 201,
-    Ecirc: 202,
-    Euml: 203,
-    Igrave: 204,
-    Iacute: 205,
-    Icirc: 206,
-    Iuml: 207,
-    ETH: 208,
-    Ntilde: 209,
-    Ograve: 210,
-    Oacute: 211,
-    Ocirc: 212,
-    Otilde: 213,
-    Ouml: 214,
-    times: 215,
-    Oslash: 216,
-    Ugrave: 217,
-    Uacute: 218,
-    Ucirc: 219,
-    Uuml: 220,
-    Yacute: 221,
-    THORN: 222,
-    szlig: 223,
-    agrave: 224,
-    aacute: 225,
-    acirc: 226,
-    atilde: 227,
-    auml: 228,
-    aring: 229,
-    aelig: 230,
-    ccedil: 231,
-    egrave: 232,
-    eacute: 233,
-    ecirc: 234,
-    euml: 235,
-    igrave: 236,
-    iacute: 237,
-    icirc: 238,
-    iuml: 239,
-    eth: 240,
-    ntilde: 241,
-    ograve: 242,
-    oacute: 243,
-    ocirc: 244,
-    otilde: 245,
-    ouml: 246,
-    divide: 247,
-    oslash: 248,
-    ugrave: 249,
-    uacute: 250,
-    ucirc: 251,
-    uuml: 252,
-    yacute: 253,
-    thorn: 254,
-    yuml: 255,
-    fnof: 402,
-    Alpha: 913,
-    Beta: 914,
-    Gamma: 915,
-    Delta: 916,
-    Epsilon: 917,
-    Zeta: 918,
-    Eta: 919,
-    Theta: 920,
-    Iota: 921,
-    Kappa: 922,
-    Lambda: 923,
-    Mu: 924,
-    Nu: 925,
-    Xi: 926,
-    Omicron: 927,
-    Pi: 928,
-    Rho: 929,
-    Sigma: 931,
-    Tau: 932,
-    Upsilon: 933,
-    Phi: 934,
-    Chi: 935,
-    Psi: 936,
-    Omega: 937,
-    alpha: 945,
-    beta: 946,
-    gamma: 947,
-    delta: 948,
-    epsilon: 949,
-    zeta: 950,
-    eta: 951,
-    theta: 952,
-    iota: 953,
-    kappa: 954,
-    lambda: 955,
-    mu: 956,
-    nu: 957,
-    xi: 958,
-    omicron: 959,
-    pi: 960,
-    rho: 961,
-    sigmaf: 962,
-    sigma: 963,
-    tau: 964,
-    upsilon: 965,
-    phi: 966,
-    chi: 967,
-    psi: 968,
-    omega: 969,
-    thetasym: 977,
-    upsih: 978,
-    piv: 982,
-    bull: 8226,
-    hellip: 8230,
-    prime: 8242,
-    Prime: 8243,
-    oline: 8254,
-    frasl: 8260,
-    weierp: 8472,
-    image: 8465,
-    real: 8476,
-    trade: 8482,
-    alefsym: 8501,
-    larr: 8592,
-    uarr: 8593,
-    rarr: 8594,
-    darr: 8595,
-    harr: 8596,
-    crarr: 8629,
-    lArr: 8656,
-    uArr: 8657,
-    rArr: 8658,
-    dArr: 8659,
-    hArr: 8660,
-    forall: 8704,
-    part: 8706,
-    exist: 8707,
-    empty: 8709,
-    nabla: 8711,
-    isin: 8712,
-    notin: 8713,
-    ni: 8715,
-    prod: 8719,
-    sum: 8721,
-    minus: 8722,
-    lowast: 8727,
-    radic: 8730,
-    prop: 8733,
-    infin: 8734,
-    ang: 8736,
-    and: 8743,
-    or: 8744,
-    cap: 8745,
-    cup: 8746,
-    int: 8747,
-    there4: 8756,
-    sim: 8764,
-    cong: 8773,
-    asymp: 8776,
-    ne: 8800,
-    equiv: 8801,
-    le: 8804,
-    ge: 8805,
-    sub: 8834,
-    sup: 8835,
-    nsub: 8836,
-    sube: 8838,
-    supe: 8839,
-    oplus: 8853,
-    otimes: 8855,
-    perp: 8869,
-    sdot: 8901,
-    lceil: 8968,
-    rceil: 8969,
-    lfloor: 8970,
-    rfloor: 8971,
-    lang: 9001,
-    rang: 9002,
-    loz: 9674,
-    spades: 9824,
-    clubs: 9827,
-    hearts: 9829,
-    diams: 9830
-  };
-  const PathArguments = {
-    A: 7,
-    a: 7,
-    C: 6,
-    c: 6,
-    H: 1,
-    h: 1,
-    L: 2,
-    l: 2,
-    M: 2,
-    m: 2,
-    Q: 4,
-    q: 4,
-    S: 4,
-    s: 4,
-    T: 2,
-    t: 2,
-    V: 1,
-    v: 1,
-    Z: 0,
-    z: 0
-  };
-  const PathFlags = {
-    A3: true,
-    A4: true,
-    a3: true,
-    a4: true
-  };
-  const Properties = {
-    'color': {
-      inherit: true,
-      initial: undefined
-    },
-    'visibility': {
-      inherit: true,
-      initial: 'visible',
-      values: {
-        'hidden': 'hidden',
-        'collapse': 'hidden',
-        'visible': 'visible'
-      }
-    },
-    'fill': {
-      inherit: true,
-      initial: DefaultColors.black
-    },
-    'stroke': {
-      inherit: true,
-      initial: 'none'
-    },
-    'stop-color': {
-      inherit: false,
-      initial: DefaultColors.black
-    },
-    'fill-opacity': {
-      inherit: true,
-      initial: 1
-    },
-    'stroke-opacity': {
-      inherit: true,
-      initial: 1
-    },
-    'stop-opacity': {
-      inherit: false,
-      initial: 1
-    },
-    'fill-rule': {
-      inherit: true,
-      initial: 'nonzero',
-      values: {
-        'nonzero': 'nonzero',
-        'evenodd': 'evenodd'
-      }
-    },
-    'clip-rule': {
-      inherit: true,
-      initial: 'nonzero',
-      values: {
-        'nonzero': 'nonzero',
-        'evenodd': 'evenodd'
-      }
-    },
-    'stroke-width': {
-      inherit: true,
-      initial: 1
-    },
-    'stroke-dasharray': {
-      inherit: true,
-      initial: []
-    },
-    'stroke-dashoffset': {
-      inherit: true,
-      initial: 0
-    },
-    'stroke-miterlimit': {
-      inherit: true,
-      initial: 4
-    },
-    'stroke-linejoin': {
-      inherit: true,
-      initial: 'miter',
-      values: {
-        'miter': 'miter',
-        'round': 'round',
-        'bevel': 'bevel'
-      }
-    },
-    'stroke-linecap': {
-      inherit: true,
-      initial: 'butt',
-      values: {
-        'butt': 'butt',
-        'round': 'round',
-        'square': 'square'
-      }
-    },
-    'font-size': {
-      inherit: true,
-      initial: 16,
-      values: {
-        'xx-small': 9,
-        'x-small': 10,
-        'small': 13,
-        'medium': 16,
-        'large': 18,
-        'x-large': 24,
-        'xx-large': 32
-      }
-    },
-    'font-family': {
-      inherit: true,
-      initial: 'sans-serif'
-    },
-    'font-weight': {
-      inherit: true,
-      initial: 'normal',
-      values: {
-        '600': 'bold',
-        '700': 'bold',
-        '800': 'bold',
-        '900': 'bold',
-        'bold': 'bold',
-        'bolder': 'bold',
-        '500': 'normal',
-        '400': 'normal',
-        '300': 'normal',
-        '200': 'normal',
-        '100': 'normal',
-        'normal': 'normal',
-        'lighter': 'normal'
-      }
-    },
-    'font-style': {
-      inherit: true,
-      initial: 'normal',
-      values: {
-        'italic': 'italic',
-        'oblique': 'italic',
-        'normal': 'normal'
-      }
-    },
-    'text-anchor': {
-      inherit: true,
-      initial: 'start',
-      values: {
-        'start': 'start',
-        'middle': 'middle',
-        'end': 'end'
-      }
-    },
-    'direction': {
-      inherit: true,
-      initial: 'ltr',
-      values: {
-        'ltr': 'ltr',
-        'rtl': 'rtl'
-      }
-    },
-    'dominant-baseline': {
-      inherit: true,
-      initial: 'baseline',
-      values: {
-        'auto': 'baseline',
-        'baseline': 'baseline',
-        'before-edge': 'before-edge',
-        'text-before-edge': 'before-edge',
-        'middle': 'middle',
-        'central': 'central',
-        'after-edge': 'after-edge',
-        'text-after-edge': 'after-edge',
-        'ideographic': 'ideographic',
-        'alphabetic': 'alphabetic',
-        'hanging': 'hanging',
-        'mathematical': 'mathematical'
-      }
-    },
-    'alignment-baseline': {
-      inherit: false,
-      initial: undefined,
-      values: {
-        'auto': 'baseline',
-        'baseline': 'baseline',
-        'before-edge': 'before-edge',
-        'text-before-edge': 'before-edge',
-        'middle': 'middle',
-        'central': 'central',
-        'after-edge': 'after-edge',
-        'text-after-edge': 'after-edge',
-        'ideographic': 'ideographic',
-        'alphabetic': 'alphabetic',
-        'hanging': 'hanging',
-        'mathematical': 'mathematical'
-      }
-    },
-    'baseline-shift': {
-      inherit: true,
-      initial: 'baseline',
-      values: {
-        'baseline': 'baseline',
-        'sub': 'sub',
-        'super': 'super'
-      }
-    },
-    'word-spacing': {
-      inherit: true,
-      initial: 0,
-      values: {
-        normal: 0
-      }
-    },
-    'letter-spacing': {
-      inherit: true,
-      initial: 0,
-      values: {
-        normal: 0
-      }
-    },
-    'text-decoration': {
-      inherit: false,
-      initial: 'none',
-      values: {
-        'none': 'none',
-        'underline': 'underline',
-        'overline': 'overline',
-        'line-through': 'line-through'
-      }
-    },
-    'xml:space': {
-      inherit: true,
-      initial: 'default',
-      css: 'white-space',
-      values: {
-        'preserve': 'preserve',
-        'default': 'default',
-        'pre': 'preserve',
-        'pre-line': 'preserve',
-        'pre-wrap': 'preserve',
-        'nowrap': 'default'
-      }
-    },
-    'marker-start': {
-      inherit: true,
-      initial: 'none'
-    },
-    'marker-mid': {
-      inherit: true,
-      initial: 'none'
-    },
-    'marker-end': {
-      inherit: true,
-      initial: 'none'
-    },
-    'opacity': {
-      inherit: false,
-      initial: 1
-    },
-    'transform': {
-      inherit: false,
-      initial: [1, 0, 0, 1, 0, 0]
-    },
-    'display': {
-      inherit: false,
-      initial: 'inline',
-      values: {
-        'none': 'none',
-        'inline': 'inline',
-        'block': 'inline'
-      }
-    },
-    'clip-path': {
-      inherit: false,
-      initial: 'none'
-    },
-    'mask': {
-      inherit: false,
-      initial: 'none'
-    },
-    'overflow': {
-      inherit: false,
-      initial: 'hidden',
-      values: {
-        'hidden': 'hidden',
-        'scroll': 'hidden',
-        'visible': 'visible'
-      }
-    },
-    'vector-effect': {
-      inherit: true,
-      initial: 'none',
-      values: {
-        'none': 'none',
-        'non-scaling-stroke': 'non-scaling-stroke'
-      }
-    }
-  };
-  function docBeginGroup(bbox) {
-    let group = new function PDFGroup() {}();
-    group.name = 'G' + (doc._groupCount = (doc._groupCount || 0) + 1);
-    group.resources = doc.ref();
-    group.xobj = doc.ref({
-      Type: 'XObject',
-      Subtype: 'Form',
-      FormType: 1,
-      BBox: bbox,
-      Group: {
-        S: 'Transparency',
-        CS: 'DeviceRGB',
-        I: true,
-        K: false
-      },
-      Resources: group.resources
-    });
-    group.xobj.write('');
-    group.savedMatrix = doc._ctm;
-    group.savedPage = doc.page;
-    groupStack.push(group);
-    doc._ctm = [1, 0, 0, 1, 0, 0];
-    doc.page = {
-      width: doc.page.width,
-      height: doc.page.height,
-      write: function (data) {
-        group.xobj.write(data);
-      },
-      fonts: {},
-      xobjects: {},
-      ext_gstates: {},
-      patterns: {}
-    };
-    return group;
-  }
-  function docEndGroup(group) {
-    if (group !== groupStack.pop()) {
-      throw 'Group not matching';
-    }
-    if (Object.keys(doc.page.fonts).length) {
-      group.resources.data.Font = doc.page.fonts;
-    }
-    if (Object.keys(doc.page.xobjects).length) {
-      group.resources.data.XObject = doc.page.xobjects;
-    }
-    if (Object.keys(doc.page.ext_gstates).length) {
-      group.resources.data.ExtGState = doc.page.ext_gstates;
-    }
-    if (Object.keys(doc.page.patterns).length) {
-      group.resources.data.Pattern = doc.page.patterns;
-    }
-    group.resources.end();
-    group.xobj.end();
-    doc._ctm = group.savedMatrix;
-    doc.page = group.savedPage;
-  }
-  function docInsertGroup(group) {
-    doc.page.xobjects[group.name] = group.xobj;
-    doc.addContent('/' + group.name + ' Do');
-  }
-  function docApplyMask(group, clip) {
-    let name = 'M' + (doc._maskCount = (doc._maskCount || 0) + 1);
-    let gstate = doc.ref({
-      Type: 'ExtGState',
-      CA: 1,
-      ca: 1,
-      BM: 'Normal',
-      SMask: {
-        S: 'Luminosity',
-        G: group.xobj,
-        BC: clip ? [0, 0, 0] : [1, 1, 1]
-      }
-    });
-    gstate.end();
-    doc.page.ext_gstates[name] = gstate;
-    doc.addContent('/' + name + ' gs');
-  }
-  function docCreatePattern(group, dx, dy, matrix) {
-    let pattern = {
-      type: 'PDFPattern',
-      group: group,
-      dx: dx,
-      dy: dy,
-      matrix: matrix || [1, 0, 0, 1, 0, 0]
-    };
-    return pattern;
-  }
-  function docUsePattern(pattern, stroke) {
-    let name = 'P' + (doc._patternCount = (doc._patternCount || 0) + 1);
-    let ref = doc.ref({
-      Type: 'Pattern',
-      PatternType: 1,
-      PaintType: 1,
-      TilingType: 2,
-      BBox: [0, 0, pattern.dx, pattern.dy],
-      XStep: pattern.dx,
-      YStep: pattern.dy,
-      Matrix: multiplyMatrix(doc._ctm, pattern.matrix),
-      Resources: {
-        ProcSet: ['PDF', 'Text', 'ImageB', 'ImageC', 'ImageI'],
-        XObject: function () {
-          let temp = {};
-          temp[pattern.group.name] = pattern.group.xobj;
-          return temp;
-        }()
-      }
-    });
-    ref.write('/' + pattern.group.name + ' Do');
-    ref.end();
-    doc.page.patterns[name] = ref;
-    if (stroke) {
-      doc.addContent('/Pattern CS');
-      doc.addContent('/' + name + ' SCN');
-    } else {
-      doc.addContent('/Pattern cs');
-      doc.addContent('/' + name + ' scn');
-    }
-  }
-  function docBeginText(font, size) {
-    if (!doc.page.fonts[font.id]) {
-      doc.page.fonts[font.id] = font.ref();
-    }
-    doc.addContent('BT').addContent('/' + font.id + ' ' + size + ' Tf');
-  }
-  function docSetTextMatrix(a, b, c, d, e, f) {
-    doc.addContent(validateNumber(a) + ' ' + validateNumber(b) + ' ' + validateNumber(-c) + ' ' + validateNumber(-d) + ' ' + validateNumber(e) + ' ' + validateNumber(f) + ' Tm');
-  }
-  function docSetTextMode(fill, stroke) {
-    let mode = fill && stroke ? 2 : stroke ? 1 : fill ? 0 : 3;
-    doc.addContent(mode + ' Tr');
-  }
-  function docWriteGlyphs(positions, font) {
-    let commands = [];
-    let commandStr = '';
-    const skew = font.fauxItalic ? -0.25 : 0;
-
-    // Add the given character to the 'TJ' command string.
-    function addChar(char) {
-      commandStr += char.glyph;
-      if (char.kern === 0) return;
-      commands.push(`<${commandStr}> ${validateNumber(char.kern)}`);
-      commandStr = '';
-    }
-    ;
-
-    // Flush the current TJ command string to the output stream.
-    function flush() {
-      if (commandStr.length) {
-        commands.push(`<${commandStr}> 0`);
-        commandStr = '';
-      }
-      if (commands.length) {
-        doc.addContent(`[${commands.join(' ')}] TJ`);
-        commands = [];
-      }
-    }
-    ;
-    for (let i = 0; i < positions.length; i++) {
-      const pos = positions[i];
-      if (pos.hidden || isEqual(pos.width, 0)) {
-        flush();
-        continue;
-      }
-      if (pos.continuous) {
-        addChar(pos);
-        continue;
-      }
-
-      // If this character is non-continuous, flush the command buffer.
-      flush();
-
-      // Start a new TJ command after writing a Text Matrix (Tm)
-      const cos = Math.cos(pos.rotate);
-      const sin = Math.sin(pos.rotate);
-      docSetTextMatrix(cos * pos.scale, sin * pos.scale, cos * skew - sin, sin * skew + cos, pos.x, pos.y);
-      addChar(pos);
-    }
-    ;
-
-    // Flush any remaining characters in the buffer.
-    flush();
-  }
-  function docEndText() {
-    doc.addContent('ET');
-  }
-  function docFillColor(color) {
-    if (color[0].type === 'PDFPattern') {
-      doc.fillOpacity(color[1]);
-      docUsePattern(color[0], false);
-    } else {
-      doc.fillColor(color[0], color[1]);
-    }
-  }
-  function docStrokeColor(color) {
-    if (color[0].type === 'PDFPattern') {
-      doc.strokeOpacity(color[1]);
-      docUsePattern(color[0], true);
-    } else {
-      doc.strokeColor(color[0], color[1]);
-    }
-  }
-  // PDFKit doesn't accept any 0s in the dash array, but that's perfectly
-  // valid in SVG. So this function applys a dash array and offset, detecting
-  // any 0s in the dash array and updating it and the dash offset as needed to
-  // remove the zeros, but preserve the end result.
-  //
-  // `dashArray` must have an even number of elements
-  function docApplyDash(dashArray, dashOffset) {
-    let index;
-    // Anytime there's a 0 that isn't the first or last element of the array,
-    // we can remove it by combining the previous or next value. If it's a
-    // dash, then it's a zero-length dash between two spaces, so the dash can
-    // be eliminated and spaces combined by summing them, replacing all three
-    // values with the sum of the two spaces. If the 0 value is a space, then
-    // it's a zero-length space between two dashes, and the dashes can be
-    // similarly combined. So first we run that logic iteratively to remove
-    // all the 0s from the dash array that aren't the first or last element.
-    // Note that because we replace 3 values with one value, this doesn't
-    // change the even-ness of the length of dashArray.
-    while ((index = dashArray.slice(1, -1).indexOf(0)) !== -1) {
-      let actualIndex = index + 1;
-      let replacementValue = dashArray[actualIndex - 1] + dashArray[actualIndex + 1];
-      dashArray = dashArray.slice(0, actualIndex - 1).concat([replacementValue]).concat(dashArray.slice(actualIndex + 2));
-    }
-
-    // The stroke array only having two elements (a dash value and space
-    // value) is a special case.
-    if (dashArray.length === 2) {
-      if (dashArray[0] === 0) {
-        // Regardless of the space value, the dash length is zero, so we're
-        // not actually drawing a stroke. We can't describe that in a
-        // doc.dash() call in a way that PDFKit will accept, so we set the
-        // stroke opacity to zero as our best approximation.
-        doc.strokeOpacity(0);
-        return;
-      } else if (dashArray[1] === 0) {
-        // Regardless of the dash value, the space value is zero, meaning
-        // we're actually drawing a solid stroke, not a dashed one. We can
-        // make this happen by just emptying out the dash array.
-        dashArray = [];
-      }
-    } else {
-      if (dashArray[0] === 0) {
-        // The first dash is zero-length. We fix this by combining the first
-        // space (just after the first dash) with the last space and updating
-        // the dash offset accordingly. For example, if we had
-        //
-        // [ 0 4 3 2 5 1 ] (dash offset 0)
-        //
-        // ␣␣␣␣---␣␣-----␣
-        // ⎸
-        //
-        // we'd end up with
-        //
-        // [ 3 2 5 5 ] (dash offset -4)
-        //
-        // ---␣␣-----␣␣␣␣␣
-        //            ⎸
-        //
-        // Another example where the dash array also ends with a 0:
-        //
-        // [ 0 4 3 2 5 0 ] (dash offset 0)
-        //
-        // ␣␣␣␣---␣␣-----
-        // ⎸
-        //
-        // we'd end up with
-        //
-        // [ 3 2 5 4 ] (dash offset -4)
-        //
-        // ---␣␣-----␣␣␣␣
-        //           ⎸
-        dashOffset -= dashArray[1];
-        dashArray[dashArray.length - 1] += dashArray[1];
-        dashArray = dashArray.slice(2);
-      }
-      if (dashArray[dashArray.length - 1] === 0) {
-        // The last space is zero-length. We fix this by combining the last dash
-        // (just before the last space) with the first dash and updating the
-        // dash offset accordingly. For example, if we had
-        //
-        // [ 1 4 3 2 5 0 ] (dash offset 0)
-        //
-        // -␣␣␣␣---␣␣-----
-        // ⎸
-        //
-        // we'd end up with
-        //
-        // [ 6 4 3 2 ] (dash offset 5)
-        //
-        // ------␣␣␣␣---␣␣
-        //      ⎸
-        //
-        dashOffset += dashArray[dashArray.length - 2];
-        dashArray[0] += dashArray[dashArray.length - 2];
-        dashArray = dashArray.slice(0, -2);
-      }
-    }
-
-    // Ensure the dash offset is non-negative (because of crbug.com/660850).
-    // First compute the total length of the dash array so we can add it to
-    // dash offset until dash offset is non-negative.
-    let length = 0;
-    for (let i = 0; i < dashArray.length; i++) {
-      length += dashArray[i];
-    }
-    if (length > 0) {
-      while (dashOffset < 0) {
-        dashOffset += length;
-      }
-    }
-    doc.dash(dashArray, {
-      phase: dashOffset
-    });
-  }
-  function docInsertLink(x, y, w, h, url) {
-    let ref = doc.ref({
-      Type: 'Annot',
-      Subtype: 'Link',
-      Rect: [x, y, w, h],
-      Border: [0, 0, 0],
-      A: {
-        S: 'URI',
-        URI: new String(url)
-      }
-    });
-    ref.end();
-    links.push(ref);
-  }
-  function parseXml(xml) {
-    let SvgNode = function (tag, type, value, error) {
-      this.error = error;
-      this.nodeName = tag;
-      this.nodeValue = value;
-      this.nodeType = type;
-      this.attributes = Object.create(null);
-      this.childNodes = [];
-      this.parentNode = null;
-      this.id = '';
-      this.textContent = '';
-      this.classList = [];
-    };
-    SvgNode.prototype.getAttribute = function (attr) {
-      return this.attributes[attr] != null ? this.attributes[attr] : null;
-    };
-    SvgNode.prototype.getElementById = function (id) {
-      let result = null;
-      (function recursive(node) {
-        if (result) {
-          return;
-        }
-        if (node.nodeType === 1) {
-          if (node.id === id) {
-            result = node;
-          }
-          for (let i = 0; i < node.childNodes.length; i++) {
-            recursive(node.childNodes[i]);
-          }
-        }
-      })(this);
-      return result;
-    };
-    SvgNode.prototype.getElementsByTagName = function (tag) {
-      let result = [];
-      (function recursive(node) {
-        if (node.nodeType === 1) {
-          if (node.nodeName === tag) {
-            result.push(node);
-          }
-          for (let i = 0; i < node.childNodes.length; i++) {
-            recursive(node.childNodes[i]);
-          }
-        }
-      })(this);
-      return result;
-    };
-    let parser = new StringParser(xml.trim()),
-      result,
-      child,
-      error = false;
-    let recursive = function () {
-      let temp, child;
-      if (temp = parser.match(/^<([\w:.-]+)\s*/, true)) {
-        // Opening tag
-        let node = new SvgNode(temp[1], 1, null, error);
-        while (temp = parser.match(/^([\w:.-]+)(?:\s*=\s*"([^"]*)"|\s*=\s*'([^']*)')?\s*/, true)) {
-          // Attribute
-          let attr = temp[1],
-            value = decodeEntities(temp[2] || temp[3] || '');
-          if (!node.attributes[attr]) {
-            node.attributes[attr] = value;
-            if (attr === 'id') {
-              node.id = value;
-            }
-            if (attr === 'class') {
-              node.classList = value.split(' ');
-            }
-          } else {
-            warningCallback('parseXml: duplicate attribute "' + attr + '"');
-            error = true;
-          }
-        }
-        if (parser.match(/^>/)) {
-          // End of opening tag
-          while (child = recursive()) {
-            node.childNodes.push(child);
-            child.parentNode = node;
-            node.textContent += child.nodeType === 3 || child.nodeType === 4 ? child.nodeValue : child.textContent;
-          }
-          if (temp = parser.match(/^<\/([\w:.-]+)\s*>/, true)) {
-            // Closing tag
-            if (temp[1] === node.nodeName) {
-              return node;
-            } else {
-              warningCallback('parseXml: tag not matching, opening "' + node.nodeName + '" & closing "' + temp[1] + '"');
-              error = true;
-              return node;
-            }
-          } else {
-            warningCallback('parseXml: tag not matching, opening "' + node.nodeName + '" & not closing');
-            error = true;
-            return node;
-          }
-        } else if (parser.match(/^\/>/)) {
-          // Self-closing tag
-          return node;
-        } else {
-          warningCallback('parseXml: tag could not be parsed "' + node.nodeName + '"');
-          error = true;
-        }
-      } else if (temp = parser.match(/^<!--[\s\S]*?-->/)) {
-        // Comment
-        return new SvgNode(null, 8, temp, error);
-      } else if (temp = parser.match(/^<\?[\s\S]*?\?>/)) {
-        // Processing instructions
-        return new SvgNode(null, 7, temp, error);
-      } else if (temp = parser.match(/^<!DOCTYPE\s*([\s\S]*?)>/)) {
-        // Doctype
-        return new SvgNode(null, 10, temp, error);
-      } else if (temp = parser.match(/^<!\[CDATA\[([\s\S]*?)\]\]>/, true)) {
-        // Cdata node
-        return new SvgNode('#cdata-section', 4, temp[1], error);
-      } else if (temp = parser.match(/^([^<]+)/, true)) {
-        // Text node
-        return new SvgNode('#text', 3, decodeEntities(temp[1]), error);
-      }
-    };
-    while (child = recursive()) {
-      if (child.nodeType === 1 && !result) {
-        result = child;
-      } else if (child.nodeType === 1 || child.nodeType === 3 && child.nodeValue.trim() !== '') {
-        warningCallback('parseXml: data after document end has been discarded');
-      }
-    }
-    if (parser.matchAll()) {
-      warningCallback('parseXml: parsing error');
-    }
-    return result;
-  }
-  ;
-  function decodeEntities(str) {
-    return str.replace(/&(?:#([0-9]+)|#[xX]([0-9A-Fa-f]+)|([0-9A-Za-z]+));/g, function (mt, m0, m1, m2) {
-      if (m0) {
-        return String.fromCharCode(parseInt(m0, 10));
-      } else if (m1) {
-        return String.fromCharCode(parseInt(m1, 16));
-      } else if (m2 && Entities[m2]) {
-        return String.fromCharCode(Entities[m2]);
-      } else {
-        return mt;
-      }
-    });
-  }
-  function parseColor(raw) {
-    let temp, result;
-    raw = (raw || '').trim();
-    if (temp = NamedColors[raw]) {
-      result = [temp.slice(), 1];
-    } else if (temp = raw.match(/^cmyk\(\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9.]+)\s*\)$/i)) {
-      temp[1] = parseInt(temp[1]);
-      temp[2] = parseInt(temp[2]);
-      temp[3] = parseInt(temp[3]);
-      temp[4] = parseFloat(temp[4]);
-      if (temp[1] <= 100 && temp[2] <= 100 && temp[3] <= 100 && temp[4] <= 100) {
-        result = [temp.slice(1, 5), 1];
-      }
-    } else if (temp = raw.match(/^rgba\(\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9.]+)\s*\)$/i)) {
-      temp[1] = parseInt(temp[1]);
-      temp[2] = parseInt(temp[2]);
-      temp[3] = parseInt(temp[3]);
-      temp[4] = parseFloat(temp[4]);
-      if (temp[1] < 256 && temp[2] < 256 && temp[3] < 256 && temp[4] <= 1) {
-        result = [temp.slice(1, 4), temp[4]];
-      }
-    } else if (temp = raw.match(/^rgb\(\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9]+)\s*\)$/i)) {
-      temp[1] = parseInt(temp[1]);
-      temp[2] = parseInt(temp[2]);
-      temp[3] = parseInt(temp[3]);
-      if (temp[1] < 256 && temp[2] < 256 && temp[3] < 256) {
-        result = [temp.slice(1, 4), 1];
-      }
-    } else if (temp = raw.match(/^rgb\(\s*([0-9.]+)%\s*,\s*([0-9.]+)%\s*,\s*([0-9.]+)%\s*\)$/i)) {
-      temp[1] = 2.55 * parseFloat(temp[1]);
-      temp[2] = 2.55 * parseFloat(temp[2]);
-      temp[3] = 2.55 * parseFloat(temp[3]);
-      if (temp[1] < 256 && temp[2] < 256 && temp[3] < 256) {
-        result = [temp.slice(1, 4), 1];
-      }
-    } else if (temp = raw.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i)) {
-      result = [[parseInt(temp[1], 16), parseInt(temp[2], 16), parseInt(temp[3], 16)], 1];
-    } else if (temp = raw.match(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i)) {
-      result = [[0x11 * parseInt(temp[1], 16), 0x11 * parseInt(temp[2], 16), 0x11 * parseInt(temp[3], 16)], 1];
-    }
-    return colorCallback ? colorCallback(result, raw) : result;
-  }
-  function opacityToColor(color, opacity, isMask) {
-    let newColor = color[0].slice(),
-      newOpacity = color[1] * opacity;
-    if (isMask) {
-      for (let i = 0; i < color.length; i++) {
-        newColor[i] *= newOpacity;
-      }
-      return [newColor, 1];
-    } else {
-      return [newColor, newOpacity];
-    }
-  }
-  function multiplyMatrix() {
-    function multiply(a, b) {
-      return [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
-    }
-    let result = arguments[0];
-    for (let i = 1; i < arguments.length; i++) {
-      result = multiply(result, arguments[i]);
-    }
-    return result;
-  }
-  function transformPoint(p, m) {
-    return [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]];
-  }
-  function getGlobalMatrix() {
-    let ctm = doc._ctm;
-    for (let i = groupStack.length - 1; i >= 0; i--) {
-      ctm = multiplyMatrix(groupStack[i].savedMatrix, ctm);
-    }
-    return ctm;
-  }
-  function getPageBBox() {
-    return new SvgShape().M(0, 0).L(doc.page.width, 0).L(doc.page.width, doc.page.height).L(0, doc.page.height).transform(inverseMatrix(getGlobalMatrix())).getBoundingBox();
-  }
-  function getPageScale() {
-    const bbox = getPageBBox();
-    const width = doc.page.width;
-    return width / bbox[2];
-  }
-  function inverseMatrix(m) {
-    let dt = m[0] * m[3] - m[1] * m[2];
-    return [m[3] / dt, -m[1] / dt, -m[2] / dt, m[0] / dt, (m[2] * m[5] - m[3] * m[4]) / dt, (m[1] * m[4] - m[0] * m[5]) / dt];
-  }
-  function validateMatrix(m) {
-    let m0 = validateNumber(m[0]),
-      m1 = validateNumber(m[1]),
-      m2 = validateNumber(m[2]),
-      m3 = validateNumber(m[3]),
-      m4 = validateNumber(m[4]),
-      m5 = validateNumber(m[5]);
-    if (isNotEqual(m0 * m3 - m1 * m2, 0)) {
-      return [m0, m1, m2, m3, m4, m5];
-    }
-  }
-  function solveEquation(curve) {
-    let a = curve[2] || 0,
-      b = curve[1] || 0,
-      c = curve[0] || 0;
-    if (isEqual(a, 0) && isEqual(b, 0)) {
-      return [];
-    } else if (isEqual(a, 0)) {
-      return [-c / b];
-    } else {
-      let d = b * b - 4 * a * c;
-      if (isNotEqual(d, 0) && d > 0) {
-        return [(-b + Math.sqrt(d)) / (2 * a), (-b - Math.sqrt(d)) / (2 * a)];
-      } else if (isEqual(d, 0)) {
-        return [-b / (2 * a)];
-      } else {
-        return [];
-      }
-    }
-  }
-  function getCurveValue(t, curve) {
-    return (curve[0] || 0) + (curve[1] || 0) * t + (curve[2] || 0) * t * t + (curve[3] || 0) * t * t * t;
-  }
-  function isEqual(number, ref) {
-    return Math.abs(number - ref) < 1e-10;
-  }
-  function isNotEqual(number, ref) {
-    return Math.abs(number - ref) >= 1e-10;
-  }
-  function validateNumber(n) {
-    return n > -1e21 && n < 1e21 ? Math.round(n * 1e6) / 1e6 : 0;
-  }
-  function isArrayLike(v) {
-    return typeof v === 'object' && v !== null && typeof v.length === 'number';
-  }
-  function parseTranform(v) {
-    let parser = new StringParser((v || '').trim()),
-      result = [1, 0, 0, 1, 0, 0],
-      temp;
-    while (temp = parser.match(/^([A-Za-z]+)\s*[(]([^(]+)[)]/, true)) {
-      let func = temp[1],
-        nums = [],
-        parser2 = new StringParser(temp[2].trim()),
-        temp2;
-      while (temp2 = parser2.matchNumber()) {
-        nums.push(Number(temp2));
-        parser2.matchSeparator();
-      }
-      if (func === 'matrix' && nums.length === 6) {
-        result = multiplyMatrix(result, [nums[0], nums[1], nums[2], nums[3], nums[4], nums[5]]);
-      } else if (func === 'translate' && nums.length === 2) {
-        result = multiplyMatrix(result, [1, 0, 0, 1, nums[0], nums[1]]);
-      } else if (func === 'translate' && nums.length === 1) {
-        result = multiplyMatrix(result, [1, 0, 0, 1, nums[0], 0]);
-      } else if (func === 'scale' && nums.length === 2) {
-        result = multiplyMatrix(result, [nums[0], 0, 0, nums[1], 0, 0]);
-      } else if (func === 'scale' && nums.length === 1) {
-        result = multiplyMatrix(result, [nums[0], 0, 0, nums[0], 0, 0]);
-      } else if (func === 'rotate' && nums.length === 3) {
-        let a = nums[0] * Math.PI / 180;
-        result = multiplyMatrix(result, [1, 0, 0, 1, nums[1], nums[2]], [Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0], [1, 0, 0, 1, -nums[1], -nums[2]]);
-      } else if (func === 'rotate' && nums.length === 1) {
-        let a = nums[0] * Math.PI / 180;
-        result = multiplyMatrix(result, [Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0]);
-      } else if (func === 'skewX' && nums.length === 1) {
-        let a = nums[0] * Math.PI / 180;
-        result = multiplyMatrix(result, [1, 0, Math.tan(a), 1, 0, 0]);
-      } else if (func === 'skewY' && nums.length === 1) {
-        let a = nums[0] * Math.PI / 180;
-        result = multiplyMatrix(result, [1, Math.tan(a), 0, 1, 0, 0]);
-      } else {
-        return;
-      }
-      parser.matchSeparator();
-    }
-    if (parser.matchAll()) {
-      return;
-    }
-    return result;
-  }
-  function parseAspectRatio(aspectRatio, availWidth, availHeight, elemWidth, elemHeight, initAlign) {
-    let temp = (aspectRatio || '').trim().match(/^(none)$|^x(Min|Mid|Max)Y(Min|Mid|Max)(?:\s+(meet|slice))?$/) || [],
-      ratioType = temp[1] || temp[4] || 'meet',
-      xAlign = temp[2] || 'Mid',
-      yAlign = temp[3] || 'Mid',
-      scaleX = availWidth / elemWidth,
-      scaleY = availHeight / elemHeight,
-      dx = {
-        'Min': 0,
-        'Mid': 0.5,
-        'Max': 1
-      }[xAlign] - (initAlign || 0),
-      dy = {
-        'Min': 0,
-        'Mid': 0.5,
-        'Max': 1
-      }[yAlign] - (initAlign || 0);
-    if (ratioType === 'slice') {
-      scaleY = scaleX = Math.max(scaleX, scaleY);
-    } else if (ratioType === 'meet') {
-      scaleY = scaleX = Math.min(scaleX, scaleY);
-    }
-    return [scaleX, 0, 0, scaleY, dx * (availWidth - elemWidth * scaleX), dy * (availHeight - elemHeight * scaleY)];
-  }
-  function parseStyleAttr(v) {
-    let result = Object.create(null);
-    v = (v || '').trim().split(/;/);
-    for (let i = 0; i < v.length; i++) {
-      let key = (v[i].split(':')[0] || '').trim(),
-        value = (v[i].split(':')[1] || '').trim();
-      if (key) {
-        result[key] = value;
-      }
-    }
-    if (result['marker']) {
-      if (!result['marker-start']) {
-        result['marker-start'] = result['marker'];
-      }
-      if (!result['marker-mid']) {
-        result['marker-mid'] = result['marker'];
-      }
-      if (!result['marker-end']) {
-        result['marker-end'] = result['marker'];
-      }
-    }
-    if (result['font']) {
-      let fontFamily = null,
-        fontSize = null,
-        fontStyle = "normal",
-        fontWeight = "normal",
-        fontVariant = "normal";
-      let parts = result['font'].split(/\s+/);
-      for (let i = 0; i < parts.length; i++) {
-        switch (parts[i]) {
-          case "normal":
-            break;
-          case "italic":
-          case "oblique":
-            fontStyle = parts[i];
-            break;
-          case "small-caps":
-            fontVariant = parts[i];
-            break;
-          case "bold":
-          case "bolder":
-          case "lighter":
-          case "100":
-          case "200":
-          case "300":
-          case "400":
-          case "500":
-          case "600":
-          case "700":
-          case "800":
-          case "900":
-            fontWeight = parts[i];
-            break;
-          default:
-            if (!fontSize) {
-              fontSize = parts[i].split('/')[0];
-            } else {
-              if (!fontFamily) {
-                fontFamily = parts[i];
-              } else {
-                fontFamily += ' ' + parts[i];
-              }
-            }
-            break;
-        }
-      }
-      if (!result['font-style']) {
-        result['font-style'] = fontStyle;
-      }
-      if (!result['font-variant']) {
-        result['font-variant'] = fontVariant;
-      }
-      if (!result['font-weight']) {
-        result['font-weight'] = fontWeight;
-      }
-      if (!result['font-size']) {
-        result['font-size'] = fontSize;
-      }
-      if (!result['font-family']) {
-        result['font-family'] = fontFamily;
-      }
-    }
-    return result;
-  }
-  function parseSelector(v) {
-    let parts = v.split(/(?=[.#])/g),
-      ids = [],
-      classes = [],
-      tags = [],
-      temp;
-    for (let i = 0; i < parts.length; i++) {
-      if (temp = parts[i].match(/^[#]([_A-Za-z0-9-]+)$/)) {
-        ids.push(temp[1]);
-      } else if (temp = parts[i].match(/^[.]([_A-Za-z0-9-]+)$/)) {
-        classes.push(temp[1]);
-      } else if (temp = parts[i].match(/^([_A-Za-z0-9-]+)$/)) {
-        tags.push(temp[1]);
-      } else if (parts[i] !== '*') {
-        return;
-      }
-    }
-    return {
-      tags: tags,
-      ids: ids,
-      classes: classes,
-      specificity: ids.length * 10000 + classes.length * 100 + tags.length
-    };
-  }
-  function parseStyleSheet(v) {
-    let parser = new StringParser(v.trim()),
-      rules = [],
-      rule;
-    while (rule = parser.match(/^\s*([^\{\}]*?)\s*\{([^\{\}]*?)\}/, true)) {
-      let selectors = rule[1].split(/\s*,\s*/g),
-        css = parseStyleAttr(rule[2]);
-      for (let i = 0; i < selectors.length; i++) {
-        let selector = parseSelector(selectors[i]);
-        if (selector) {
-          rules.push({
-            selector: selector,
-            css: css
-          });
-        }
-      }
-    }
-    return rules;
-  }
-  function matchesSelector(elem, selector) {
-    if (elem.nodeType !== 1) {
-      return false;
-    }
-    for (let i = 0; i < selector.tags.length; i++) {
-      if (selector.tags[i] !== elem.nodeName) {
-        return false;
-      }
-    }
-    for (let i = 0; i < selector.ids.length; i++) {
-      if (selector.ids[i] !== elem.id) {
-        return false;
-      }
-    }
-    for (let i = 0; i < selector.classes.length; i++) {
-      if (elem.classList.indexOf(selector.classes[i]) === -1) {
-        return false;
-      }
-    }
-    return true;
-  }
-  function getStyle(elem) {
-    let result = Object.create(null);
-    let specificities = Object.create(null);
-    for (let i = 0; i < styleRules.length; i++) {
-      let rule = styleRules[i];
-      if (matchesSelector(elem, rule.selector)) {
-        for (let key in rule.css) {
-          if (!(specificities[key] > rule.selector.specificity)) {
-            result[key] = rule.css[key];
-            specificities[key] = rule.selector.specificity;
-          }
-        }
-      }
-    }
-    return result;
-  }
-  function combineArrays(array1, array2) {
-    return array1.concat(array2.slice(array1.length));
-  }
-  function getAscent(font, size) {
-    return Math.max(font.ascender, (font.bbox[3] || font.bbox.maxY) * (font.scale || 1)) * size / 1000;
-  }
-  function getDescent(font, size) {
-    return Math.min(font.descender, (font.bbox[1] || font.bbox.minY) * (font.scale || 1)) * size / 1000;
-  }
-  function getXHeight(font, size) {
-    return (font.xHeight || 0.5 * (font.ascender - font.descender)) * size / 1000;
-  }
-  function getBaseline(font, size, baseline, shift) {
-    let dy1, dy2;
-    switch (baseline) {
-      case 'middle':
-        dy1 = 0.5 * getXHeight(font, size);
-        break;
-      case 'central':
-        dy1 = 0.5 * (getDescent(font, size) + getAscent(font, size));
-        break;
-      case 'after-edge':
-      case 'text-after-edge':
-        dy1 = getDescent(font, size);
-        break;
-      case 'alphabetic':
-      case 'auto':
-      case 'baseline':
-        dy1 = 0;
-        break;
-      case 'mathematical':
-        dy1 = 0.5 * getAscent(font, size);
-        break;
-      case 'hanging':
-        dy1 = 0.8 * getAscent(font, size);
-        break;
-      case 'before-edge':
-      case 'text-before-edge':
-        dy1 = getAscent(font, size);
-        break;
-      default:
-        dy1 = 0;
-        break;
-    }
-    switch (shift) {
-      case 'baseline':
-        dy2 = 0;
-        break;
-      case 'super':
-        dy2 = 0.6 * size;
-        break;
-      case 'sub':
-        dy2 = -0.6 * size;
-        break;
-      default:
-        dy2 = shift;
-        break;
-    }
-    return dy1 - dy2;
-  }
-  function getTextPos(font, size, text) {
-    let encoded = font.encode('' + text),
-      hex = encoded[0],
-      pos = encoded[1],
-      data = [];
-    for (let i = 0; i < hex.length; i++) {
-      let unicode = font.unicode ? font.unicode[parseInt(hex[i], 16)] : [text.charCodeAt(i)];
-      data.push({
-        glyph: hex[i],
-        unicode: unicode,
-        kern: pos[i].advanceWidth - pos[i].xAdvance,
-        width: pos[i].advanceWidth * size / 1000,
-        xOffset: pos[i].xOffset * size / 1000,
-        yOffset: pos[i].yOffset * size / 1000,
-        xAdvance: pos[i].xAdvance * size / 1000,
-        yAdvance: pos[i].yAdvance * size / 1000
-      });
-    }
-    return data;
-  }
-  function createSVGElement(obj, inherits) {
-    switch (obj.nodeName) {
-      case 'use':
-        return new SvgElemUse(obj, inherits);
-      case 'symbol':
-        return new SvgElemSymbol(obj, inherits);
-      case 'g':
-        return new SvgElemGroup(obj, inherits);
-      case 'a':
-        return new SvgElemLink(obj, inherits);
-      case 'svg':
-        return new SvgElemSvg(obj, inherits);
-      case 'image':
-        return new SVGElemImage(obj, inherits);
-      case 'rect':
-        return new SvgElemRect(obj, inherits);
-      case 'circle':
-        return new SvgElemCircle(obj, inherits);
-      case 'ellipse':
-        return new SvgElemEllipse(obj, inherits);
-      case 'line':
-        return new SvgElemLine(obj, inherits);
-      case 'polyline':
-        return new SvgElemPolyline(obj, inherits);
-      case 'polygon':
-        return new SvgElemPolygon(obj, inherits);
-      case 'path':
-        return new SvgElemPath(obj, inherits);
-      case 'text':
-        return new SvgElemText(obj, inherits);
-      case 'tspan':
-        return new SvgElemTspan(obj, inherits);
-      case 'textPath':
-        return new SvgElemTextPath(obj, inherits);
-      case '#text':
-      case '#cdata-section':
-        return new SvgElemTextNode(obj, inherits);
-      default:
-        return new SvgElem(obj, inherits);
-    }
-  }
-  var StringParser = function (str) {
-    this.match = function (exp, all) {
-      let temp = str.match(exp);
-      if (!temp || temp.index !== 0) {
-        return;
-      }
-      str = str.substring(temp[0].length);
-      return all ? temp : temp[0];
-    };
-    this.matchSeparator = function () {
-      return this.match(/^(?:\s*,\s*|\s*|)/);
-    };
-    this.matchSpace = function () {
-      return this.match(/^(?:\s*)/);
-    };
-    this.matchLengthUnit = function () {
-      return this.match(/^(?:px|pt|cm|mm|in|pc|em|ex|%|)/);
-    };
-    this.matchNumber = function () {
-      return this.match(/^(?:[-+]?(?:[0-9]+[.][0-9]+|[0-9]+[.]|[.][0-9]+|[0-9]+)(?:[eE][-+]?[0-9]+)?)/);
-    };
-    this.matchAll = function () {
-      return this.match(/^[\s\S]+/);
-    };
-  };
-  var BezierSegment = function (p1x, p1y, c1x, c1y, c2x, c2y, p2x, p2y) {
-    let divisions = 6 * precision;
-    let equationX = [p1x, -3 * p1x + 3 * c1x, 3 * p1x - 6 * c1x + 3 * c2x, -p1x + 3 * c1x - 3 * c2x + p2x];
-    let equationY = [p1y, -3 * p1y + 3 * c1y, 3 * p1y - 6 * c1y + 3 * c2y, -p1y + 3 * c1y - 3 * c2y + p2y];
-    let derivativeX = [-3 * p1x + 3 * c1x, 6 * p1x - 12 * c1x + 6 * c2x, -3 * p1x + 9 * c1x - 9 * c2x + 3 * p2x];
-    let derivativeY = [-3 * p1y + 3 * c1y, 6 * p1y - 12 * c1y + 6 * c2y, -3 * p1y + 9 * c1y - 9 * c2y + 3 * p2y];
-    let lengthMap = [0];
-    for (let i = 1; i <= divisions; i++) {
-      let t = (i - 0.5) / divisions;
-      let dx = getCurveValue(t, derivativeX) / divisions,
-        dy = getCurveValue(t, derivativeY) / divisions,
-        l = Math.sqrt(dx * dx + dy * dy);
-      lengthMap[i] = lengthMap[i - 1] + l;
-    }
-    this.totalLength = lengthMap[divisions];
-    this.startPoint = [p1x, p1y, isEqual(p1x, c1x) && isEqual(p1y, c1y) ? Math.atan2(c2y - c1y, c2x - c1x) : Math.atan2(c1y - p1y, c1x - p1x)];
-    this.endPoint = [p2x, p2y, isEqual(c2x, p2x) && isEqual(c2y, p2y) ? Math.atan2(c2y - c1y, c2x - c1x) : Math.atan2(p2y - c2y, p2x - c2x)];
-    this.getBoundingBox = function () {
-      let temp;
-      let minX = getCurveValue(0, equationX),
-        minY = getCurveValue(0, equationY),
-        maxX = getCurveValue(1, equationX),
-        maxY = getCurveValue(1, equationY);
-      if (minX > maxX) {
-        temp = maxX;
-        maxX = minX;
-        minX = temp;
-      }
-      if (minY > maxY) {
-        temp = maxY;
-        maxY = minY;
-        minY = temp;
-      }
-      let rootsX = solveEquation(derivativeX);
-      for (let i = 0; i < rootsX.length; i++) {
-        if (rootsX[i] >= 0 && rootsX[i] <= 1) {
-          let x = getCurveValue(rootsX[i], equationX);
-          if (x < minX) {
-            minX = x;
-          }
-          if (x > maxX) {
-            maxX = x;
-          }
-        }
-      }
-      let rootsY = solveEquation(derivativeY);
-      for (let i = 0; i < rootsY.length; i++) {
-        if (rootsY[i] >= 0 && rootsY[i] <= 1) {
-          let y = getCurveValue(rootsY[i], equationY);
-          if (y < minY) {
-            minY = y;
-          }
-          if (y > maxY) {
-            maxY = y;
-          }
-        }
-      }
-      return [minX, minY, maxX, maxY];
-    };
-    this.getPointAtLength = function (l) {
-      if (isEqual(l, 0)) {
-        return this.startPoint;
-      }
-      if (isEqual(l, this.totalLength)) {
-        return this.endPoint;
-      }
-      if (l < 0 || l > this.totalLength) {
-        return;
-      }
-      for (let i = 1; i <= divisions; i++) {
-        let l1 = lengthMap[i - 1],
-          l2 = lengthMap[i];
-        if (l1 <= l && l <= l2) {
-          let t = (i - (l2 - l) / (l2 - l1)) / divisions,
-            x = getCurveValue(t, equationX),
-            y = getCurveValue(t, equationY),
-            dx = getCurveValue(t, derivativeX),
-            dy = getCurveValue(t, derivativeY);
-          return [x, y, Math.atan2(dy, dx)];
-        }
-      }
-    };
-  };
-  var LineSegment = function (p1x, p1y, p2x, p2y) {
-    this.totalLength = Math.sqrt((p2x - p1x) * (p2x - p1x) + (p2y - p1y) * (p2y - p1y));
-    this.startPoint = [p1x, p1y, Math.atan2(p2y - p1y, p2x - p1x)];
-    this.endPoint = [p2x, p2y, Math.atan2(p2y - p1y, p2x - p1x)];
-    this.getBoundingBox = function () {
-      return [Math.min(this.startPoint[0], this.endPoint[0]), Math.min(this.startPoint[1], this.endPoint[1]), Math.max(this.startPoint[0], this.endPoint[0]), Math.max(this.startPoint[1], this.endPoint[1])];
-    };
-    this.getPointAtLength = function (l) {
-      if (l >= 0 && l <= this.totalLength) {
-        let r = l / this.totalLength || 0,
-          x = this.startPoint[0] + r * (this.endPoint[0] - this.startPoint[0]),
-          y = this.startPoint[1] + r * (this.endPoint[1] - this.startPoint[1]);
-        return [x, y, this.startPoint[2]];
-      }
-    };
-  };
-  var SvgShape = function () {
-    this.pathCommands = [];
-    this.pathSegments = [];
-    this.startPoint = null;
-    this.endPoint = null;
-    this.totalLength = 0;
-    let startX = 0,
-      startY = 0,
-      currX = 0,
-      currY = 0,
-      lastCom,
-      lastCtrlX,
-      lastCtrlY;
-    this.move = function (x, y) {
-      startX = currX = x;
-      startY = currY = y;
-      return null;
-    };
-    this.line = function (x, y) {
-      let segment = new LineSegment(currX, currY, x, y);
-      currX = x;
-      currY = y;
-      return segment;
-    };
-    this.curve = function (c1x, c1y, c2x, c2y, x, y) {
-      let segment = new BezierSegment(currX, currY, c1x, c1y, c2x, c2y, x, y);
-      currX = x;
-      currY = y;
-      return segment;
-    };
-    this.close = function () {
-      let segment = new LineSegment(currX, currY, startX, startY);
-      currX = startX;
-      currY = startY;
-      return segment;
-    };
-    this.addCommand = function (data) {
-      this.pathCommands.push(data);
-      let segment = this[data[0]].apply(this, data.slice(3));
-      if (segment) {
-        segment.hasStart = data[1];
-        segment.hasEnd = data[2];
-        this.startPoint = this.startPoint || segment.startPoint;
-        this.endPoint = segment.endPoint;
-        this.pathSegments.push(segment);
-        this.totalLength += segment.totalLength;
-      }
-    };
-    this.M = function (x, y) {
-      this.addCommand(['move', true, true, x, y]);
-      lastCom = 'M';
-      return this;
-    };
-    this.m = function (x, y) {
-      return this.M(currX + x, currY + y);
-    };
-    this.Z = this.z = function () {
-      this.addCommand(['close', true, true]);
-      lastCom = 'Z';
-      return this;
-    };
-    this.L = function (x, y) {
-      this.addCommand(['line', true, true, x, y]);
-      lastCom = 'L';
-      return this;
-    };
-    this.l = function (x, y) {
-      return this.L(currX + x, currY + y);
-    };
-    this.H = function (x) {
-      return this.L(x, currY);
-    };
-    this.h = function (x) {
-      return this.L(currX + x, currY);
-    };
-    this.V = function (y) {
-      return this.L(currX, y);
-    };
-    this.v = function (y) {
-      return this.L(currX, currY + y);
-    };
-    this.C = function (c1x, c1y, c2x, c2y, x, y) {
-      this.addCommand(['curve', true, true, c1x, c1y, c2x, c2y, x, y]);
-      lastCom = 'C';
-      lastCtrlX = c2x;
-      lastCtrlY = c2y;
-      return this;
-    };
-    this.c = function (c1x, c1y, c2x, c2y, x, y) {
-      return this.C(currX + c1x, currY + c1y, currX + c2x, currY + c2y, currX + x, currY + y);
-    };
-    this.S = function (c1x, c1y, x, y) {
-      return this.C(currX + (lastCom === 'C' ? currX - lastCtrlX : 0), currY + (lastCom === 'C' ? currY - lastCtrlY : 0), c1x, c1y, x, y);
-    };
-    this.s = function (c1x, c1y, x, y) {
-      return this.C(currX + (lastCom === 'C' ? currX - lastCtrlX : 0), currY + (lastCom === 'C' ? currY - lastCtrlY : 0), currX + c1x, currY + c1y, currX + x, currY + y);
-    };
-    this.Q = function (cx, cy, x, y) {
-      let c1x = currX + 2 / 3 * (cx - currX),
-        c1y = currY + 2 / 3 * (cy - currY),
-        c2x = x + 2 / 3 * (cx - x),
-        c2y = y + 2 / 3 * (cy - y);
-      this.addCommand(['curve', true, true, c1x, c1y, c2x, c2y, x, y]);
-      lastCom = 'Q';
-      lastCtrlX = cx;
-      lastCtrlY = cy;
-      return this;
-    };
-    this.q = function (c1x, c1y, x, y) {
-      return this.Q(currX + c1x, currY + c1y, currX + x, currY + y);
-    };
-    this.T = function (x, y) {
-      return this.Q(currX + (lastCom === 'Q' ? currX - lastCtrlX : 0), currY + (lastCom === 'Q' ? currY - lastCtrlY : 0), x, y);
-    };
-    this.t = function (x, y) {
-      return this.Q(currX + (lastCom === 'Q' ? currX - lastCtrlX : 0), currY + (lastCom === 'Q' ? currY - lastCtrlY : 0), currX + x, currY + y);
-    };
-    this.A = function (rx, ry, fi, fa, fs, x, y) {
-      if (isEqual(rx, 0) || isEqual(ry, 0)) {
-        this.addCommand(['line', true, true, x, y]);
-      } else {
-        fi = fi * (Math.PI / 180);
-        rx = Math.abs(rx);
-        ry = Math.abs(ry);
-        fa = 1 * !!fa;
-        fs = 1 * !!fs;
-        let x1 = Math.cos(fi) * (currX - x) / 2 + Math.sin(fi) * (currY - y) / 2,
-          y1 = Math.cos(fi) * (currY - y) / 2 - Math.sin(fi) * (currX - x) / 2,
-          lambda = x1 * x1 / (rx * rx) + y1 * y1 / (ry * ry);
-        if (lambda > 1) {
-          rx *= Math.sqrt(lambda);
-          ry *= Math.sqrt(lambda);
-        }
-        let r = Math.sqrt(Math.max(0, rx * rx * ry * ry - rx * rx * y1 * y1 - ry * ry * x1 * x1) / (rx * rx * y1 * y1 + ry * ry * x1 * x1)),
-          x2 = (fa === fs ? -1 : 1) * r * rx * y1 / ry,
-          y2 = (fa === fs ? 1 : -1) * r * ry * x1 / rx;
-        let cx = Math.cos(fi) * x2 - Math.sin(fi) * y2 + (currX + x) / 2,
-          cy = Math.sin(fi) * x2 + Math.cos(fi) * y2 + (currY + y) / 2,
-          th1 = Math.atan2((y1 - y2) / ry, (x1 - x2) / rx),
-          th2 = Math.atan2((-y1 - y2) / ry, (-x1 - x2) / rx);
-        if (fs === 0 && th2 - th1 > 0) {
-          th2 -= 2 * Math.PI;
-        } else if (fs === 1 && th2 - th1 < 0) {
-          th2 += 2 * Math.PI;
-        }
-        let segms = Math.ceil(Math.abs(th2 - th1) / (Math.PI / precision));
-        for (let i = 0; i < segms; i++) {
-          let th3 = th1 + i * (th2 - th1) / segms,
-            th4 = th1 + (i + 1) * (th2 - th1) / segms,
-            t = 4 / 3 * Math.tan((th4 - th3) / 4);
-          let c1x = cx + Math.cos(fi) * rx * (Math.cos(th3) - t * Math.sin(th3)) - Math.sin(fi) * ry * (Math.sin(th3) + t * Math.cos(th3)),
-            c1y = cy + Math.sin(fi) * rx * (Math.cos(th3) - t * Math.sin(th3)) + Math.cos(fi) * ry * (Math.sin(th3) + t * Math.cos(th3)),
-            c2x = cx + Math.cos(fi) * rx * (Math.cos(th4) + t * Math.sin(th4)) - Math.sin(fi) * ry * (Math.sin(th4) - t * Math.cos(th4)),
-            c2y = cy + Math.sin(fi) * rx * (Math.cos(th4) + t * Math.sin(th4)) + Math.cos(fi) * ry * (Math.sin(th4) - t * Math.cos(th4)),
-            endX = cx + Math.cos(fi) * rx * Math.cos(th4) - Math.sin(fi) * ry * Math.sin(th4),
-            endY = cy + Math.sin(fi) * rx * Math.cos(th4) + Math.cos(fi) * ry * Math.sin(th4);
-          this.addCommand(['curve', i === 0, i === segms - 1, c1x, c1y, c2x, c2y, endX, endY]);
-        }
-      }
-      lastCom = 'A';
-      return this;
-    };
-    this.a = function (rx, ry, fi, fa, fs, x, y) {
-      return this.A(rx, ry, fi, fa, fs, currX + x, currY + y);
-    };
-    this.path = function (d) {
-      let command,
-        value,
-        temp,
-        parser = new StringParser((d || '').trim());
-      while (command = parser.match(/^[astvzqmhlcASTVZQMHLC]/)) {
-        parser.matchSeparator();
-        let values = [];
-        while (value = PathFlags[command + values.length] ? parser.match(/^[01]/) : parser.matchNumber()) {
-          parser.matchSeparator();
-          if (values.length === PathArguments[command]) {
-            this[command].apply(this, values);
-            values = [];
-            if (command === 'M') {
-              command = 'L';
-            } else if (command === 'm') {
-              command = 'l';
-            }
-          }
-          values.push(Number(value));
-        }
-        if (values.length === PathArguments[command]) {
-          this[command].apply(this, values);
-        } else {
-          warningCallback('SvgPath: command ' + command + ' with ' + values.length + ' numbers');
-          return;
-        }
-      }
-      if (temp = parser.matchAll()) {
-        warningCallback('SvgPath: unexpected string ' + temp);
-      }
-      return this;
-    };
-    this.getBoundingBox = function () {
-      let bbox = [Infinity, Infinity, -Infinity, -Infinity];
-      function addBounds(bbox1) {
-        if (bbox1[0] < bbox[0]) {
-          bbox[0] = bbox1[0];
-        }
-        if (bbox1[2] > bbox[2]) {
-          bbox[2] = bbox1[2];
-        }
-        if (bbox1[1] < bbox[1]) {
-          bbox[1] = bbox1[1];
-        }
-        if (bbox1[3] > bbox[3]) {
-          bbox[3] = bbox1[3];
-        }
-      }
-      for (let i = 0; i < this.pathSegments.length; i++) {
-        addBounds(this.pathSegments[i].getBoundingBox());
-      }
-      if (bbox[0] === Infinity) {
-        bbox[0] = 0;
-      }
-      if (bbox[1] === Infinity) {
-        bbox[1] = 0;
-      }
-      if (bbox[2] === -Infinity) {
-        bbox[2] = 0;
-      }
-      if (bbox[3] === -Infinity) {
-        bbox[3] = 0;
-      }
-      return bbox;
-    };
-    this.getPointAtLength = function (l) {
-      if (l >= 0 && l <= this.totalLength) {
-        let temp;
-        for (let i = 0; i < this.pathSegments.length; i++) {
-          if (temp = this.pathSegments[i].getPointAtLength(l)) {
-            return temp;
-          }
-          l -= this.pathSegments[i].totalLength;
-        }
-        return this.endPoint;
-      }
-    };
-    this.transform = function (m) {
-      this.pathSegments = [];
-      this.startPoint = null;
-      this.endPoint = null;
-      this.totalLength = 0;
-      for (let i = 0; i < this.pathCommands.length; i++) {
-        let data = this.pathCommands.shift();
-        for (let j = 3; j < data.length; j += 2) {
-          let p = transformPoint([data[j], data[j + 1]], m);
-          data[j] = p[0];
-          data[j + 1] = p[1];
-        }
-        this.addCommand(data);
-      }
-      return this;
-    };
-    this.mergeShape = function (shape) {
-      for (let i = 0; i < shape.pathCommands.length; i++) {
-        this.addCommand(shape.pathCommands[i].slice());
-      }
-      return this;
-    };
-    this.clone = function () {
-      return new SvgShape().mergeShape(this);
-    };
-    this.insertInDocument = function () {
-      for (let i = 0; i < this.pathCommands.length; i++) {
-        let command = this.pathCommands[i][0],
-          values = this.pathCommands[i].slice(3);
-        switch (command) {
-          case 'move':
-            doc.moveTo(values[0], values[1]);
-            break;
-          case 'line':
-            doc.lineTo(values[0], values[1]);
-            break;
-          case 'curve':
-            doc.bezierCurveTo(values[0], values[1], values[2], values[3], values[4], values[5]);
-            break;
-          case 'close':
-            doc.closePath();
-            break;
-        }
-      }
-    };
-    this.getSubPaths = function () {
-      let subPaths = [],
-        shape = new SvgShape();
-      for (let i = 0; i < this.pathCommands.length; i++) {
-        let data = this.pathCommands[i],
-          command = this.pathCommands[i][0];
-        if (command === 'move' && i !== 0) {
-          subPaths.push(shape);
-          shape = new SvgShape();
-        }
-        shape.addCommand(data);
-      }
-      subPaths.push(shape);
-      return subPaths;
-    };
-    this.getMarkers = function () {
-      let markers = [],
-        subPaths = this.getSubPaths();
-      for (let i = 0; i < subPaths.length; i++) {
-        let subPath = subPaths[i],
-          subPathMarkers = [];
-        for (let j = 0; j < subPath.pathSegments.length; j++) {
-          let segment = subPath.pathSegments[j];
-          if (isNotEqual(segment.totalLength, 0) || j === 0 || j === subPath.pathSegments.length - 1) {
-            if (segment.hasStart) {
-              let startMarker = segment.getPointAtLength(0),
-                prevEndMarker = subPathMarkers.pop();
-              if (prevEndMarker) {
-                startMarker[2] = 0.5 * (prevEndMarker[2] + startMarker[2]);
-              }
-              subPathMarkers.push(startMarker);
-            }
-            if (segment.hasEnd) {
-              let endMarker = segment.getPointAtLength(segment.totalLength);
-              subPathMarkers.push(endMarker);
-            }
-          }
-        }
-        markers = markers.concat(subPathMarkers);
-      }
-      return markers;
-    };
-  };
-  var SvgElem = function (obj, inherits) {
-    // Bound both the size and depth of trees expanded through <use> references.
-    this.useDepth = inherits ? inherits.useDepth + (inherits instanceof SvgElemUse ? 1 : 0) : 0;
-    if (this.useDepth > MAX_USE_DEPTH) {
-      throw new Error('SVGtoPDF: <use> reference depth limit exceeded (' + MAX_USE_DEPTH + ')');
-    }
-    if (this.useDepth && ++useExpansionElements > MAX_USE_EXPANSION_ELEMENTS) {
-      throw new Error('SVGtoPDF: <use> expansion limit exceeded (' + MAX_USE_EXPANSION_ELEMENTS + ' elements)');
-    }
-    let styleCache = Object.create(null);
-    let childrenCache = null;
-    this.name = obj.nodeName;
-    this.isOuterElement = obj === svg || !obj.parentNode;
-    this.inherits = inherits || (!this.isOuterElement ? createSVGElement(obj.parentNode, null) : null);
-    this.stack = this.inherits ? this.inherits.stack.concat(obj) : [obj];
-    this.style = parseStyleAttr(typeof obj.getAttribute === 'function' && obj.getAttribute('style'));
-    this.css = useCSS ? getComputedStyle(obj) : getStyle(obj);
-    this.allowedChildren = [];
-    this.attr = function (key) {
-      if (typeof obj.getAttribute === 'function') {
-        return obj.getAttribute(key);
-      }
-    };
-    this.resolveUrl = function (value) {
-      let temp = (value || '').match(/^\s*(?:url\("(.*)#(.*)"\)|url\('(.*)#(.*)'\)|url\((.*)#(.*)\)|(.*)#(.*))\s*$/) || [];
-      let file = temp[1] || temp[3] || temp[5] || temp[7],
-        id = temp[2] || temp[4] || temp[6] || temp[8];
-      if (id) {
-        if (!file) {
-          let svgObj = svg.getElementById(id);
-          if (svgObj) {
-            if (this.stack.indexOf(svgObj) === -1) {
-              return svgObj;
-            } else {
-              warningCallback('SVGtoPDF: loop of circular references for id "' + id + '"');
-              return;
-            }
-          }
-        }
-        if (documentCallback) {
-          let svgs = documentCache[file];
-          if (!svgs) {
-            svgs = documentCallback(file);
-            if (!isArrayLike(svgs)) {
-              svgs = [svgs];
-            }
-            for (let i = 0; i < svgs.length; i++) {
-              if (typeof svgs[i] === 'string') {
-                svgs[i] = parseXml(svgs[i]);
-              }
-            }
-            documentCache[file] = svgs;
-          }
-          for (let i = 0; i < svgs.length; i++) {
-            let svgObj = svgs[i].getElementById(id);
-            if (svgObj) {
-              if (this.stack.indexOf(svgObj) === -1) {
-                return svgObj;
-              } else {
-                warningCallback('SVGtoPDF: loop of circular references for id "' + file + '#' + id + '"');
-                return;
-              }
-            }
-          }
-        }
-      }
-    };
-    this.computeUnits = function (value, unit, percent, isFontSize) {
-      if (unit === '%') {
-        return parseFloat(value) / 100 * (isFontSize || percent != null ? percent : this.getViewport());
-      } else if (unit === 'ex' || unit === 'em') {
-        return value * {
-          'em': 1,
-          'ex': 0.5
-        }[unit] * (isFontSize ? percent : this.get('font-size'));
-      } else {
-        return value * {
-          '': 1,
-          'px': 1,
-          'pt': 96 / 72,
-          'cm': 96 / 2.54,
-          'mm': 96 / 25.4,
-          'in': 96,
-          'pc': 96 / 6
-        }[unit];
-      }
-    };
-    this.computeLength = function (value, percent, initial, isFontSize) {
-      let parser = new StringParser((value || '').trim()),
-        temp1,
-        temp2;
-      if (typeof (temp1 = parser.matchNumber()) === 'string' && typeof (temp2 = parser.matchLengthUnit()) === 'string' && !parser.matchAll()) {
-        return this.computeUnits(temp1, temp2, percent, isFontSize);
-      }
-      return initial;
-    };
-    this.computeLengthList = function (value, percent, strict) {
-      let parser = new StringParser((value || '').trim()),
-        result = [],
-        temp1,
-        temp2;
-      while (typeof (temp1 = parser.matchNumber()) === 'string' && typeof (temp2 = parser.matchLengthUnit()) === 'string') {
-        result.push(this.computeUnits(temp1, temp2, percent));
-        parser.matchSeparator();
-      }
-      if (strict && parser.matchAll()) {
-        return;
-      }
-      return result;
-    };
-    this.getLength = function (key, percent, initial) {
-      return this.computeLength(this.attr(key), percent, initial);
-    };
-    this.getLengthList = function (key, percent) {
-      return this.computeLengthList(this.attr(key), percent);
-    };
-    this.getUrl = function (key) {
-      return this.resolveUrl(this.attr(key));
-    };
-    this.getNumberList = function (key) {
-      let parser = new StringParser((this.attr(key) || '').trim()),
-        result = [],
-        temp;
-      while (temp = parser.matchNumber()) {
-        result.push(Number(temp));
-        parser.matchSeparator();
-      }
-      result.error = parser.matchAll();
-      return result;
-    };
-    this.getViewbox = function (key, initial) {
-      let viewBox = this.getNumberList(key);
-      if (viewBox.length === 4 && viewBox[2] >= 0 && viewBox[3] >= 0) {
-        return viewBox;
-      }
-      return initial;
-    };
-    this.getPercent = function (key, initial) {
-      let value = this.attr(key);
-      let parser = new StringParser((value || '').trim()),
-        temp1,
-        temp2;
-      let number = parser.matchNumber();
-      if (!number) {
-        return initial;
-      }
-      if (parser.match('%')) {
-        number *= 0.01;
-      }
-      if (parser.matchAll()) {
-        return initial;
-      }
-      return Math.max(0, Math.min(1, number));
-    };
-    this.chooseValue = function (args) {
-      for (let i = 0; i < arguments.length; i++) {
-        if (arguments[i] != null && arguments[i] === arguments[i]) {
-          return arguments[i];
-        }
-      }
-      return arguments[arguments.length - 1];
-    };
-    this.get = function (key) {
-      if (styleCache[key] !== undefined) {
-        return styleCache[key];
-      }
-      let keyInfo = Properties[key] || {},
-        value,
-        result;
-      for (let i = 0; i < 3; i++) {
-        switch (i) {
-          case 0:
-            if (key !== 'transform') {
-              // the CSS transform behaves strangely
-              value = this.css[keyInfo.css || key];
-            }
-            break;
-          case 1:
-            value = this.style[key];
-            break;
-          case 2:
-            value = this.attr(key);
-            break;
-        }
-        if (value === 'inherit') {
-          result = this.inherits ? this.inherits.get(key) : keyInfo.initial;
-          if (result != null) {
-            return styleCache[key] = result;
-          }
-        }
-        if (keyInfo.values != null) {
-          result = keyInfo.values[value];
-          if (result != null) {
-            return styleCache[key] = result;
-          }
-        }
-        if (value != null) {
-          let parsed;
-          switch (key) {
-            case 'font-size':
-              result = this.computeLength(value, this.inherits ? this.inherits.get(key) : keyInfo.initial, undefined, true);
-              break;
-            case 'baseline-shift':
-              result = this.computeLength(value, this.get('font-size'));
-              break;
-            case 'font-family':
-              result = value || undefined;
-              break;
-            case 'opacity':
-            case 'stroke-opacity':
-            case 'fill-opacity':
-            case 'stop-opacity':
-              parsed = parseFloat(value);
-              if (!isNaN(parsed)) {
-                result = Math.max(0, Math.min(1, parsed));
-              }
-              break;
-            case 'transform':
-              result = parseTranform(value);
-              break;
-            case 'stroke-dasharray':
-              if (value === 'none') {
-                result = [];
-              } else if (parsed = this.computeLengthList(value, this.getViewport(), true)) {
-                let sum = 0,
-                  error = false;
-                for (let j = 0; j < parsed.length; j++) {
-                  if (parsed[j] < 0) {
-                    error = true;
-                  }
-                  sum += parsed[j];
-                }
-                if (!error) {
-                  if (parsed.length % 2 === 1) {
-                    parsed = parsed.concat(parsed);
-                  }
-                  result = sum === 0 ? [] : parsed;
-                }
-              }
-              break;
-            case 'color':
-              if (value === 'none' || value === 'transparent') {
-                result = 'none';
-              } else {
-                result = parseColor(value);
-              }
-              break;
-            case 'fill':
-            case 'stroke':
-              if (value === 'none' || value === 'transparent') {
-                result = 'none';
-              } else if (value === 'currentColor') {
-                result = this.get('color');
-              } else if (parsed = parseColor(value)) {
-                return parsed;
-              } else if (parsed = (value || '').split(' ')) {
-                let object = this.resolveUrl(parsed[0]),
-                  fallbackColor = parseColor(parsed[1]);
-                if (object == null) {
-                  result = fallbackColor;
-                } else if (object.nodeName === 'linearGradient' || object.nodeName === 'radialGradient') {
-                  result = new SvgElemGradient(object, null, fallbackColor);
-                } else if (object.nodeName === 'pattern') {
-                  result = new SvgElemPattern(object, null, fallbackColor);
-                } else {
-                  result = fallbackColor;
-                }
-              }
-              break;
-            case 'stop-color':
-              if (value === 'none' || value === 'transparent') {
-                result = 'none';
-              } else if (value === 'currentColor') {
-                result = this.get('color');
-              } else {
-                result = parseColor(value);
-              }
-              break;
-            case 'marker-start':
-            case 'marker-mid':
-            case 'marker-end':
-            case 'clip-path':
-            case 'mask':
-              if (value === 'none') {
-                result = 'none';
-              } else {
-                result = this.resolveUrl(value);
-              }
-              break;
-            case 'stroke-width':
-              parsed = this.computeLength(value, this.getViewport());
-              if (parsed != null && parsed >= 0) {
-                result = parsed;
-              }
-              break;
-            case 'stroke-miterlimit':
-              parsed = parseFloat(value);
-              if (parsed != null && parsed >= 1) {
-                result = parsed;
-              }
-              break;
-            case 'word-spacing':
-            case 'letter-spacing':
-              result = this.computeLength(value, this.getViewport());
-              break;
-            case 'stroke-dashoffset':
-              result = this.computeLength(value, this.getViewport());
-              break;
-          }
-          if (result != null) {
-            return styleCache[key] = result;
-          }
-        }
-      }
-      return styleCache[key] = keyInfo.inherit && this.inherits ? this.inherits.get(key) : keyInfo.initial;
-    };
-    this.getChildren = function () {
-      if (childrenCache != null) {
-        return childrenCache;
-      }
-      let children = [];
-      for (let i = 0; i < obj.childNodes.length; i++) {
-        let child = obj.childNodes[i];
-        if (!child.error && this.allowedChildren.indexOf(child.nodeName) !== -1) {
-          children.push(createSVGElement(child, this));
-        }
-      }
-      return childrenCache = children;
-    };
-    this.getParentVWidth = function () {
-      return this.inherits ? this.inherits.getVWidth() : viewportWidth;
-    };
-    this.getParentVHeight = function () {
-      return this.inherits ? this.inherits.getVHeight() : viewportHeight;
-    };
-    this.getParentViewport = function () {
-      return Math.sqrt(0.5 * this.getParentVWidth() * this.getParentVWidth() + 0.5 * this.getParentVHeight() * this.getParentVHeight());
-    };
-    this.getVWidth = function () {
-      return this.getParentVWidth();
-    };
-    this.getVHeight = function () {
-      return this.getParentVHeight();
-    };
-    this.getViewport = function () {
-      return Math.sqrt(0.5 * this.getVWidth() * this.getVWidth() + 0.5 * this.getVHeight() * this.getVHeight());
-    };
-    this.getBoundingBox = function () {
-      let shape = this.getBoundingShape();
-      return shape.getBoundingBox();
-    };
-  };
-  var SvgElemStylable = function (obj, inherits) {
-    SvgElem.call(this, obj, inherits);
-    this.transform = function () {
-      doc.transform.apply(doc, this.getTransformation());
-    };
-    this.clip = function () {
-      if (this.get('clip-path') !== 'none') {
-        let clipPath = new SvgElemClipPath(this.get('clip-path'), null);
-        clipPath.useMask(clipPath.attr('clipPathUnits') === 'objectBoundingBox' ? this.getBoundingBox() : null);
-        return true;
-      }
-    };
-    this.mask = function () {
-      if (this.get('mask') !== 'none') {
-        let mask = new SvgElemMask(this.get('mask'), null);
-        mask.useMask(this.getBoundingBox());
-        return true;
-      }
-    };
-    this.getFill = function (isClip, isMask) {
-      let opacity = this.get('opacity'),
-        fill = this.get('fill'),
-        fillOpacity = this.get('fill-opacity');
-      if (isClip) {
-        return DefaultColors.white;
-      }
-      if (fill !== 'none' && opacity && fillOpacity) {
-        if (fill instanceof SvgElemGradient || fill instanceof SvgElemPattern) {
-          return fill.getPaint(this.getBoundingBox(), fillOpacity * opacity, isClip, isMask);
-        }
-        return opacityToColor(fill, fillOpacity * opacity, isMask);
-      }
-    };
-    this.getStroke = function (isClip, isMask) {
-      let opacity = this.get('opacity'),
-        stroke = this.get('stroke'),
-        strokeOpacity = this.get('stroke-opacity');
-      if (isClip || isEqual(this.get('stroke-width'), 0)) {
-        return;
-      }
-      if (stroke !== 'none' && opacity && strokeOpacity) {
-        if (stroke instanceof SvgElemGradient || stroke instanceof SvgElemPattern) {
-          return stroke.getPaint(this.getBoundingBox(), strokeOpacity * opacity, isClip, isMask);
-        }
-        return opacityToColor(stroke, strokeOpacity * opacity, isMask);
-      }
-    };
-  };
-  var SvgElemHasChildren = function (obj, inherits) {
-    SvgElemStylable.call(this, obj, inherits);
-    this.allowedChildren = ['use', 'g', 'a', 'svg', 'image', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'path', 'text'];
-    this.getBoundingShape = function () {
-      let shape = new SvgShape(),
-        children = this.getChildren();
-      for (let i = 0; i < children.length; i++) {
-        if (children[i].get('display') !== 'none') {
-          if (typeof children[i].getBoundingShape === 'function') {
-            let childShape = children[i].getBoundingShape().clone();
-            if (typeof children[i].getTransformation === 'function') {
-              childShape.transform(children[i].getTransformation());
-            }
-            shape.mergeShape(childShape);
-          }
-        }
-      }
-      return shape;
-    };
-    this.drawChildren = function (isClip, isMask) {
-      let children = this.getChildren();
-      for (let i = 0; i < children.length; i++) {
-        if (children[i].get('display') !== 'none') {
-          if (typeof children[i].drawInDocument === 'function') {
-            children[i].drawInDocument(isClip, isMask);
-          }
-        }
-      }
-    };
-  };
-  var SvgElemContainer = function (obj, inherits) {
-    SvgElemHasChildren.call(this, obj, inherits);
-    this.drawContent = function (isClip, isMask) {
-      this.transform();
-      let clipped = this.clip(),
-        masked = this.mask(),
-        group;
-      if ((this.get('opacity') < 1 || clipped || masked) && !isClip) {
-        group = docBeginGroup(getPageBBox());
-      }
-      this.drawChildren(isClip, isMask);
-      if (group) {
-        docEndGroup(group);
-        doc.fillOpacity(this.get('opacity'));
-        docInsertGroup(group);
-      }
-    };
-  };
-  var SvgElemUse = function (obj, inherits) {
-    SvgElemContainer.call(this, obj, inherits);
-    let x = this.getLength('x', this.getVWidth(), 0),
-      y = this.getLength('y', this.getVHeight(), 0),
-      child = this.getUrl('href') || this.getUrl('xlink:href');
-    if (child) {
-      child = createSVGElement(child, this);
-    }
-    this.getChildren = function () {
-      return child ? [child] : [];
-    };
-    this.drawInDocument = function (isClip, isMask) {
-      doc.save();
-      this.drawContent(isClip, isMask);
-      doc.restore();
-    };
-    this.getTransformation = function () {
-      return multiplyMatrix(this.get('transform'), [1, 0, 0, 1, x, y]);
-    };
-  };
-  var SvgElemSymbol = function (obj, inherits) {
-    SvgElemContainer.call(this, obj, inherits);
-    let width = this.getLength('width', this.getParentVWidth(), this.getParentVWidth()),
-      height = this.getLength('height', this.getParentVHeight(), this.getParentVHeight());
-    if (inherits instanceof SvgElemUse) {
-      width = inherits.getLength('width', inherits.getParentVWidth(), width);
-      height = inherits.getLength('height', inherits.getParentVHeight(), height);
-    }
-    let aspectRatio = (this.attr('preserveAspectRatio') || '').trim(),
-      viewBox = this.getViewbox('viewBox', [0, 0, width, height]);
-    this.getVWidth = function () {
-      return viewBox[2];
-    };
-    this.getVHeight = function () {
-      return viewBox[3];
-    };
-    this.drawInDocument = function (isClip, isMask) {
-      doc.save();
-      this.drawContent(isClip, isMask);
-      doc.restore();
-    };
-    this.getTransformation = function () {
-      return multiplyMatrix(parseAspectRatio(aspectRatio, width, height, viewBox[2], viewBox[3]), [1, 0, 0, 1, -viewBox[0], -viewBox[1]]);
-    };
-  };
-  var SvgElemGroup = function (obj, inherits) {
-    SvgElemContainer.call(this, obj, inherits);
-    this.drawInDocument = function (isClip, isMask) {
-      doc.save();
-      if (this.link && !isClip && !isMask) {
-        this.addLink();
-      }
-      this.drawContent(isClip, isMask);
-      doc.restore();
-    };
-    this.getTransformation = function () {
-      return this.get('transform');
-    };
-  };
-  var SvgElemLink = function (obj, inherits) {
-    if (inherits && inherits.isText) {
-      SvgElemTspan.call(this, obj, inherits);
-      this.allowedChildren = ['textPath', 'tspan', '#text', '#cdata-section', 'a'];
-    } else {
-      SvgElemGroup.call(this, obj, inherits);
-    }
-    this.link = this.attr('href') || this.attr('xlink:href');
-    this.addLink = function () {
-      if (this.link.match(/^(?:[a-z][a-z0-9+.-]*:|\/\/)?/i) && this.getChildren().length) {
-        let bbox = this.getBoundingShape().transform(getGlobalMatrix()).getBoundingBox();
-        docInsertLink(bbox[0], bbox[1], bbox[2], bbox[3], this.link);
-      }
-    };
-  };
-  var SvgElemSvg = function (obj, inherits) {
-    SvgElemContainer.call(this, obj, inherits);
-    let width = this.getLength('width', this.getParentVWidth(), this.getParentVWidth()),
-      height = this.getLength('height', this.getParentVHeight(), this.getParentVHeight()),
-      x = this.getLength('x', this.getParentVWidth(), 0),
-      y = this.getLength('y', this.getParentVHeight(), 0);
-    if (inherits instanceof SvgElemUse) {
-      width = inherits.getLength('width', inherits.getParentVWidth(), width);
-      height = inherits.getLength('height', inherits.getParentVHeight(), height);
-    }
-    let aspectRatio = this.attr('preserveAspectRatio'),
-      viewBox = this.getViewbox('viewBox', [0, 0, width, height]);
-    if (this.isOuterElement && preserveAspectRatio) {
-      x = y = 0;
-      width = viewportWidth;
-      height = viewportHeight;
-      aspectRatio = preserveAspectRatio;
-    }
-    this.getVWidth = function () {
-      return viewBox[2];
-    };
-    this.getVHeight = function () {
-      return viewBox[3];
-    };
-    this.drawInDocument = function (isClip, isMask) {
-      doc.save();
-      if (this.get('overflow') === 'hidden') {
-        new SvgShape().M(x, y).L(x + width, y).L(x + width, y + height).L(x, y + height).Z().transform(this.get('transform')).insertInDocument();
-        doc.clip();
-      }
-      this.drawContent(isClip, isMask);
-      doc.restore();
-    };
-    this.getTransformation = function () {
-      return multiplyMatrix(this.get('transform'), [1, 0, 0, 1, x, y], parseAspectRatio(aspectRatio, width, height, viewBox[2], viewBox[3]), [1, 0, 0, 1, -viewBox[0], -viewBox[1]]);
-    };
-  };
-  var SVGElemImage = function (obj, inherits) {
-    SvgElemStylable.call(this, obj, inherits);
-    let link = imageCallback(this.attr('href') || this.attr('xlink:href') || ''),
-      x = this.getLength('x', this.getVWidth(), 0),
-      y = this.getLength('y', this.getVHeight(), 0),
-      width = this.getLength('width', this.getVWidth(), 'auto'),
-      height = this.getLength('height', this.getVHeight(), 'auto'),
-      image;
-    try {
-      image = doc.openImage(link);
-    } catch (e) {
-      warningCallback('SVGElemImage: failed to open image "' + link + '" in PDFKit');
-    }
-    if (image) {
-      if (width === 'auto' && height !== 'auto') {
-        width = height * image.width / image.height;
-      } else if (height === 'auto' && width !== 'auto') {
-        height = width * image.height / image.width;
-      } else if (width === 'auto' && height === 'auto') {
-        width = image.width;
-        height = image.height;
-      }
-    }
-    if (width === 'auto' || width < 0) {
-      width = 0;
-    }
-    if (height === 'auto' || height < 0) {
-      height = 0;
-    }
-    this.getTransformation = function () {
-      return this.get('transform');
-    };
-    this.getBoundingShape = function () {
-      return new SvgShape().M(x, y).L(x + width, y).M(x + width, y + height).L(x, y + height);
-    };
-    this.drawInDocument = function (isClip, isMask) {
-      if (this.get('visibility') === 'hidden' || !image) {
-        return;
-      }
-      doc.save();
-      this.transform();
-      if (this.get('overflow') === 'hidden') {
-        doc.rect(x, y, width, height).clip();
-      }
-      this.clip();
-      this.mask();
-      doc.translate(x, y);
-      doc.transform.apply(doc, parseAspectRatio(this.attr('preserveAspectRatio'), width, height, image ? image.width : width, image ? image.height : height));
-      if (!isClip) {
-        doc.fillOpacity(this.get('opacity'));
-        doc.image(image, 0, 0);
-      } else {
-        doc.rect(0, 0, image.width, image.height);
-        docFillColor(DefaultColors.white).fill();
-      }
-      doc.restore();
-    };
-  };
-  var SvgElemPattern = function (obj, inherits, fallback) {
-    SvgElemHasChildren.call(this, obj, inherits);
-    this.ref = function () {
-      let ref = this.getUrl('href') || this.getUrl('xlink:href');
-      if (ref && ref.nodeName === obj.nodeName) {
-        return new SvgElemPattern(ref, inherits, fallback);
-      }
-    }.call(this);
-    let _attr = this.attr;
-    this.attr = function (key) {
-      let attr = _attr.call(this, key);
-      if (attr != null || key === 'href' || key === 'xlink:href') {
-        return attr;
-      }
-      return this.ref ? this.ref.attr(key) : null;
-    };
-    let _getChildren = this.getChildren;
-    this.getChildren = function () {
-      let children = _getChildren.call(this);
-      if (children.length > 0) {
-        return children;
-      }
-      return this.ref ? this.ref.getChildren() : [];
-    };
-    this.getPaint = function (bBox, gOpacity, isClip, isMask) {
-      let bBoxUnitsPattern = this.attr('patternUnits') !== 'userSpaceOnUse',
-        bBoxUnitsContent = this.attr('patternContentUnits') === 'objectBoundingBox',
-        x = this.getLength('x', bBoxUnitsPattern ? 1 : this.getParentVWidth(), 0),
-        y = this.getLength('y', bBoxUnitsPattern ? 1 : this.getParentVHeight(), 0),
-        width = this.getLength('width', bBoxUnitsPattern ? 1 : this.getParentVWidth(), 0),
-        height = this.getLength('height', bBoxUnitsPattern ? 1 : this.getParentVHeight(), 0);
-      if (bBoxUnitsContent && !bBoxUnitsPattern) {
-        // Use the same units for pattern & pattern content
-        x = (x - bBox[0]) / (bBox[2] - bBox[0]) || 0;
-        y = (y - bBox[1]) / (bBox[3] - bBox[1]) || 0;
-        width = width / (bBox[2] - bBox[0]) || 0;
-        height = height / (bBox[3] - bBox[1]) || 0;
-      } else if (!bBoxUnitsContent && bBoxUnitsPattern) {
-        x = bBox[0] + x * (bBox[2] - bBox[0]);
-        y = bBox[1] + y * (bBox[3] - bBox[1]);
-        width = width * (bBox[2] - bBox[0]);
-        height = height * (bBox[3] - bBox[1]);
-      }
-      let viewBox = this.getViewbox('viewBox', [0, 0, width, height]),
-        aspectRatio = (this.attr('preserveAspectRatio') || '').trim(),
-        aspectRatioMatrix = multiplyMatrix(parseAspectRatio(aspectRatio, width, height, viewBox[2], viewBox[3], 0), [1, 0, 0, 1, -viewBox[0], -viewBox[1]]),
-        matrix = parseTranform(this.attr('patternTransform'));
-      if (bBoxUnitsContent) {
-        matrix = multiplyMatrix([bBox[2] - bBox[0], 0, 0, bBox[3] - bBox[1], bBox[0], bBox[1]], matrix);
-      }
-      matrix = multiplyMatrix(matrix, [1, 0, 0, 1, x, y]);
-      if ((matrix = validateMatrix(matrix)) && (aspectRatioMatrix = validateMatrix(aspectRatioMatrix)) && (width = validateNumber(width)) && (height = validateNumber(height))) {
-        let group = docBeginGroup([0, 0, width, height]);
-        doc.transform.apply(doc, aspectRatioMatrix);
-        this.drawChildren(isClip, isMask);
-        docEndGroup(group);
-        return [docCreatePattern(group, width, height, matrix), gOpacity];
-      } else {
-        return fallback ? [fallback[0], fallback[1] * gOpacity] : undefined;
-      }
-    };
-    this.getVWidth = function () {
-      let bBoxUnitsPattern = this.attr('patternUnits') !== 'userSpaceOnUse',
-        width = this.getLength('width', bBoxUnitsPattern ? 1 : this.getParentVWidth(), 0);
-      return this.getViewbox('viewBox', [0, 0, width, 0])[2];
-    };
-    this.getVHeight = function () {
-      let bBoxUnitsPattern = this.attr('patternUnits') !== 'userSpaceOnUse',
-        height = this.getLength('height', bBoxUnitsPattern ? 1 : this.getParentVHeight(), 0);
-      return this.getViewbox('viewBox', [0, 0, 0, height])[3];
-    };
-  };
-  var SvgElemGradient = function (obj, inherits, fallback) {
-    SvgElem.call(this, obj, inherits);
-    this.allowedChildren = ['stop'];
-    this.ref = function () {
-      let ref = this.getUrl('href') || this.getUrl('xlink:href');
-      if (ref && ref.nodeName === obj.nodeName) {
-        return new SvgElemGradient(ref, inherits, fallback);
-      }
-    }.call(this);
-    let _attr = this.attr;
-    this.attr = function (key) {
-      let attr = _attr.call(this, key);
-      if (attr != null || key === 'href' || key === 'xlink:href') {
-        return attr;
-      }
-      return this.ref ? this.ref.attr(key) : null;
-    };
-    let _getChildren = this.getChildren;
-    this.getChildren = function () {
-      let children = _getChildren.call(this);
-      if (children.length > 0) {
-        return children;
-      }
-      return this.ref ? this.ref.getChildren() : [];
-    };
-    this.getPaint = function (bBox, gOpacity, isClip, isMask) {
-      let children = this.getChildren();
-      if (children.length === 0) {
-        return;
-      }
-      if (children.length === 1) {
-        let child = children[0],
-          stopColor = child.get('stop-color');
-        if (stopColor === 'none') {
-          return;
-        }
-        return opacityToColor(stopColor, child.get('stop-opacity') * gOpacity, isMask);
-      }
-      let bBoxUnits = this.attr('gradientUnits') !== 'userSpaceOnUse',
-        matrix = parseTranform(this.attr('gradientTransform')),
-        spread = this.attr('spreadMethod'),
-        grad,
-        x1,
-        x2,
-        y1,
-        y2,
-        r2,
-        nAfter = 0,
-        nBefore = 0,
-        nTotal = 1;
-      if (bBoxUnits) {
-        matrix = multiplyMatrix([bBox[2] - bBox[0], 0, 0, bBox[3] - bBox[1], bBox[0], bBox[1]], matrix);
-      }
-      if (matrix = validateMatrix(matrix)) {
-        if (this.name === 'linearGradient') {
-          x1 = this.getLength('x1', bBoxUnits ? 1 : this.getVWidth(), 0);
-          x2 = this.getLength('x2', bBoxUnits ? 1 : this.getVWidth(), bBoxUnits ? 1 : this.getVWidth());
-          y1 = this.getLength('y1', bBoxUnits ? 1 : this.getVHeight(), 0);
-          y2 = this.getLength('y2', bBoxUnits ? 1 : this.getVHeight(), 0);
-        } else {
-          x2 = this.getLength('cx', bBoxUnits ? 1 : this.getVWidth(), bBoxUnits ? 0.5 : 0.5 * this.getVWidth());
-          y2 = this.getLength('cy', bBoxUnits ? 1 : this.getVHeight(), bBoxUnits ? 0.5 : 0.5 * this.getVHeight());
-          r2 = this.getLength('r', bBoxUnits ? 1 : this.getViewport(), bBoxUnits ? 0.5 : 0.5 * this.getViewport());
-          x1 = this.getLength('fx', bBoxUnits ? 1 : this.getVWidth(), x2);
-          y1 = this.getLength('fy', bBoxUnits ? 1 : this.getVHeight(), y2);
-          if (r2 < 0) {
-            warningCallback('SvgElemGradient: negative r value');
-          }
-          let d = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2)),
-            multiplier = 1;
-          if (d > r2) {
-            // according to specification
-            multiplier = r2 / d;
-            x1 = x2 + (x1 - x2) * multiplier;
-            y1 = y2 + (y1 - y2) * multiplier;
-          }
-          r2 = Math.max(r2, d * multiplier * (1 + 1e-6)); // fix for edge-case gradients see issue #84
-        }
-        if (spread === 'reflect' || spread === 'repeat') {
-          let inv = inverseMatrix(matrix),
-            corner1 = transformPoint([bBox[0], bBox[1]], inv),
-            corner2 = transformPoint([bBox[2], bBox[1]], inv),
-            corner3 = transformPoint([bBox[2], bBox[3]], inv),
-            corner4 = transformPoint([bBox[0], bBox[3]], inv);
-          if (this.name === 'linearGradient') {
-            // See file 'gradient-repeat-maths.png'
-            nAfter = Math.max((corner1[0] - x2) * (x2 - x1) + (corner1[1] - y2) * (y2 - y1), (corner2[0] - x2) * (x2 - x1) + (corner2[1] - y2) * (y2 - y1), (corner3[0] - x2) * (x2 - x1) + (corner3[1] - y2) * (y2 - y1), (corner4[0] - x2) * (x2 - x1) + (corner4[1] - y2) * (y2 - y1)) / (Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
-            nBefore = Math.max((corner1[0] - x1) * (x1 - x2) + (corner1[1] - y1) * (y1 - y2), (corner2[0] - x1) * (x1 - x2) + (corner2[1] - y1) * (y1 - y2), (corner3[0] - x1) * (x1 - x2) + (corner3[1] - y1) * (y1 - y2), (corner4[0] - x1) * (x1 - x2) + (corner4[1] - y1) * (y1 - y2)) / (Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
-          } else {
-            nAfter = Math.sqrt(Math.max(Math.pow(corner1[0] - x2, 2) + Math.pow(corner1[1] - y2, 2), Math.pow(corner2[0] - x2, 2) + Math.pow(corner2[1] - y2, 2), Math.pow(corner3[0] - x2, 2) + Math.pow(corner3[1] - y2, 2), Math.pow(corner4[0] - x2, 2) + Math.pow(corner4[1] - y2, 2))) / r2 - 1;
-          }
-          nAfter = Math.ceil(nAfter + 0.5); // Add a little more because the stroke can extend outside of the bounding box
-          nBefore = Math.ceil(nBefore + 0.5);
-          nTotal = nBefore + 1 + nAfter; // How many times the gradient needs to be repeated to fill the object bounding box
-        }
-        if (this.name === 'linearGradient') {
-          grad = doc.linearGradient(x1 - nBefore * (x2 - x1), y1 - nBefore * (y2 - y1), x2 + nAfter * (x2 - x1), y2 + nAfter * (y2 - y1));
-        } else {
-          grad = doc.radialGradient(x1, y1, 0, x2, y2, r2 + nAfter * r2);
-        }
-        for (let n = 0; n < nTotal; n++) {
-          let offset = 0,
-            inOrder = spread !== 'reflect' || (n - nBefore) % 2 === 0;
-          for (let i = 0; i < children.length; i++) {
-            let child = children[inOrder ? i : children.length - 1 - i],
-              stopColor = child.get('stop-color');
-            if (stopColor === 'none') {
-              stopColor = DefaultColors.transparent;
-            }
-            stopColor = opacityToColor(stopColor, child.get('stop-opacity') * gOpacity, isMask);
-            offset = Math.max(offset, inOrder ? child.getPercent('offset', 0) : 1 - child.getPercent('offset', 0));
-            if (i === 0 && stopColor[0].length === 4) {
-              grad._colorSpace = 'DeviceCMYK';
-            } // Fix until PR #763 is merged into PDFKit
-            if (i === 0 && offset > 0) {
-              grad.stop((n + 0) / nTotal, stopColor[0], stopColor[1]);
-            }
-            grad.stop((n + offset) / (nAfter + nBefore + 1), stopColor[0], stopColor[1]);
-            if (i === children.length - 1 && offset < 1) {
-              grad.stop((n + 1) / nTotal, stopColor[0], stopColor[1]);
-            }
-          }
-        }
-        grad.setTransform.apply(grad, matrix);
-        return [grad, 1];
-      } else {
-        return fallback ? [fallback[0], fallback[1] * gOpacity] : undefined;
-      }
-    };
-  };
-  var SvgElemBasicShape = function (obj, inherits) {
-    SvgElemStylable.call(this, obj, inherits);
-    this.dashScale = 1;
-    this.getBoundingShape = function () {
-      return this.shape;
-    };
-    this.getTransformation = function () {
-      return this.get('transform');
-    };
-    this.drawInDocument = function (isClip, isMask) {
-      if (this.get('visibility') === 'hidden' || !this.shape) {
-        return;
-      }
-      doc.save();
-      if (this.get('vector-effect') === 'non-scaling-stroke') {
-        this.shape.transform(this.getTransformation());
-      } else {
-        this.transform();
-      }
-      this.clip();
-      if (!isClip) {
-        let masked = this.mask(),
-          group;
-        if (masked) {
-          group = docBeginGroup(getPageBBox());
-        }
-        let subPaths = this.shape.getSubPaths(),
-          fill = this.getFill(isClip, isMask),
-          stroke = this.getStroke(isClip, isMask),
-          lineWidth = this.get('stroke-width'),
-          lineCap = this.get('stroke-linecap');
-        if (this.get('vector-effect') === 'non-scaling-stroke') {
-          lineWidth = lineWidth / getPageScale();
-        }
-        if (fill || stroke) {
-          if (fill) {
-            docFillColor(fill);
-          }
-          if (stroke) {
-            for (let j = 0; j < subPaths.length; j++) {
-              if (isEqual(subPaths[j].totalLength, 0)) {
-                if ((lineCap === 'square' || lineCap === 'round') && lineWidth > 0) {
-                  if (subPaths[j].startPoint && subPaths[j].startPoint.length > 1) {
-                    let x = subPaths[j].startPoint[0],
-                      y = subPaths[j].startPoint[1];
-                    docFillColor(stroke);
-                    if (lineCap === 'square') {
-                      doc.rect(x - 0.5 * lineWidth, y - 0.5 * lineWidth, lineWidth, lineWidth);
-                    } else if (lineCap === 'round') {
-                      doc.circle(x, y, 0.5 * lineWidth);
-                    }
-                    doc.fill();
-                  }
-                }
-              }
-            }
-            let dashArray = this.get('stroke-dasharray'),
-              dashOffset = this.get('stroke-dashoffset');
-            if (isNotEqual(this.dashScale, 1)) {
-              for (let j = 0; j < dashArray.length; j++) {
-                dashArray[j] *= this.dashScale;
-              }
-              dashOffset *= this.dashScale;
-            }
-            docStrokeColor(stroke);
-            doc.lineWidth(lineWidth).miterLimit(this.get('stroke-miterlimit')).lineJoin(this.get('stroke-linejoin')).lineCap(lineCap);
-            docApplyDash(dashArray, dashOffset);
-          }
-          for (let j = 0; j < subPaths.length; j++) {
-            if (subPaths[j].totalLength > 0) {
-              subPaths[j].insertInDocument();
-            }
-          }
-          if (fill && stroke) {
-            doc.fillAndStroke(this.get('fill-rule'));
-          } else if (fill) {
-            doc.fill(this.get('fill-rule'));
-          } else if (stroke) {
-            doc.stroke();
-          }
-        }
-        let markerStart = this.get('marker-start'),
-          markerMid = this.get('marker-mid'),
-          markerEnd = this.get('marker-end');
-        if (markerStart !== 'none' || markerMid !== 'none' || markerEnd !== 'none') {
-          let markersPos = this.shape.getMarkers();
-          if (markerStart !== 'none' && markersPos.length > 0) {
-            let marker = new SvgElemMarker(markerStart, null);
-            marker.drawMarker(false, isMask, markersPos[0], lineWidth);
-          }
-          if (markerMid !== 'none') {
-            for (let i = 1; i < markersPos.length - 1; i++) {
-              let marker = new SvgElemMarker(markerMid, null);
-              marker.drawMarker(false, isMask, markersPos[i], lineWidth);
-            }
-          }
-          if (markerEnd !== 'none' && markersPos.length > 0) {
-            let marker = new SvgElemMarker(markerEnd, null);
-            marker.drawMarker(false, isMask, markersPos[markersPos.length - 1], lineWidth);
-          }
-        }
-        if (group) {
-          docEndGroup(group);
-          docInsertGroup(group);
-        }
-      } else {
-        this.shape.insertInDocument();
-        docFillColor(DefaultColors.white);
-        doc.fill(this.get('clip-rule'));
-      }
-      doc.restore();
-    };
-  };
-  var SvgElemRect = function (obj, inherits) {
-    SvgElemBasicShape.call(this, obj, inherits);
-    let x = this.getLength('x', this.getVWidth(), 0),
-      y = this.getLength('y', this.getVHeight(), 0),
-      w = this.getLength('width', this.getVWidth(), 0),
-      h = this.getLength('height', this.getVHeight(), 0),
-      rx = this.getLength('rx', this.getVWidth()),
-      ry = this.getLength('ry', this.getVHeight());
-    if (rx === undefined && ry === undefined) {
-      rx = ry = 0;
-    } else if (rx === undefined && ry !== undefined) {
-      rx = ry;
-    } else if (rx !== undefined && ry === undefined) {
-      ry = rx;
-    }
-    if (w > 0 && h > 0) {
-      if (rx && ry) {
-        rx = Math.min(rx, 0.5 * w);
-        ry = Math.min(ry, 0.5 * h);
-        this.shape = new SvgShape().M(x + rx, y).L(x + w - rx, y).A(rx, ry, 0, 0, 1, x + w, y + ry).L(x + w, y + h - ry).A(rx, ry, 0, 0, 1, x + w - rx, y + h).L(x + rx, y + h).A(rx, ry, 0, 0, 1, x, y + h - ry).L(x, y + ry).A(rx, ry, 0, 0, 1, x + rx, y).Z();
-      } else {
-        this.shape = new SvgShape().M(x, y).L(x + w, y).L(x + w, y + h).L(x, y + h).Z();
-      }
-    } else {
-      this.shape = new SvgShape();
-    }
-  };
-  var SvgElemCircle = function (obj, inherits) {
-    SvgElemBasicShape.call(this, obj, inherits);
-    let cx = this.getLength('cx', this.getVWidth(), 0),
-      cy = this.getLength('cy', this.getVHeight(), 0),
-      r = this.getLength('r', this.getViewport(), 0);
-    if (r > 0) {
-      this.shape = new SvgShape().M(cx + r, cy).A(r, r, 0, 0, 1, cx - r, cy).A(r, r, 0, 0, 1, cx + r, cy).Z();
-    } else {
-      this.shape = new SvgShape();
-    }
-  };
-  var SvgElemEllipse = function (obj, inherits) {
-    SvgElemBasicShape.call(this, obj, inherits);
-    let cx = this.getLength('cx', this.getVWidth(), 0),
-      cy = this.getLength('cy', this.getVHeight(), 0),
-      rx = this.getLength('rx', this.getVWidth(), 0),
-      ry = this.getLength('ry', this.getVHeight(), 0);
-    if (rx > 0 && ry > 0) {
-      this.shape = new SvgShape().M(cx + rx, cy).A(rx, ry, 0, 0, 1, cx - rx, cy).A(rx, ry, 0, 0, 1, cx + rx, cy).Z();
-    } else {
-      this.shape = new SvgShape();
-    }
-  };
-  var SvgElemLine = function (obj, inherits) {
-    SvgElemBasicShape.call(this, obj, inherits);
-    let x1 = this.getLength('x1', this.getVWidth(), 0),
-      y1 = this.getLength('y1', this.getVHeight(), 0),
-      x2 = this.getLength('x2', this.getVWidth(), 0),
-      y2 = this.getLength('y2', this.getVHeight(), 0);
-    this.shape = new SvgShape().M(x1, y1).L(x2, y2);
-  };
-  var SvgElemPolyline = function (obj, inherits) {
-    SvgElemBasicShape.call(this, obj, inherits);
-    let points = this.getNumberList('points');
-    this.shape = new SvgShape();
-    for (let i = 0; i < points.length - 1; i += 2) {
-      if (i === 0) {
-        this.shape.M(points[i], points[i + 1]);
-      } else {
-        this.shape.L(points[i], points[i + 1]);
-      }
-    }
-    if (points.error) {
-      warningCallback('SvgElemPolygon: unexpected string ' + points.error);
-    }
-    if (points.length % 2 === 1) {
-      warningCallback('SvgElemPolyline: uneven number of coordinates');
-    }
-  };
-  var SvgElemPolygon = function (obj, inherits) {
-    SvgElemBasicShape.call(this, obj, inherits);
-    let points = this.getNumberList('points');
-    this.shape = new SvgShape();
-    for (let i = 0; i < points.length - 1; i += 2) {
-      if (i === 0) {
-        this.shape.M(points[i], points[i + 1]);
-      } else {
-        this.shape.L(points[i], points[i + 1]);
-      }
-    }
-    this.shape.Z();
-    if (points.error) {
-      warningCallback('SvgElemPolygon: unexpected string ' + points.error);
-    }
-    if (points.length % 2 === 1) {
-      warningCallback('SvgElemPolygon: uneven number of coordinates');
-    }
-  };
-  var SvgElemPath = function (obj, inherits) {
-    SvgElemBasicShape.call(this, obj, inherits);
-    this.shape = new SvgShape().path(this.attr('d'));
-    let pathLength = this.getLength('pathLength', this.getViewport());
-    this.pathLength = pathLength > 0 ? pathLength : undefined;
-    this.dashScale = this.pathLength !== undefined ? this.shape.totalLength / this.pathLength : 1;
-  };
-  var SvgElemMarker = function (obj, inherits) {
-    SvgElemHasChildren.call(this, obj, inherits);
-    let width = this.getLength('markerWidth', this.getParentVWidth(), 3),
-      height = this.getLength('markerHeight', this.getParentVHeight(), 3),
-      viewBox = this.getViewbox('viewBox', [0, 0, width, height]);
-    this.getVWidth = function () {
-      return viewBox[2];
-    };
-    this.getVHeight = function () {
-      return viewBox[3];
-    };
-    this.drawMarker = function (isClip, isMask, posArray, strokeWidth) {
-      doc.save();
-      let orient = this.attr('orient'),
-        units = this.attr('markerUnits'),
-        rotate = orient === 'auto' ? posArray[2] : (parseFloat(orient) || 0) * Math.PI / 180,
-        scale = units === 'userSpaceOnUse' ? 1 : strokeWidth;
-      doc.transform(Math.cos(rotate) * scale, Math.sin(rotate) * scale, -Math.sin(rotate) * scale, Math.cos(rotate) * scale, posArray[0], posArray[1]);
-      let refX = this.getLength('refX', this.getVWidth(), 0),
-        refY = this.getLength('refY', this.getVHeight(), 0),
-        aspectRatioMatrix = parseAspectRatio(this.attr('preserveAspectRatio'), width, height, viewBox[2], viewBox[3], 0.5);
-      if (this.get('overflow') === 'hidden') {
-        doc.rect(aspectRatioMatrix[0] * (viewBox[0] + viewBox[2] / 2 - refX) - width / 2, aspectRatioMatrix[3] * (viewBox[1] + viewBox[3] / 2 - refY) - height / 2, width, height).clip();
-      }
-      doc.transform.apply(doc, aspectRatioMatrix);
-      doc.translate(-refX, -refY);
-      let group;
-      if (this.get('opacity') < 1 && !isClip) {
-        group = docBeginGroup(getPageBBox());
-      }
-      this.drawChildren(isClip, isMask);
-      if (group) {
-        docEndGroup(group);
-        doc.fillOpacity(this.get('opacity'));
-        docInsertGroup(group);
-      }
-      doc.restore();
-    };
-  };
-  var SvgElemClipPath = function (obj, inherits) {
-    SvgElemHasChildren.call(this, obj, inherits);
-    this.useMask = function (bBox) {
-      let group = docBeginGroup(getPageBBox());
-      doc.save();
-      doc.transform.apply(doc, this.get('transform'));
-      if (this.attr('clipPathUnits') === 'objectBoundingBox') {
-        doc.transform(bBox[2] - bBox[0], 0, 0, bBox[3] - bBox[1], bBox[0], bBox[1]);
-      }
-      this.clip();
-      this.drawChildren(true, false);
-      doc.restore();
-      docEndGroup(group);
-      docApplyMask(group, true);
-    };
-  };
-  var SvgElemMask = function (obj, inherits) {
-    SvgElemHasChildren.call(this, obj, inherits);
-    this.useMask = function (bBox) {
-      let group = docBeginGroup(getPageBBox());
-      doc.save();
-      let x, y, w, h;
-      if (this.attr('maskUnits') === 'userSpaceOnUse') {
-        x = this.getLength('x', this.getVWidth(), -0.1 * (bBox[2] - bBox[0]) + bBox[0]);
-        y = this.getLength('y', this.getVHeight(), -0.1 * (bBox[3] - bBox[1]) + bBox[1]);
-        w = this.getLength('width', this.getVWidth(), 1.2 * (bBox[2] - bBox[0]));
-        h = this.getLength('height', this.getVHeight(), 1.2 * (bBox[3] - bBox[1]));
-      } else {
-        x = this.getLength('x', this.getVWidth(), -0.1) * (bBox[2] - bBox[0]) + bBox[0];
-        y = this.getLength('y', this.getVHeight(), -0.1) * (bBox[3] - bBox[1]) + bBox[1];
-        w = this.getLength('width', this.getVWidth(), 1.2) * (bBox[2] - bBox[0]);
-        h = this.getLength('height', this.getVHeight(), 1.2) * (bBox[3] - bBox[1]);
-      }
-      if (this.attr('maskContentUnits') === 'objectBoundingBox') {
-        doc.transform(bBox[2] - bBox[0], 0, 0, bBox[3] - bBox[1], bBox[0], bBox[1]);
-      }
-      this.clip();
-      this.drawChildren(false, true);
-      doc.restore();
-      docEndGroup(group);
-      docApplyMask(group, true);
-    };
-  };
-  var SvgElemTextContainer = function (obj, inherits) {
-    SvgElemStylable.call(this, obj, inherits);
-    this.allowedChildren = ['tspan', '#text', '#cdata-section', 'a'];
-    this.isText = true;
-    this.getBoundingShape = function () {
-      let shape = new SvgShape();
-      for (let i = 0; i < this._pos.length; i++) {
-        let pos = this._pos[i];
-        if (!pos.hidden) {
-          let dx0 = pos.ascent * Math.sin(pos.rotate),
-            dy0 = -pos.ascent * Math.cos(pos.rotate),
-            dx1 = pos.descent * Math.sin(pos.rotate),
-            dy1 = -pos.descent * Math.cos(pos.rotate),
-            dx2 = pos.width * Math.cos(pos.rotate),
-            dy2 = pos.width * Math.sin(pos.rotate);
-          shape.M(pos.x + dx0, pos.y + dy0).L(pos.x + dx0 + dx2, pos.y + dy0 + dy2).M(pos.x + dx1 + dx2, pos.y + dy1 + dy2).L(pos.x + dx1, pos.y + dy1);
-        }
-      }
-      return shape;
-    };
-    this.drawTextInDocument = function (isClip, isMask) {
-      if (this.link && !isClip && !isMask) {
-        this.addLink();
-      }
-      if (this.get('text-decoration') === 'underline') {
-        this.decorate(0.05 * this._font.size, -0.075 * this._font.size, isClip, isMask);
-      }
-      if (this.get('text-decoration') === 'overline') {
-        this.decorate(0.05 * this._font.size, getAscent(this._font.font, this._font.size) + 0.075 * this._font.size, isClip, isMask);
-      }
-      let fill = this.getFill(isClip, isMask),
-        stroke = this.getStroke(isClip, isMask),
-        strokeWidth = this.get('stroke-width');
-      if (this._font.fauxBold) {
-        if (!stroke) {
-          stroke = fill;
-          strokeWidth = this._font.size * 0.03;
-        } else {
-          strokeWidth += this._font.size * 0.03;
-        }
-      }
-      let children = this.getChildren();
-      for (let i = 0; i < children.length; i++) {
-        let childElem = children[i];
-        switch (childElem.name) {
-          case 'tspan':
-          case 'textPath':
-          case 'a':
-            if (childElem.get('display') !== 'none') {
-              childElem.drawTextInDocument(isClip, isMask);
-            }
-            break;
-          case '#text':
-          case '#cdata-section':
-            if (this.get('visibility') === 'hidden') {
-              continue;
-            }
-            if (fill || stroke || isClip) {
-              if (fill) {
-                docFillColor(fill);
-              }
-              if (stroke && strokeWidth) {
-                docStrokeColor(stroke);
-                doc.lineWidth(strokeWidth).miterLimit(this.get('stroke-miterlimit')).lineJoin(this.get('stroke-linejoin')).lineCap(this.get('stroke-linecap'));
-                docApplyDash(this.get('stroke-dasharray'), this.get('stroke-dashoffset'));
-              }
-              docBeginText(this._font.font, this._font.size);
-              docSetTextMode(!!fill, !!stroke);
-              docWriteGlyphs(childElem._pos, this._font);
-              docEndText();
-            }
-            break;
-        }
-      }
-      if (this.get('text-decoration') === 'line-through') {
-        this.decorate(0.05 * this._font.size, 0.5 * (getAscent(this._font.font, this._font.size) + getDescent(this._font.font, this._font.size)), isClip, isMask);
-      }
-    };
-    this.decorate = function (lineWidth, linePosition, isClip, isMask) {
-      let fill = this.getFill(isClip, isMask),
-        stroke = this.getStroke(isClip, isMask);
-      if (fill) {
-        docFillColor(fill);
-      }
-      if (stroke) {
-        docStrokeColor(stroke);
-        doc.lineWidth(this.get('stroke-width')).miterLimit(this.get('stroke-miterlimit')).lineJoin(this.get('stroke-linejoin')).lineCap(this.get('stroke-linecap'));
-        docApplyDash(this.get('stroke-dasharray'), this.get('stroke-dashoffset'));
-      }
-      for (let j = 0, pos = this._pos; j < pos.length; j++) {
-        if (!pos[j].hidden && isNotEqual(pos[j].width, 0)) {
-          let dx0 = (linePosition + lineWidth / 2) * Math.sin(pos[j].rotate),
-            dy0 = -(linePosition + lineWidth / 2) * Math.cos(pos[j].rotate),
-            dx1 = (linePosition - lineWidth / 2) * Math.sin(pos[j].rotate),
-            dy1 = -(linePosition - lineWidth / 2) * Math.cos(pos[j].rotate),
-            dx2 = pos[j].width * Math.cos(pos[j].rotate),
-            dy2 = pos[j].width * Math.sin(pos[j].rotate);
-          new SvgShape().M(pos[j].x + dx0, pos[j].y + dy0).L(pos[j].x + dx0 + dx2, pos[j].y + dy0 + dy2).L(pos[j].x + dx1 + dx2, pos[j].y + dy1 + dy2).L(pos[j].x + dx1, pos[j].y + dy1).Z().insertInDocument();
-          if (fill && stroke) {
-            doc.fillAndStroke();
-          } else if (fill) {
-            doc.fill();
-          } else if (stroke) {
-            doc.stroke();
-          }
-        }
-      }
-    };
-  };
-  var SvgElemTextNode = function (obj, inherits) {
-    this.name = obj.nodeName;
-    this.textContent = obj.nodeValue;
-  };
-  var SvgElemTspan = function (obj, inherits) {
-    SvgElemTextContainer.call(this, obj, inherits);
-  };
-  var SvgElemTextPath = function (obj, inherits) {
-    SvgElemTextContainer.call(this, obj, inherits);
-    let pathObject, pathLength, temp;
-    if ((temp = this.attr('path')) && temp.trim() !== '') {
-      let pathLength = this.getLength('pathLength', this.getViewport());
-      this.pathObject = new SvgShape().path(temp);
-      this.pathLength = pathLength > 0 ? pathLength : this.pathObject.totalLength;
-      this.pathScale = this.pathObject.totalLength / this.pathLength;
-    } else if ((temp = this.getUrl('href') || this.getUrl('xlink:href')) && temp.nodeName === 'path') {
-      let pathElem = new SvgElemPath(temp, this);
-      this.pathObject = pathElem.shape.clone().transform(pathElem.get('transform'));
-      this.pathLength = this.chooseValue(pathElem.pathLength, this.pathObject.totalLength);
-      this.pathScale = this.pathObject.totalLength / this.pathLength;
-    }
-  };
-  var SvgElemText = function (obj, inherits) {
-    SvgElemTextContainer.call(this, obj, inherits);
-    this.allowedChildren = ['textPath', 'tspan', '#text', '#cdata-section', 'a'];
-    (function (textParentElem) {
-      let processedText = '',
-        remainingText = obj.textContent,
-        textPaths = [],
-        currentChunk = [],
-        currentAnchor,
-        currentDirection,
-        currentX = 0,
-        currentY = 0;
-      function doAnchoring() {
-        if (currentChunk.length) {
-          let last = currentChunk[currentChunk.length - 1];
-          let first = currentChunk[0];
-          let width = last.x + last.width - first.x;
-          let anchordx = {
-            'startltr': 0,
-            'middleltr': 0.5,
-            'endltr': 1,
-            'startrtl': 1,
-            'middlertl': 0.5,
-            'endrtl': 0
-          }[currentAnchor + currentDirection] * width || 0;
-          for (let i = 0; i < currentChunk.length; i++) {
-            currentChunk[i].x -= anchordx;
-          }
-        }
-        currentChunk = [];
-      }
-      function adjustLength(pos, length, spacingAndGlyphs) {
-        let firstChar = pos[0],
-          lastChar = pos[pos.length - 1],
-          startX = firstChar.x,
-          endX = lastChar.x + lastChar.width;
-        if (spacingAndGlyphs) {
-          let textScale = length / (endX - startX);
-          if (textScale > 0 && textScale < Infinity) {
-            for (let j = 0; j < pos.length; j++) {
-              pos[j].continuous = false;
-              pos[j].x = startX + textScale * (pos[j].x - startX);
-              pos[j].scale *= textScale;
-              pos[j].width *= textScale;
-            }
-          }
-        } else {
-          if (pos.length >= 2) {
-            let spaceDiff = (length - (endX - startX)) / (pos.length - 1);
-            for (let j = 0; j < pos.length; j++) {
-              pos[j].continuous = false;
-              pos[j].x += j * spaceDiff;
-            }
-          }
-        }
-        currentX += length - (endX - startX);
-      }
-      function recursive(currentElem, parentElem) {
-        currentElem._x = combineArrays(currentElem.getLengthList('x', currentElem.getVWidth()), parentElem ? parentElem._x.slice(parentElem._pos.length) : []);
-        currentElem._y = combineArrays(currentElem.getLengthList('y', currentElem.getVHeight()), parentElem ? parentElem._y.slice(parentElem._pos.length) : []);
-        currentElem._dx = combineArrays(currentElem.getLengthList('dx', currentElem.getVWidth()), parentElem ? parentElem._dx.slice(parentElem._pos.length) : []);
-        currentElem._dy = combineArrays(currentElem.getLengthList('dy', currentElem.getVHeight()), parentElem ? parentElem._dy.slice(parentElem._pos.length) : []);
-        currentElem._rot = combineArrays(currentElem.getNumberList('rotate'), parentElem ? parentElem._rot.slice(parentElem._pos.length) : []);
-        currentElem._defRot = currentElem.chooseValue(currentElem._rot[currentElem._rot.length - 1], parentElem && parentElem._defRot, 0);
-        if (currentElem.name === 'textPath') {
-          currentElem._y = [];
-        }
-        let fontOptions = {
-            fauxItalic: false,
-            fauxBold: false
-          },
-          fontNameorLink = fontCallback(currentElem.get('font-family'), currentElem.get('font-weight') === 'bold', currentElem.get('font-style') === 'italic', fontOptions);
-        try {
-          doc.font(fontNameorLink);
-        } catch (e) {
-          warningCallback('SVGElemText: failed to open font "' + fontNameorLink + '" in PDFKit: ' + e.message);
-        }
-        currentElem._pos = [];
-        currentElem._index = 0;
-        currentElem._font = {
-          font: doc._font,
-          size: currentElem.get('font-size'),
-          fauxItalic: fontOptions.fauxItalic,
-          fauxBold: fontOptions.fauxBold
-        };
-        let textLength = currentElem.getLength('textLength', currentElem.getVWidth(), undefined),
-          spacingAndGlyphs = currentElem.attr('lengthAdjust') === 'spacingAndGlyphs',
-          wordSpacing = currentElem.get('word-spacing'),
-          letterSpacing = currentElem.get('letter-spacing'),
-          textAnchor = currentElem.get('text-anchor'),
-          textDirection = currentElem.get('direction'),
-          // `alignment-baseline` and `baseline-shift` have no effect on
-          // `<text>` elements according to the SVG spec. So, detect when
-          // we're styling a `<text>` element and ignore
-          // `alignment-baseline` (only factoring in `dominant-baseline`)
-          // and `baseline-shift` (which can only have the default value of
-          // `baseline`).
-          //
-          // Note that Chrome (as of v99) incorrectly factors in
-          // `alignment-baseline` on `<text>` elements, while Firefox
-          // correctly follows the spec and ignores it. This means that our
-          // output will differ from Chrome's in these cases, but conform to
-          // SVG specification.
-          isTextElem = currentElem.name === 'text',
-          baselineAttr = isTextElem ? currentElem.get('dominant-baseline') : currentElem.get('alignment-baseline') || currentElem.get('dominant-baseline'),
-          baselineShiftAttr = isTextElem ? 'baseline' : currentElem.get('baseline-shift'),
-          baseline = getBaseline(currentElem._font.font, currentElem._font.size, baselineAttr, baselineShiftAttr);
-        if (currentElem.name === 'textPath') {
-          doAnchoring();
-          currentX = currentY = 0;
-        }
-        let children = currentElem.getChildren();
-        for (let i = 0; i < children.length; i++) {
-          let childElem = children[i];
-          switch (childElem.name) {
-            case 'tspan':
-            case 'textPath':
-            case 'a':
-              recursive(childElem, currentElem);
-              break;
-            case '#text':
-            case '#cdata-section':
-              let rawText = childElem.textContent,
-                renderedText = rawText,
-                words;
-              childElem._font = currentElem._font;
-              childElem._pos = [];
-              remainingText = remainingText.substring(rawText.length);
-              if (currentElem.get('xml:space') === 'preserve') {
-                renderedText = renderedText.replace(/[\s]/g, ' ');
-              } else {
-                renderedText = renderedText.replace(/[\s]+/g, ' ');
-                if (processedText.match(/[\s]$|^$/)) {
-                  renderedText = renderedText.replace(/^[\s]/, '');
-                }
-                if (remainingText.match(/^[\s]*$/)) {
-                  renderedText = renderedText.replace(/[\s]$/, '');
-                }
-              }
-              processedText += rawText;
-              if (wordSpacing === 0) {
-                words = [renderedText];
-              } else {
-                words = renderedText.split(/(\s)/);
-              }
-              for (let w = 0; w < words.length; w++) {
-                let pos = getTextPos(currentElem._font.font, currentElem._font.size, words[w]);
-                for (let j = 0; j < pos.length; j++) {
-                  let index = currentElem._index,
-                    xAttr = currentElem._x[index],
-                    yAttr = currentElem._y[index],
-                    dxAttr = currentElem._dx[index],
-                    dyAttr = currentElem._dy[index],
-                    rotAttr = currentElem._rot[index],
-                    continuous = !(w === 0 && j === 0);
-                  if (letterSpacing !== 0) {
-                    continuous = false;
-                  }
-                  if (wordSpacing !== 0) {
-                    continuous = false;
-                  }
-                  if (xAttr !== undefined) {
-                    continuous = false;
-                    doAnchoring();
-                    currentX = xAttr;
-                  }
-                  if (yAttr !== undefined) {
-                    continuous = false;
-                    doAnchoring();
-                    currentY = yAttr;
-                  }
-                  if (dxAttr !== undefined) {
-                    continuous = false;
-                    currentX += dxAttr;
-                  }
-                  if (dyAttr !== undefined) {
-                    continuous = false;
-                    currentY += dyAttr;
-                  }
-                  if (rotAttr !== undefined || currentElem._defRot !== 0) {
-                    continuous = false;
-                  }
-                  let position = {
-                    glyph: pos[j].glyph,
-                    rotate: Math.PI / 180 * currentElem.chooseValue(rotAttr, currentElem._defRot),
-                    x: currentX + pos[j].xOffset,
-                    kern: pos[j].kern,
-                    y: currentY + baseline + pos[j].yOffset,
-                    width: pos[j].width,
-                    ascent: getAscent(currentElem._font.font, currentElem._font.size),
-                    descent: getDescent(currentElem._font.font, currentElem._font.size),
-                    scale: 1,
-                    hidden: false,
-                    continuous: continuous
-                  };
-                  currentChunk.push(position);
-                  childElem._pos.push(position);
-                  currentElem._pos.push(position);
-                  currentElem._index += pos[j].unicode.length;
-                  if (currentChunk.length === 1) {
-                    currentAnchor = textAnchor;
-                    currentDirection = textDirection;
-                  }
-                  currentX += pos[j].xAdvance + letterSpacing;
-                  currentY += pos[j].yAdvance;
-                }
-                if (words[w] === ' ') {
-                  currentX += wordSpacing;
-                }
-              }
-              break;
-            default:
-              remainingText = remainingText.substring(childElem.textContent.length);
-          }
-        }
-        if (textLength && currentElem._pos.length) {
-          adjustLength(currentElem._pos, textLength, spacingAndGlyphs);
-        }
-        if (currentElem.name === 'textPath' || currentElem.name === 'text') {
-          doAnchoring();
-        }
-        if (currentElem.name === 'textPath') {
-          textPaths.push(currentElem);
-          let pathObject = currentElem.pathObject;
-          if (pathObject) {
-            currentX = pathObject.endPoint[0];
-            currentY = pathObject.endPoint[1];
-          }
-        }
-        if (parentElem) {
-          parentElem._pos = parentElem._pos.concat(currentElem._pos);
-          parentElem._index += currentElem._index;
-        }
-      }
-      function textOnPath(currentElem) {
-        let pathObject = currentElem.pathObject,
-          pathLength = currentElem.pathLength,
-          pathScale = currentElem.pathScale;
-        if (pathObject) {
-          let textOffset = currentElem.getLength('startOffset', pathLength, 0);
-          for (let j = 0; j < currentElem._pos.length; j++) {
-            let charMidX = textOffset + currentElem._pos[j].x + 0.5 * currentElem._pos[j].width;
-            if (charMidX > pathLength || charMidX < 0) {
-              currentElem._pos[j].hidden = true;
-            } else {
-              let pointOnPath = pathObject.getPointAtLength(charMidX * pathScale);
-              if (isNotEqual(pathScale, 1)) {
-                currentElem._pos[j].scale *= pathScale;
-                currentElem._pos[j].width *= pathScale;
-              }
-              currentElem._pos[j].x = pointOnPath[0] - 0.5 * currentElem._pos[j].width * Math.cos(pointOnPath[2]) - currentElem._pos[j].y * Math.sin(pointOnPath[2]);
-              currentElem._pos[j].y = pointOnPath[1] - 0.5 * currentElem._pos[j].width * Math.sin(pointOnPath[2]) + currentElem._pos[j].y * Math.cos(pointOnPath[2]);
-              currentElem._pos[j].rotate = pointOnPath[2] + currentElem._pos[j].rotate;
-              currentElem._pos[j].continuous = false;
-            }
-          }
-        } else {
-          for (let j = 0; j < currentElem._pos.length; j++) {
-            currentElem._pos[j].hidden = true;
-          }
-        }
-      }
-      recursive(textParentElem, null);
-      for (let i = 0; i < textPaths.length; i++) {
-        textOnPath(textPaths[i]);
-      }
-    })(this);
-    this.getTransformation = function () {
-      return this.get('transform');
-    };
-    this.drawInDocument = function (isClip, isMask) {
-      doc.save();
-      this.transform();
-      this.clip();
-      let masked = this.mask(),
-        group;
-      if (masked) {
-        group = docBeginGroup(getPageBBox());
-      }
-      this.drawTextInDocument(isClip, isMask);
-      if (group) {
-        docEndGroup(group);
-        docInsertGroup(group);
-      }
-      doc.restore();
-    };
-  };
-  options = options || {};
-  var pxToPt = options.assumePt ? 1 : 72 / 96,
-    // 1px = 72/96pt, but only if assumePt is false
-    viewportWidth = (options.width || doc.page.width) / pxToPt,
-    viewportHeight = (options.height || doc.page.height) / pxToPt,
-    preserveAspectRatio = options.preserveAspectRatio || null,
-    // default to null so that the attr can override if not passed
-    useCSS = options.useCSS && typeof SVGElement !== 'undefined' && svg instanceof SVGElement && typeof getComputedStyle === 'function',
-    warningCallback = options.warningCallback,
-    fontCallback = options.fontCallback,
-    imageCallback = options.imageCallback,
-    colorCallback = options.colorCallback,
-    documentCallback = options.documentCallback,
-    precision = Math.ceil(Math.max(1, options.precision)) || 3,
-    groupStack = [],
-    documentCache = {},
-    links = [],
-    styleRules = [],
-    useExpansionElements = 0;
-  const MAX_USE_EXPANSION_ELEMENTS = 20000,
-    MAX_USE_DEPTH = 64;
-  if (typeof warningCallback !== 'function') {
-    warningCallback = function (str) {
-      if (typeof console !== undefined && typeof console.warn === 'function') {
-        console.warn(str);
-      }
-    };
-  }
-  if (typeof fontCallback !== 'function') {
-    fontCallback = function (family, bold, italic, fontOptions) {
-      // Check if the font is already registered in the document
-      if (bold && italic) {
-        if (doc._registeredFonts.hasOwnProperty(family + '-BoldItalic')) {
-          return family + '-BoldItalic';
-        } else if (doc._registeredFonts.hasOwnProperty(family + '-Italic')) {
-          fontOptions.fauxBold = true;
-          return family + '-Italic';
-        } else if (doc._registeredFonts.hasOwnProperty(family + '-Bold')) {
-          fontOptions.fauxItalic = true;
-          return family + '-Bold';
-        } else if (doc._registeredFonts.hasOwnProperty(family)) {
-          fontOptions.fauxBold = true;
-          fontOptions.fauxItalic = true;
-          return family;
-        }
-      }
-      if (bold && !italic) {
-        if (doc._registeredFonts.hasOwnProperty(family + '-Bold')) {
-          return family + '-Bold';
-        } else if (doc._registeredFonts.hasOwnProperty(family)) {
-          fontOptions.fauxBold = true;
-          return family;
-        }
-      }
-      if (!bold && italic) {
-        if (doc._registeredFonts.hasOwnProperty(family + '-Italic')) {
-          return family + '-Italic';
-        } else if (doc._registeredFonts.hasOwnProperty(family)) {
-          fontOptions.fauxItalic = true;
-          return family;
-        }
-      }
-      if (!bold && !italic) {
-        if (doc._registeredFonts.hasOwnProperty(family)) {
-          return family;
-        }
-      }
-      // Use standard fonts as fallback
-      if (family.match(/(?:^|,)\s*serif\s*$/)) {
-        if (bold && italic) {
-          return 'Times-BoldItalic';
-        }
-        if (bold && !italic) {
-          return 'Times-Bold';
-        }
-        if (!bold && italic) {
-          return 'Times-Italic';
-        }
-        if (!bold && !italic) {
-          return 'Times-Roman';
-        }
-      } else if (family.match(/(?:^|,)\s*monospace\s*$/)) {
-        if (bold && italic) {
-          return 'Courier-BoldOblique';
-        }
-        if (bold && !italic) {
-          return 'Courier-Bold';
-        }
-        if (!bold && italic) {
-          return 'Courier-Oblique';
-        }
-        if (!bold && !italic) {
-          return 'Courier';
-        }
-      } else if (family.match(/(?:^|,)\s*sans-serif\s*$/) || true) {
-        if (bold && italic) {
-          return 'Helvetica-BoldOblique';
-        }
-        if (bold && !italic) {
-          return 'Helvetica-Bold';
-        }
-        if (!bold && italic) {
-          return 'Helvetica-Oblique';
-        }
-        if (!bold && !italic) {
-          return 'Helvetica';
-        }
-      }
-    };
-  }
-  if (typeof imageCallback !== 'function') {
-    imageCallback = function (link) {
-      return link.replace(/\s+/g, '');
-    };
-  }
-  if (typeof colorCallback !== 'function') {
-    colorCallback = null;
-  } else {
-    for (let color in DefaultColors) {
-      let newColor = colorCallback(DefaultColors[color]);
-      DefaultColors[color][0] = newColor[0];
-      DefaultColors[color][1] = newColor[1];
-    }
-  }
-  if (typeof documentCallback !== 'function') {
-    documentCallback = null;
-  }
-  if (typeof svg === 'string') {
-    svg = parseXml(svg);
-  }
-  if (svg) {
-    let styles = svg.getElementsByTagName('style');
-    for (let i = 0; i < styles.length; i++) {
-      styleRules = styleRules.concat(parseStyleSheet(styles[i].textContent));
-    }
-    let elem = createSVGElement(svg, null);
-    if (typeof elem.drawInDocument === 'function') {
-      if (options.useCSS && !useCSS) {
-        warningCallback('SVGtoPDF: useCSS option can only be used for SVG *elements* in compatible browsers');
-      }
-      let savedFillColor = doc._fillColor;
-      doc.save().translate(x || 0, y || 0).scale(pxToPt);
-      elem.drawInDocument();
-      for (let i = 0; i < links.length; i++) {
-        doc.page.annotations.push(links[i]);
-      }
-      doc.restore();
-      doc._fillColor = savedFillColor;
-    } else {
-      warningCallback('SVGtoPDF: this element can\'t be rendered directly: ' + svg.nodeName);
-    }
-  } else {
-    warningCallback('SVGtoPDF: the input does not look like a valid SVG');
-  }
-};
-if ( true && module && typeof module.exports !== 'undefined') {
-  module.exports = SVGtoPDF;
-}
-
-/***/ },
-
-/***/ 4362
+/***/ 8436
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
@@ -30416,6 +26577,1772 @@ mixin(TableMixin);
 var iccProfileBase64 = "AAAL0AAAAAACAAAAbW50clJHQiBYWVogB98AAgAPAAAAAAAAYWNzcAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAPbWAAEAAAAA0y0AAAAAPQ6y3q6Tl76bZybOjApDzgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQZGVzYwAAAUQAAABjYlhZWgAAAagAAAAUYlRSQwAAAbwAAAgMZ1RSQwAAAbwAAAgMclRSQwAAAbwAAAgMZG1kZAAACcgAAACIZ1hZWgAAClAAAAAUbHVtaQAACmQAAAAUbWVhcwAACngAAAAkYmtwdAAACpwAAAAUclhZWgAACrAAAAAUdGVjaAAACsQAAAAMdnVlZAAACtAAAACHd3RwdAAAC1gAAAAUY3BydAAAC2wAAAA3Y2hhZAAAC6QAAAAsZGVzYwAAAAAAAAAJc1JHQjIwMTQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFhZWiAAAAAAAAAkoAAAD4QAALbPY3VydgAAAAAAAAQAAAAABQAKAA8AFAAZAB4AIwAoAC0AMgA3ADsAQABFAEoATwBUAFkAXgBjAGgAbQByAHcAfACBAIYAiwCQAJUAmgCfAKQAqQCuALIAtwC8AMEAxgDLANAA1QDbAOAA5QDrAPAA9gD7AQEBBwENARMBGQEfASUBKwEyATgBPgFFAUwBUgFZAWABZwFuAXUBfAGDAYsBkgGaAaEBqQGxAbkBwQHJAdEB2QHhAekB8gH6AgMCDAIUAh0CJgIvAjgCQQJLAlQCXQJnAnECegKEAo4CmAKiAqwCtgLBAssC1QLgAusC9QMAAwsDFgMhAy0DOANDA08DWgNmA3IDfgOKA5YDogOuA7oDxwPTA+AD7AP5BAYEEwQgBC0EOwRIBFUEYwRxBH4EjASaBKgEtgTEBNME4QTwBP4FDQUcBSsFOgVJBVgFZwV3BYYFlgWmBbUFxQXVBeUF9gYGBhYGJwY3BkgGWQZqBnsGjAadBq8GwAbRBuMG9QcHBxkHKwc9B08HYQd0B4YHmQesB78H0gflB/gICwgfCDIIRghaCG4IggiWCKoIvgjSCOcI+wkQCSUJOglPCWQJeQmPCaQJugnPCeUJ+woRCicKPQpUCmoKgQqYCq4KxQrcCvMLCwsiCzkLUQtpC4ALmAuwC8gL4Qv5DBIMKgxDDFwMdQyODKcMwAzZDPMNDQ0mDUANWg10DY4NqQ3DDd4N+A4TDi4OSQ5kDn8Omw62DtIO7g8JDyUPQQ9eD3oPlg+zD88P7BAJECYQQxBhEH4QmxC5ENcQ9RETETERTxFtEYwRqhHJEegSBxImEkUSZBKEEqMSwxLjEwMTIxNDE2MTgxOkE8UT5RQGFCcUSRRqFIsUrRTOFPAVEhU0FVYVeBWbFb0V4BYDFiYWSRZsFo8WshbWFvoXHRdBF2UXiReuF9IX9xgbGEAYZRiKGK8Y1Rj6GSAZRRlrGZEZtxndGgQaKhpRGncanhrFGuwbFBs7G2MbihuyG9ocAhwqHFIcexyjHMwc9R0eHUcdcB2ZHcMd7B4WHkAeah6UHr4e6R8THz4faR+UH78f6iAVIEEgbCCYIMQg8CEcIUghdSGhIc4h+yInIlUigiKvIt0jCiM4I2YjlCPCI/AkHyRNJHwkqyTaJQklOCVoJZclxyX3JicmVyaHJrcm6CcYJ0kneierJ9woDSg/KHEooijUKQYpOClrKZ0p0CoCKjUqaCqbKs8rAis2K2krnSvRLAUsOSxuLKIs1y0MLUEtdi2rLeEuFi5MLoIuty7uLyQvWi+RL8cv/jA1MGwwpDDbMRIxSjGCMbox8jIqMmMymzLUMw0zRjN/M7gz8TQrNGU0njTYNRM1TTWHNcI1/TY3NnI2rjbpNyQ3YDecN9c4FDhQOIw4yDkFOUI5fzm8Ofk6Njp0OrI67zstO2s7qjvoPCc8ZTykPOM9Ij1hPaE94D4gPmA+oD7gPyE/YT+iP+JAI0BkQKZA50EpQWpBrEHuQjBCckK1QvdDOkN9Q8BEA0RHRIpEzkUSRVVFmkXeRiJGZ0arRvBHNUd7R8BIBUhLSJFI10kdSWNJqUnwSjdKfUrESwxLU0uaS+JMKkxyTLpNAk1KTZNN3E4lTm5Ot08AT0lPk0/dUCdQcVC7UQZRUFGbUeZSMVJ8UsdTE1NfU6pT9lRCVI9U21UoVXVVwlYPVlxWqVb3V0RXklfgWC9YfVjLWRpZaVm4WgdaVlqmWvVbRVuVW+VcNVyGXNZdJ114XcleGl5sXr1fD19hX7NgBWBXYKpg/GFPYaJh9WJJYpxi8GNDY5dj62RAZJRk6WU9ZZJl52Y9ZpJm6Gc9Z5Nn6Wg/aJZo7GlDaZpp8WpIap9q92tPa6dr/2xXbK9tCG1gbbluEm5rbsRvHm94b9FwK3CGcOBxOnGVcfByS3KmcwFzXXO4dBR0cHTMdSh1hXXhdj52m3b4d1Z3s3gReG54zHkqeYl553pGeqV7BHtje8J8IXyBfOF9QX2hfgF+Yn7CfyN/hH/lgEeAqIEKgWuBzYIwgpKC9INXg7qEHYSAhOOFR4Wrhg6GcobXhzuHn4gEiGmIzokziZmJ/opkisqLMIuWi/yMY4zKjTGNmI3/jmaOzo82j56QBpBukNaRP5GokhGSepLjk02TtpQglIqU9JVflcmWNJaflwqXdZfgmEyYuJkkmZCZ/JpomtWbQpuvnByciZz3nWSd0p5Anq6fHZ+Ln/qgaaDYoUehtqImopajBqN2o+akVqTHpTilqaYapoum/adup+CoUqjEqTepqaocqo+rAqt1q+msXKzQrUStuK4trqGvFq+LsACwdbDqsWCx1rJLssKzOLOutCW0nLUTtYq2AbZ5tvC3aLfguFm40blKucK6O7q1uy67p7whvJu9Fb2Pvgq+hL7/v3q/9cBwwOzBZ8Hjwl/C28NYw9TEUcTOxUvFyMZGxsPHQce/yD3IvMk6ybnKOMq3yzbLtsw1zLXNNc21zjbOts83z7jQOdC60TzRvtI/0sHTRNPG1EnUy9VO1dHWVdbY11zX4Nhk2OjZbNnx2nba+9uA3AXcit0Q3ZbeHN6i3ynfr+A24L3hROHM4lPi2+Nj4+vkc+T85YTmDeaW5x/nqegy6LzpRunQ6lvq5etw6/vshu0R7ZzuKO6070DvzPBY8OXxcvH/8ozzGfOn9DT0wvVQ9d72bfb794r4Gfio+Tj5x/pX+uf7d/wH/Jj9Kf26/kv+3P9t//9kZXNjAAAAAAAAAC5JRUMgNjE5NjYtMi0xIERlZmF1bHQgUkdCIENvbG91ciBTcGFjZSAtIHNSR0IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWFlaIAAAAAAAAGKZAAC3hQAAGNpYWVogAAAAAAAAAAAAUAAAAAAAAG1lYXMAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlhZWiAAAAAAAAAAngAAAKQAAACHWFlaIAAAAAAAAG+iAAA49QAAA5BzaWcgAAAAAENSVCBkZXNjAAAAAAAAAC1SZWZlcmVuY2UgVmlld2luZyBDb25kaXRpb24gaW4gSUVDIDYxOTY2LTItMQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWFlaIAAAAAAAAPbWAAEAAAAA0y10ZXh0AAAAAENvcHlyaWdodCBJbnRlcm5hdGlvbmFsIENvbG9yIENvbnNvcnRpdW0sIDIwMTUAAHNmMzIAAAAAAAEMRAAABd////MmAAAHlAAA/Y////uh///9ogAAA9sAAMB1";
 registerFile(getIccProfilePath(), pdfkit_browser_fromBase64(iccProfileBase64));
 
+;// ./node_modules/@noble/hashes/_u64.js
+/**
+ * Internal helpers for u64.
+ * BigUint64Array is too slow as per 2026, so we implement it using
+ * Uint32Array.
+ * @privateRemarks TODO: re-check {@link https://issues.chromium.org/issues/42212588}
+ * @module
+ */
+const _u64_U32_MASK64 = /* @__PURE__ */(/* unused pure expression or super */ null && ((() => BigInt(2 ** 32 - 1))()));
+const _u64_32n = /* @__PURE__ */(/* unused pure expression or super */ null && (BigInt(32)));
+// Split bigint into two 32-bit halves. With `le=true`, returned fields become `{ h: low, l: high
+// }` to match little-endian word order rather than the property names.
+function _u64_fromBig(n, le = false) {
+  if (le) return {
+    h: Number(n & _u64_U32_MASK64),
+    l: Number(n >> _u64_32n & _u64_U32_MASK64)
+  };
+  return {
+    h: Number(n >> _u64_32n & _u64_U32_MASK64) | 0,
+    l: Number(n & _u64_U32_MASK64) | 0
+  };
+}
+// Split bigint list into `[highWords, lowWords]` when `le=false`; with `le=true`, the first array
+// holds the low halves because `fromBig(...)` swaps the semantic meaning of `h` and `l`.
+function _u64_split(lst, le = false) {
+  const len = lst.length;
+  let Ah = new Uint32Array(len);
+  let Al = new Uint32Array(len);
+  for (let i = 0; i < len; i++) {
+    const {
+      h,
+      l
+    } = _u64_fromBig(lst[i], le);
+    [Ah[i], Al[i]] = [h, l];
+  }
+  return [Ah, Al];
+}
+// Combine explicit `(high, low)` 32-bit halves into a bigint; `>>> 0` normalizes signed JS
+// bitwise results back to uint32 first, and little-endian callers must swap.
+const toBig = (h, l) => BigInt(h >>> 0) << _u64_32n | BigInt(l >>> 0);
+// Split a JS number into u32 halves without a BigInt allocation. Exact only for integers
+// `0 <= n < 2**53`; callers use it on byte / bit counters, which JS length math caps far below
+// that (an ArrayBuffer cannot exceed 2**53 - 1 bytes).
+const _u64_fromNumH = n => n / 2 ** 32 | 0;
+const _u64_fromNumL = n => n >>> 0;
+// Drop-in replacement for `view.setBigUint64(byteOffset, BigInt(n), isLE)` without the per-call
+// BigInt allocation. Same `n < 2**53` precondition as `fromNumH`/`fromNumL`.
+function _u64_setU64FromNum(view, byteOffset, n, isLE) {
+  const h = _u64_fromNumH(n);
+  const l = _u64_fromNumL(n);
+  view.setUint32(byteOffset, isLE ? l : h, isLE);
+  view.setUint32(byteOffset + 4, isLE ? h : l, isLE);
+}
+// High 32-bit half of a 64-bit logical right shift for `s` in `0..31`.
+const _u64_shrSH = (h, _l, s) => h >>> s;
+// Low 32-bit half of a 64-bit logical right shift, valid for `s` in `1..31`.
+const _u64_shrSL = (h, l, s) => h << 32 - s | l >>> s;
+// High 32-bit half of a 64-bit right rotate, valid for `s` in `1..31`.
+const _u64_rotrSH = (h, l, s) => h >>> s | l << 32 - s;
+// Low 32-bit half of a 64-bit right rotate, valid for `s` in `1..31`.
+const _u64_rotrSL = (h, l, s) => h << 32 - s | l >>> s;
+// High 32-bit half of a 64-bit right rotate, valid for `s` in `33..63`; `32` uses `rotr32*`.
+const _u64_rotrBH = (h, l, s) => h << 64 - s | l >>> s - 32;
+// Low 32-bit half of a 64-bit right rotate, valid for `s` in `33..63`; `32` uses `rotr32*`.
+const _u64_rotrBL = (h, l, s) => h >>> s - 32 | l << 64 - s;
+// High 32-bit half of a 64-bit right rotate for `s === 32`; this is just the swapped low half.
+const rotr32H = (_h, l) => l;
+// Low 32-bit half of a 64-bit right rotate for `s === 32`; this is just the swapped high half.
+const rotr32L = (h, _l) => h;
+// 64-bit left rotates (rotl*) are not defined here: sha3.ts, their only consumer, keeps
+// local copies so V8 inlines them into keccakP.
+// Add two split 64-bit words and return the split `{ h, l }` sum.
+// JS uses 32-bit signed integers for bitwise operations, so we cannot simply shift the carry out
+// of the low sum and instead use division.
+function _u64_add(Ah, Al, Bh, Bl) {
+  const l = (Al >>> 0) + (Bl >>> 0);
+  return {
+    h: Ah + Bh + (l / 2 ** 32 | 0) | 0,
+    l: l | 0
+  };
+}
+// Addition with more than 2 elements
+// Unmasked low-word accumulator for 3-way addition; pass the raw result into `add3H(...)`.
+const _u64_add3L = (Al, Bl, Cl) => (Al >>> 0) + (Bl >>> 0) + (Cl >>> 0);
+// High-word finalize step for 3-way addition; `low` must be the untruncated output of `add3L(...)`.
+const _u64_add3H = (low, Ah, Bh, Ch) => Ah + Bh + Ch + (low / 2 ** 32 | 0) | 0;
+// Unmasked low-word accumulator for 4-way addition; pass the raw result into `add4H(...)`.
+const _u64_add4L = (Al, Bl, Cl, Dl) => (Al >>> 0) + (Bl >>> 0) + (Cl >>> 0) + (Dl >>> 0);
+// High-word finalize step for 4-way addition; `low` must be the untruncated output of `add4L(...)`.
+const _u64_add4H = (low, Ah, Bh, Ch, Dh) => Ah + Bh + Ch + Dh + (low / 2 ** 32 | 0) | 0;
+// Unmasked low-word accumulator for 5-way addition; pass the raw result into `add5H(...)`.
+const _u64_add5L = (Al, Bl, Cl, Dl, El) => (Al >>> 0) + (Bl >>> 0) + (Cl >>> 0) + (Dl >>> 0) + (El >>> 0);
+// High-word finalize step for 5-way addition; `low` must be the untruncated output of `add5L(...)`.
+const _u64_add5H = (low, Ah, Bh, Ch, Dh, Eh) => Ah + Bh + Ch + Dh + Eh + (low / 2 ** 32 | 0) | 0;
+// prettier-ignore
+
+;// ./node_modules/@noble/hashes/utils.js
+/**
+ * Checks if something is Uint8Array. Be careful: nodejs Buffer will return true.
+ * @param a - value to test
+ * @returns `true` when the value is a Uint8Array-compatible view.
+ * @example
+ * Check whether a value is a Uint8Array-compatible view.
+ * ```ts
+ * isBytes(new Uint8Array([1, 2, 3]));
+ * ```
+ */
+function utils_isBytes(a) {
+  // Plain `instanceof Uint8Array` is too strict for some Buffer / proxy / cross-realm cases.
+  // The fallback still requires a real ArrayBuffer view, so plain
+  // JSON-deserialized `{ constructor: ... }` spoofing is rejected, and
+  // `BYTES_PER_ELEMENT === 1` keeps the fallback on byte-oriented views.
+  return a instanceof Uint8Array || ArrayBuffer.isView(a) && a.constructor.name === 'Uint8Array' && 'BYTES_PER_ELEMENT' in a && a.BYTES_PER_ELEMENT === 1;
+}
+// Shared error-message prefix builder. Only called on throw paths, so assert
+// success paths never pay for the string concatenation.
+const utils_atitle = title => title ? `"${title}" ` : '';
+const utils_hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+/**
+ * Asserts something is a non-negative integer.
+ * @param n - number to validate
+ * @param title - label included in thrown errors
+ * @returns The validated number.
+ * @throws On wrong argument types. {@link TypeError}
+ * @throws On wrong argument ranges or values. {@link RangeError}
+ * @example
+ * Validate a non-negative integer option.
+ * ```ts
+ * anumber(32, 'length');
+ * ```
+ */
+function utils_anumber(n, title = '') {
+  if (typeof n !== 'number') throw new TypeError(utils_atitle(title) + 'expected number, got ' + typeof n);
+  if (!Number.isSafeInteger(n) || n < 0) throw new RangeError(utils_atitle(title) + 'expected integer >= 0, got ' + n);
+  return n;
+}
+/**
+ * Validates an output length for APIs that allocate their own output.
+ * @param length - Requested number of bytes.
+ * @param title - Argument name used in errors.
+ * @returns The validated length.
+ * @throws If the length is not a number. {@link TypeError}
+ * @throws If the length is invalid or reaches 512 MiB. {@link RangeError}
+ * @example
+ * ```ts
+ * import { _checkOutputLength } from '@noble/hashes/utils.js';
+ * const out = new Uint8Array(_checkOutputLength(32));
+ * ```
+ * @internal
+ */
+function _checkOutputLength(length, title = 'outputLen') {
+  utils_anumber(length, title);
+  if (length >= 2 ** 29) throw new RangeError(utils_atitle(title) + 'expected fewer than 2^29 bytes');
+  return length;
+}
+/**
+ * Asserts something is a boolean.
+ * @param value - value to validate
+ * @param title - label included in thrown errors
+ * @returns The validated boolean.
+ * @throws On wrong argument types. {@link TypeError}
+ * @example
+ * Validate a boolean option.
+ * ```ts
+ * abool(true, 'enableXOF');
+ * ```
+ */
+function utils_abool(value, title = '') {
+  if (typeof value !== 'boolean') throw new TypeError(utils_atitle(title) + 'expected boolean, got type=' + typeof value);
+  return value;
+}
+/**
+ * Asserts something is Uint8Array.
+ * @param value - value to validate
+ * @param length - optional exact length constraint
+ * @param title - label included in thrown errors
+ * @returns The validated byte array.
+ * @throws On wrong argument types. {@link TypeError}
+ * @throws On wrong argument ranges or values. {@link RangeError}
+ * @example
+ * Validate that a value is a byte array.
+ * ```ts
+ * abytes(new Uint8Array([1, 2, 3]));
+ * ```
+ */
+function utils_abytes(value, length, title = '') {
+  // Success path first: this runs at the start of every update() / digestInto(), and the
+  // common `abytes(data)` form must not pay for length handling it does not use.
+  if (utils_isBytes(value) && (length === undefined || value.length === length)) return value;
+  // Error path: recompute freely to build the exact message.
+  if (length !== undefined) utils_anumber(length, 'length');
+  const bytes = utils_isBytes(value);
+  const ofLen = length !== undefined ? ` of length ${length}` : '';
+  const got = bytes ? `length=${value.length}` : `type=${typeof value}`;
+  const message = utils_atitle(title) + 'expected Uint8Array' + ofLen + ', got ' + got;
+  if (!bytes) throw new TypeError(message);
+  throw new RangeError(message);
+}
+/**
+ * Copies bytes into a fresh Uint8Array.
+ * Buffer-style slices can alias the same backing store, so callers that need ownership should copy.
+ * @param bytes - source bytes to clone
+ * @returns Freshly allocated copy of `bytes`.
+ * @throws On wrong argument types. {@link TypeError}
+ * @example
+ * Clone a byte array before mutating it.
+ * ```ts
+ * const copy = copyBytes(new Uint8Array([1, 2, 3]));
+ * ```
+ */
+function utils_copyBytes(bytes) {
+  // `Uint8Array.from(...)` would also accept arrays / other typed arrays. Keep this helper strict
+  // because callers use it at byte-validation boundaries before mutating the detached copy.
+  return Uint8Array.from(utils_abytes(bytes));
+}
+/**
+ * Asserts something is a wrapped hash constructor.
+ * @param h - hash constructor to validate
+ * @throws On wrong argument types or invalid hash wrapper shape. {@link TypeError}
+ * @throws On invalid hash metadata ranges or values. {@link RangeError}
+ * @throws If the hash metadata allows empty outputs or block sizes. {@link Error}
+ * @example
+ * Validate a callable hash wrapper.
+ * ```ts
+ * import { ahash } from '@noble/hashes/utils.js';
+ * import { sha256 } from '@noble/hashes/sha2.js';
+ * ahash(sha256);
+ * ```
+ */
+function ahash(h) {
+  if (typeof h !== 'function' || typeof h.create !== 'function') throw new TypeError('expected hash wrapped by utils.createHasher');
+  if (Object.prototype.hasOwnProperty.call(h, 'tupleMode') && h.tupleMode) throw new TypeError('expected a byte-stream hash');
+  utils_anumber(h.outputLen);
+  utils_anumber(h.blockLen);
+  // HMAC and KDF callers treat these as real byte lengths; allowing zero lets fake wrappers pass
+  // validation and can produce empty outputs instead of failing fast.
+  if (h.outputLen < 1 || h.blockLen < 1) throw new Error('hash blockLen / outputLen must be >= 1');
+}
+// Brand check via the built-in tag: plain, null-prototype, class-instance, cross-realm and Proxy
+// objects all report "[object Object]"; exotic built-ins (Date, Map, RegExp, Error, Promise, boxed
+// primitives, ArrayBuffer, typed arrays, arguments...) report their own tag and are rejected
+// instead of being silently treated as an empty options object.
+const utils_aobject = (value, label) => {
+  if (value === null || typeof value !== 'object' || Array.isArray(value) || Object.prototype.toString.call(value) !== '[object Object]') throw new TypeError(utils_atitle(label === 'object' ? '' : label) + 'expected object, got type=' + typeof value);
+};
+const utils_aopts = (value, label) => {
+  utils_aobject(value, label);
+  // Prototype does not matter (class instances, null-prototype and cross-realm objects are
+  // fine); known keys are checked one by one in checkOpts() instead.
+  if (ArrayBuffer.isView(value)) throw new TypeError(`"${label}" expected object, got ArrayBuffer view`);
+  // Object.assign() treats an own "__proto__" source key as a write to the target's legacy
+  // prototype setter. Reject it before merging so inherited option values cannot be injected.
+  if (utils_hasOwn(value, '__proto__')) throw new TypeError(`"${label}.__proto__" is not allowed`);
+};
+/**
+ * Asserts a hash instance has not been destroyed or finished.
+ * @param instance - hash instance to validate
+ * @param checkFinished - whether to reject finalized instances
+ * @throws If `checkFinished` is not a boolean. {@link TypeError}
+ * @throws If the hash instance has already been destroyed or finalized. {@link Error}
+ * @example
+ * Validate that a hash instance is still usable.
+ * ```ts
+ * import { aexists } from '@noble/hashes/utils.js';
+ * import { sha256 } from '@noble/hashes/sha2.js';
+ * const hash = sha256.create();
+ * aexists(hash);
+ * ```
+ */
+function utils_aexists(instance, checkFinished = true) {
+  // Runs on every update()/digestInto(); the flags are library-owned booleans, so only their
+  // truthiness is checked - re-validating their type per call was pure hot-path overhead.
+  // `checkFinished` is caller-provided, so it must still be a real boolean.
+  if (checkFinished !== true && checkFinished !== false) throw new TypeError('"checkFinished" expected boolean, got type=' + typeof checkFinished);
+  if (instance.destroyed) throw new Error('hash was destroyed');
+  if (checkFinished && instance.finished) throw new Error('digest() was already called');
+}
+/**
+ * Asserts output is a sufficiently-sized byte array.
+ * @param out - destination buffer
+ * @param instance - hash instance providing output length
+ * Oversized buffers are allowed; downstream code only promises to fill the first `outputLen` bytes.
+ * @throws On wrong argument types. {@link TypeError}
+ * @throws On wrong argument ranges or values. {@link RangeError}
+ * @example
+ * Validate a caller-provided digest buffer.
+ * ```ts
+ * import { aoutput } from '@noble/hashes/utils.js';
+ * import { sha256 } from '@noble/hashes/sha2.js';
+ * const hash = sha256.create();
+ * aoutput(new Uint8Array(hash.outputLen), hash);
+ * ```
+ */
+function utils_aoutput(out, instance) {
+  utils_abytes(out, undefined, 'output');
+  // `outputLen` is a library-owned readonly number; the negated comparison keeps failing fast
+  // when it is missing/NaN (comparisons with undefined/NaN are false) without an anumber() call.
+  const min = instance.outputLen;
+  if (!(out.length >= min)) {
+    throw new RangeError('"output" expected length >= ' + min);
+  }
+}
+/**
+ * Casts a typed array view to Uint8Array.
+ * @param arr - source typed array
+ * @returns Uint8Array view over the same buffer.
+ * @example
+ * Reinterpret a typed array as bytes.
+ * ```ts
+ * u8(new Uint32Array([1, 2]));
+ * ```
+ */
+function utils_u8(arr) {
+  return new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength);
+}
+/**
+ * Casts a typed array view to Uint32Array.
+ * `arr.byteOffset` must already be 4-byte aligned or the platform
+ * Uint32Array constructor will throw.
+ * @param arr - source typed array
+ * @returns Uint32Array view over the same buffer.
+ * @example
+ * Reinterpret a byte array as 32-bit words.
+ * ```ts
+ * u32(new Uint8Array(8));
+ * ```
+ */
+function utils_u32(arr) {
+  return new Uint32Array(arr.buffer, arr.byteOffset, Math.floor(arr.byteLength / 4));
+}
+/**
+ * Signed word view for SHA-3 and scrypt. Keep byte lengths full-width for large inputs.
+ * @param arr - source view with a four-byte-aligned offset
+ * @returns Signed view over the complete words in the source.
+ * @internal
+ */
+function _i32(arr) {
+  return new Int32Array(arr.buffer, arr.byteOffset, Math.floor(arr.byteLength / 4));
+}
+/**
+ * Zeroizes typed arrays in place. Warning: JS provides no guarantees.
+ * @param arrays - arrays to overwrite with zeros
+ * @example
+ * Zeroize sensitive buffers in place.
+ * ```ts
+ * clean(new Uint8Array([1, 2, 3]));
+ * ```
+ */
+function utils_clean(...arrays) {
+  for (let i = 0; i < arrays.length; i++) {
+    arrays[i].fill(0);
+  }
+}
+/**
+ * Creates a DataView for byte-level manipulation.
+ * @param arr - source typed array
+ * @returns DataView over the same buffer region.
+ * @example
+ * Create a DataView over an existing buffer.
+ * ```ts
+ * createView(new Uint8Array(4));
+ * ```
+ */
+function utils_createView(arr) {
+  return new DataView(arr.buffer, arr.byteOffset, arr.byteLength);
+}
+/**
+ * Rotate-right operation for uint32 values.
+ * @param word - source word
+ * @param shift - shift amount in bits
+ * @returns Rotated word.
+ * @example
+ * Rotate a 32-bit word to the right.
+ * ```ts
+ * rotr(0x12345678, 8);
+ * ```
+ */
+function utils_rotr(word, shift) {
+  return word << 32 - shift | word >>> shift;
+}
+/**
+ * Rotate-left operation for uint32 values.
+ * @param word - source word
+ * @param shift - shift amount in bits
+ * @returns Rotated word.
+ * @example
+ * Rotate a 32-bit word to the left.
+ * ```ts
+ * rotl(0x12345678, 8);
+ * ```
+ */
+function utils_rotl(word, shift) {
+  return word << shift | word >>> 32 - shift >>> 0;
+}
+/** Whether the current platform is little-endian. */
+const utils_isLE = /* @__PURE__ */(/* unused pure expression or super */ null && ((() => new Uint8Array(new Uint32Array([0x11223344]).buffer)[0] === 0x44)()));
+/**
+ * Byte-swap operation for uint32 values.
+ * @param word - source word
+ * @returns Word with reversed byte order.
+ * @example
+ * Reverse the byte order of a 32-bit word.
+ * ```ts
+ * byteSwap(0x11223344);
+ * ```
+ */
+function utils_byteSwap(word) {
+  return word << 24 & 0xff000000 | word << 8 & 0xff0000 | word >>> 8 & 0xff00 | word >>> 24 & 0xff;
+}
+/**
+ * Conditionally byte-swaps one 32-bit word on big-endian platforms.
+ * @param n - source word
+ * @returns Original or byte-swapped word depending on platform endianness.
+ * @example
+ * Normalize a 32-bit word for host endianness.
+ * ```ts
+ * swap8IfBE(0x11223344);
+ * ```
+ */
+const utils_swap8IfBE = (/* unused pure expression or super */ null && (utils_isLE ? n => n : n => utils_byteSwap(n) >>> 0));
+/**
+ * Byte-swaps every word of a Uint32Array in place.
+ * @param arr - array to mutate
+ * @returns The same array after mutation; callers pass live state arrays here.
+ * @example
+ * Reverse the byte order of every word in place.
+ * ```ts
+ * byteSwap32(new Uint32Array([0x11223344]));
+ * ```
+ */
+function utils_byteSwap32(arr) {
+  for (let i = 0; i < arr.length; i++) {
+    arr[i] = utils_byteSwap(arr[i]);
+  }
+  return arr;
+}
+/**
+ * Conditionally byte-swaps a Uint32Array on big-endian platforms.
+ * @param u - array to normalize for host endianness
+ * @returns Original or byte-swapped array depending on platform endianness.
+ *   On big-endian runtimes this mutates `u` in place via `byteSwap32(...)`.
+ * @example
+ * Normalize a word array for host endianness.
+ * ```ts
+ * swap32IfBE(new Uint32Array([0x11223344]));
+ * ```
+ */
+const utils_swap32IfBE = (/* unused pure expression or super */ null && (utils_isLE ? u => u : utils_byteSwap32));
+// Built-in hex conversion https://caniuse.com/mdn-javascript_builtins_uint8array_fromhex
+const utils_hasHexBuiltin = /* @__PURE__ */(/* unused pure expression or super */ null && ((() =>
+// @ts-ignore
+typeof Uint8Array.from([]).toHex === 'function' && typeof Uint8Array.fromHex === 'function')()));
+// Array where index 0xf0 (240) is mapped to string 'f0'
+const utils_hexes = /* @__PURE__ */(/* unused pure expression or super */ null && (Array.from({
+  length: 256
+}, (_, i) => i.toString(16).padStart(2, '0'))));
+/**
+ * Convert byte array to hex string.
+ * Uses the built-in function when available and assumes it matches the tested
+ * fallback semantics.
+ * @param bytes - bytes to encode
+ * @returns Lowercase hexadecimal string.
+ * @throws On wrong argument types. {@link TypeError}
+ * @example
+ * Convert bytes to lowercase hexadecimal.
+ * ```ts
+ * bytesToHex(Uint8Array.from([0xca, 0xfe, 0x01, 0x23])); // 'cafe0123'
+ * ```
+ */
+function utils_bytesToHex(bytes) {
+  utils_abytes(bytes);
+  // @ts-ignore
+  if (utils_hasHexBuiltin) return bytes.toHex();
+  // `hex += hexes[byte]` per byte would keep millions of tiny string pieces alive for large
+  // inputs. Joining 4096 bytes at a time adds one flat string per batch instead.
+  // for-of (not an index loop) throws TypeError on detached buffers instead of returning ''.
+  const batch = [];
+  let hex = '';
+  for (const byte of bytes) {
+    batch.push(utils_hexes[byte]);
+    if (batch.length === 4096) {
+      hex += batch.join('');
+      batch.length = 0;
+    }
+  }
+  return hex + batch.join('');
+}
+// Strict ASCII nibble parser: non-ASCII hex lookalikes are rejected as undefined.
+// ASCII codes: '0'..'9' = 48..57, 'A'..'F' = 65..70, 'a'..'f' = 97..102.
+// prettier-ignore
+function asciiToBase16(ch) {
+  return ch >= 48 && ch <= 57 ? ch - 48 // '2' => 50-48
+  : ch >= 65 && ch <= 70 ? ch - (65 - 10) // 'B' => 66-(65-10)
+  : ch >= 97 && ch <= 102 ? ch - (97 - 10) // 'b' => 98-(97-10)
+  : undefined;
+}
+/**
+ * Convert hex string to byte array. Uses built-in function, when available.
+ * @param hex - hexadecimal string to decode
+ * @returns Decoded bytes.
+ * @throws On wrong argument types. {@link TypeError}
+ * @throws On wrong argument ranges or values. {@link RangeError}
+ * @example
+ * Decode lowercase hexadecimal into bytes.
+ * ```ts
+ * hexToBytes('cafe0123'); // Uint8Array.from([0xca, 0xfe, 0x01, 0x23])
+ * ```
+ */
+function hexToBytes(hex) {
+  if (typeof hex !== 'string') throw new TypeError('hex string expected, got ' + typeof hex);
+  if (utils_hasHexBuiltin) {
+    try {
+      return Uint8Array.fromHex(hex);
+    } catch (error) {
+      if (error instanceof SyntaxError) throw new RangeError(error.message);
+      throw error;
+    }
+  }
+  const hl = hex.length;
+  const al = hl / 2;
+  if (hl % 2) throw new RangeError('hex string expected, got unpadded hex of length ' + hl);
+  const array = new Uint8Array(al);
+  for (let ai = 0, hi = 0; ai < al; ai++, hi += 2) {
+    const n1 = asciiToBase16(hex.charCodeAt(hi)); // parse first char, multiply it by 16
+    const n2 = asciiToBase16(hex.charCodeAt(hi + 1)); // parse second char
+    if (n1 === undefined || n2 === undefined) {
+      const char = hex[hi] + hex[hi + 1];
+      throw new RangeError('hex string expected, got non-hex character "' + char + '" at index ' + hi);
+    }
+    array[ai] = n1 * 16 + n2; // example: 'A9' => 10*16 + 9
+  }
+  return array;
+}
+/**
+ * Yields to the host task scheduler so timers, I/O, and rendering can make progress.
+ * Uses the Web Scheduling API when available or `setTimeout` as a cross-platform fallback.
+ * Host-task yields are much slower than microtasks (roughly 1ms with the timer fallback), so
+ * async loops should use `asyncTick >= 10` to amortize scheduling overhead to about 10% while
+ * still allowing other event-loop work to proceed.
+ * @param onReject - optional cleanup invoked only if the host yield fails
+ * @example
+ * Yield to the next scheduler tick.
+ * ```ts
+ * await nextTick();
+ * ```
+ */
+function nextTick(onReject) {
+  const host = globalThis;
+  if (typeof host.scheduler?.yield === 'function') {
+    const promise = host.scheduler.yield();
+    // Keep the original scheduler rejection; this handler exists only for cleanup.
+    if (onReject) promise.catch(onReject);
+    return promise;
+  }
+  return new Promise(resolve => host.setTimeout(resolve, 0));
+}
+/**
+ * Returns control to the host event loop every `tick` milliseconds to avoid blocking long loops.
+ * @param iters - number of loop iterations to run
+ * @param tick - maximum time slice in milliseconds
+ * @param cb - callback executed on each iteration
+ * @param onReject - optional cleanup invoked only if a host yield fails
+ * @throws On wrong argument types. {@link TypeError}
+ * @throws On wrong argument ranges or values. {@link RangeError}
+ * @example
+ * Run a loop that periodically yields back to the event loop.
+ * ```ts
+ * await asyncLoop(2, 0, () => {});
+ * ```
+ */
+async function asyncLoop(iters, tick, cb, onReject) {
+  utils_anumber(iters, 'iters');
+  utils_anumber(tick, 'tick');
+  if (typeof cb !== 'function') throw new TypeError('callback must be a function');
+  // Callback is synchronous by contract; asyncLoop only yields between sync work windows.
+  let ts = Date.now();
+  for (let i = 0; i < iters; i++) {
+    cb(i);
+    // Date.now() is not monotonic, so in case if clock goes backwards we return return control too
+    const diff = Date.now() - ts;
+    if (diff >= 0 && diff < tick) continue;
+    await nextTick(onReject);
+    // Track only synchronous work time; scheduler delay after yielding is outside our budget.
+    ts = Date.now();
+  }
+}
+/**
+ * Converts string to bytes using UTF8 encoding.
+ * Built-in doesn't validate input to be string: we do the check.
+ * Non-ASCII details are delegated to the platform `TextEncoder`.
+ * @param str - string to encode
+ * @returns UTF-8 encoded bytes.
+ * @throws On wrong argument types. {@link TypeError}
+ * @example
+ * Encode a string as UTF-8 bytes.
+ * ```ts
+ * utf8ToBytes('abc'); // Uint8Array.from([97, 98, 99])
+ * ```
+ */
+function utf8ToBytes(str) {
+  if (typeof str !== 'string') throw new TypeError('string expected');
+  const encoded = new TextEncoder().encode(str);
+  try {
+    // Copy into the current realm for Firefox extension contexts. Callers that own the returned
+    // buffer can then wipe it independently of TextEncoder's temporary result.
+    return new Uint8Array(encoded); // https://bugzil.la/1681809
+  } finally {
+    utils_clean(encoded);
+  }
+}
+/**
+ * Helper for KDFs: consumes Uint8Array or string.
+ * String inputs are UTF-8 encoded; byte-array inputs stay aliased to the caller buffer.
+ * @param data - user-provided KDF input
+ * @param errorTitle - label included in thrown errors
+ * @returns Byte representation of the input.
+ * @throws On wrong argument types. {@link TypeError}
+ * @example
+ * Normalize KDF input to bytes.
+ * ```ts
+ * kdfInputToBytes('password');
+ * ```
+ */
+function kdfInputToBytes(data, errorTitle = '') {
+  if (typeof data === 'string') return utf8ToBytes(data);
+  return utils_abytes(data, undefined, errorTitle);
+}
+/**
+ * Copies several Uint8Arrays into one.
+ * @param arrays - arrays to concatenate
+ * @returns Concatenated byte array.
+ * @throws On wrong argument types. {@link TypeError}
+ * @example
+ * Concatenate multiple byte arrays.
+ * ```ts
+ * concatBytes(new Uint8Array([1]), new Uint8Array([2]));
+ * ```
+ */
+function utils_concatBytes(...arrays) {
+  let sum = 0;
+  for (let i = 0; i < arrays.length; i++) {
+    const a = arrays[i];
+    utils_abytes(a);
+    sum += a.length;
+  }
+  const res = new Uint8Array(sum);
+  for (let i = 0, pad = 0; i < arrays.length; i++) {
+    const a = arrays[i];
+    res.set(a, pad);
+    pad += a.length;
+  }
+  return res;
+}
+/**
+ * Validates declared required and optional field types on a plain object.
+ * This walks field schemas and formats detailed errors, so avoid it on hot paths; use direct
+ * one-line guards such as `abytes()`, `abool()`, or `anumber()` instead.
+ * @param object - object to validate
+ * @param fields - map of required field names to expected types
+ * @param optFields - map of optional field names to expected types
+ * @param title - label included in thrown errors
+ * @throws On wrong argument types. {@link TypeError}
+ * @example
+ * Validate required and optional option fields.
+ * ```ts
+ * validateObject({ N: 1024, dkLen: 32 }, { N: 'number' }, { dkLen: 'number' });
+ * ```
+ */
+const validateObject = (object, fields = {}, optFields = {}, title = 'object') => {
+  utils_aobject(object, title);
+  utils_aobject(fields, 'fields');
+  utils_aobject(optFields, 'optFields');
+  function checkField(fieldName, expectedType, isOpt) {
+    const label = title === 'object' ? `param "${String(fieldName)}"` : `"${title}.${String(fieldName)}"`;
+    // Config fields must be explicit own properties. Optional inherited values are rejected too
+    // because callers keep reading the same options object after validation.
+    const val = object[fieldName];
+    // Runtime objects such as Field instances intentionally satisfy required method slots
+    // via their shared prototype.
+    if (!utils_hasOwn(object, fieldName) && (isOpt ? val !== undefined : expectedType !== 'function')) {
+      throw new TypeError(`${label} is invalid: expected own property`);
+    }
+    if (isOpt && val === undefined) return;
+    const current = typeof val;
+    if (current !== expectedType || val === null) throw new TypeError(`${label} is invalid: expected ${expectedType}, got ${current}`);
+  }
+  const iter = (f, isOpt) => Object.entries(f).forEach(([k, v]) => checkField(k, v, isOpt));
+  iter(fields, false);
+  iter(optFields, true);
+};
+/**
+ * Merges default options and passed options.
+ * @param defaults - base option object
+ * @param opts - user overrides
+ * @param title - label included in thrown override errors
+ * @param keys - extra option keys the caller reads (besides `defaults` keys). Each must be an own
+ *   property of `opts` if present; values inherited from `Object.prototype` are ignored and other
+ *   inherited values throw.
+ * @returns Fresh merged option object with a null prototype.
+ * @throws On wrong argument types. {@link TypeError}
+ * @example
+ * Merge user overrides onto default options.
+ * ```ts
+ * checkOpts({ dkLen: 32 }, { asyncTick: 10 });
+ * ```
+ */
+function utils_checkOpts(defaults, opts, title = 'opts', keys = []) {
+  utils_aopts(defaults, 'defaults');
+  if (opts !== undefined) utils_aopts(opts, title);
+  // Callers read optional fields directly, so omitted values must not fall through to ambient
+  // Object.prototype pollution (for example a forged `dkLen` changing SHAKE's default output).
+  const merged = Object.assign(Object.create(null), defaults, opts);
+  if (opts === undefined) return merged;
+  // Fast path: a plain / null-prototype object can only inherit from Object.prototype, whose
+  // values Object.assign() already skipped (pollution ignored). Only own non-enumerable keys remain.
+  const proto = Object.getPrototypeOf(opts);
+  if ((proto === Object.prototype || proto === null) && Object.getOwnPropertyNames(opts).length === Object.keys(opts).length) return merged;
+  for (const k of keys.concat(Object.keys(defaults))) {
+    // Object.assign() only copies own enumerable keys: pick up own non-enumerable ones too.
+    if (utils_hasOwn(opts, k)) {
+      if (!Object.prototype.propertyIsEnumerable.call(opts, k)) merged[k] = opts[k];
+    } else if (k in opts) {
+      // Reject inherited option keys unless they come from polluted Object.prototype.
+      for (let p = proto; p !== null; p = Object.getPrototypeOf(p)) {
+        if (!utils_hasOwn(p, k)) continue;
+        if (p === Object.prototype) break; // pollution: ignore
+        throw new TypeError(`"${k}" option must be an own property`);
+      }
+    }
+  }
+  return merged;
+}
+/**
+ * Absorbs a message and digests it, destroying the owned instance if either step throws.
+ * @param hash - Owned hash instance.
+ * @param message - Message to absorb.
+ * @returns Digest bytes.
+ * @example
+ * ```ts
+ * import { sha256 } from '@noble/hashes/sha2.js';
+ * import { _hashOnce } from '@noble/hashes/utils.js';
+ * const digest = _hashOnce(sha256.create(), Uint8Array.of(1));
+ * ```
+ * @internal
+ */
+function _hashOnce(hash, message) {
+  try {
+    // Fail on an unusable output length (e.g. a huge XOF dkLen) before absorbing a possibly
+    // large message, instead of hashing it all and only then rejecting the allocation.
+    _checkOutputLength(hash.outputLen);
+    return hash.update(message).digest();
+  } catch (error) {
+    hash.destroy();
+    throw error;
+  }
+}
+/**
+ * Allocates and fills an owned digest buffer, wiping it and the hash on failure.
+ * @param hash - Hash instance to finalize.
+ * @returns Digest bytes.
+ * @throws If the digest size has the wrong type. {@link TypeError}
+ * @throws If the digest size is out of range. {@link RangeError}
+ * @example
+ * ```ts
+ * import { shake128 } from '@noble/hashes/sha3.js';
+ * import { _digestOutput } from '@noble/hashes/utils.js';
+ * const digest = _digestOutput(shake128.create().update(Uint8Array.of(1)));
+ * ```
+ * @internal
+ */
+function _digestOutput(hash) {
+  let out;
+  try {
+    out = new Uint8Array(_checkOutputLength(hash.outputLen));
+    hash.digestInto(out);
+    return out;
+  } catch (error) {
+    if (out) utils_clean(out);
+    hash.destroy();
+    throw error;
+  }
+}
+/**
+ * Wraps a stateful hash with a bounded direct path for ordinary byte arrays.
+ * Algorithm-specific padding, scratch leasing, reentry, and cleanup remain inside `direct`.
+ * @param stateful - Existing createHasher-compatible fallback.
+ * @param maxLen - Largest input length accepted by the direct path, inclusive.
+ * @param direct - Closed short-input implementation.
+ * @param onlyDefaultOpts - Whether any supplied options object must use the stateful path.
+ * @returns Frozen callable hash with the stateful wrapper's public metadata.
+ * @example
+ * Wrap a one-block implementation whose padding accepts at most 55 input bytes.
+ * ```ts
+ * const hash = _wrapShortHash(stateful, 55, direct);
+ * ```
+ */
+function _wrapShortHash(stateful, maxLen, direct, onlyDefaultOpts = false) {
+  const U8_PROTOTYPE = Uint8Array.prototype;
+  const GET_PROTOTYPE = Object.getPrototypeOf;
+  const IS_VIEW = ArrayBuffer.isView;
+  const HAS_OWN = Object.prototype.hasOwnProperty;
+  const GET_TAG = Object.getOwnPropertyDescriptor(GET_PROTOTYPE(U8_PROTOTYPE), Symbol.toStringTag).get;
+  const oneShot = (msg, opts) =>
+  // These intrinsic checks cannot invoke input-controlled code: Proxies fail isView before
+  // getPrototypeOf, while subclasses, Buffer, cross-realm views, and forged metadata stay on the
+  // stateful path. Passing all checks guarantees a plain Uint8Array, so abytes(msg) is skipped.
+  onlyDefaultOpts && opts !== undefined || !IS_VIEW(msg) || GET_PROTOTYPE(msg) !== U8_PROTOTYPE || GET_TAG.call(msg) !== 'Uint8Array' || HAS_OWN.call(msg, 'length') || HAS_OWN.call(msg, 'buffer') || HAS_OWN.call(msg, 'byteOffset') || HAS_OWN.call(msg, 'byteLength') || msg.length > maxLen ? stateful(msg, opts) : direct(msg, msg.length);
+  return Object.freeze(Object.assign(oneShot, stateful));
+}
+function _initHasher(hashC, hashCons, info) {
+  const tmp = hashCons(undefined);
+  hashC.outputLen = tmp.outputLen;
+  hashC.blockLen = tmp.blockLen;
+  hashC.canXOF = tmp.canXOF;
+  hashC.create = opts => hashCons(opts);
+  if (info) Object.assign(hashC, info);
+  return Object.freeze(hashC);
+}
+/**
+ * Internal factory for library-owned fixed-output hashes with static metadata and `outputLen`.
+ * Avoids pulling `checkOpts` and `_checkOutputLength` into tree-shaken bundles.
+ * @param hashCons - hash constructor or factory
+ * @param info - library-owned metadata such as DER OID
+ * @returns Frozen callable hash wrapper with `.create()`.
+ * @example
+ * ```ts
+ * import { _createHasher } from '@noble/hashes/utils.js';
+ * import { sha256 } from '@noble/hashes/sha2.js';
+ * const wrapped = _createHasher(sha256.create);
+ * wrapped(new Uint8Array([1]));
+ * ```
+ * @internal
+ */
+function _createHasher(hashCons, info) {
+  const hashC = (msg, opts) => {
+    const h = hashCons(opts);
+    try {
+      return h.update(msg).digest();
+    } catch (error) {
+      h.destroy();
+      throw error;
+    }
+  };
+  return _initHasher(hashC, hashCons, info);
+}
+/**
+ * Internal factory for library-owned XOF / variable-output hashes. Validates `outputLen` before
+ * absorbing input via `_hashOnce`, without pulling public `createHasher`'s `info` checks.
+ * @param hashCons - hash constructor or factory
+ * @param info - library-owned metadata such as DER OID
+ * @returns Frozen callable hash wrapper with `.create()`.
+ * @example
+ * ```ts
+ * import { _createXOFHasher } from '@noble/hashes/utils.js';
+ * import { shake128 } from '@noble/hashes/sha3.js';
+ * const wrapped = _createXOFHasher(shake128.create);
+ * wrapped(new Uint8Array([1]));
+ * ```
+ * @internal
+ */
+function _createXOFHasher(hashCons, info) {
+  const hashC = (msg, opts) => _hashOnce(hashCons(opts), msg);
+  return _initHasher(hashC, hashCons, info);
+}
+/**
+ * Creates a callable hash function from a stateful class constructor.
+ * @param hashCons - hash constructor or factory
+ * @param info - optional metadata such as DER OID
+ * @returns Frozen callable hash wrapper with `.create()`.
+ *   Wrapper construction eagerly calls `hashCons(undefined)` once to read
+ *   `outputLen` / `blockLen`, so constructor side effects happen at module
+ *   init time.
+ * @throws On wrong argument types. {@link TypeError}
+ * @example
+ * Wrap a stateful hash constructor into a callable helper.
+ * ```ts
+ * import { createHasher } from '@noble/hashes/utils.js';
+ * import { sha256 } from '@noble/hashes/sha2.js';
+ * const wrapped = createHasher(sha256.create, { oid: sha256.oid });
+ * wrapped(new Uint8Array([1]));
+ * ```
+ */
+function utils_createHasher(hashCons, info = {}) {
+  if (typeof hashCons !== 'function') throw new TypeError('"hashCons" expected function, got type=' + typeof hashCons);
+  info = utils_checkOpts({}, info, 'info', ['oid']);
+  return _createXOFHasher(hashCons, info);
+}
+/**
+ * Cryptographically secure PRNG backed by `crypto.getRandomValues`.
+ * @param bytesLength - number of random bytes to generate
+ * @returns Random bytes.
+ * The platform `getRandomValues()` implementation still defines any
+ * single-call length cap, and this helper rejects oversize requests
+ * with a stable library `RangeError` instead of host-specific errors.
+ * @throws On wrong argument types. {@link TypeError}
+ * @throws On wrong argument ranges or values. {@link RangeError}
+ * @throws If the current runtime does not provide `crypto.getRandomValues`. {@link Error}
+ * @example
+ * Generate a fresh random key or nonce.
+ * ```ts
+ * const key = randomBytes(16);
+ * ```
+ */
+function utils_randomBytes(bytesLength = 32) {
+  // Match the repo's other length-taking helpers instead of relying on Uint8Array coercion.
+  utils_anumber(bytesLength, 'bytesLength');
+  const cr = typeof globalThis === 'object' ? globalThis.crypto : null;
+  if (typeof cr?.getRandomValues !== 'function') throw new Error('crypto.getRandomValues must be defined');
+  // Web Cryptography API Level 2 §10.1.1:
+  // if `byteLength > 65536`, throw `QuotaExceededError`.
+  // Keep the guard explicit so callers can see the quota in code
+  // instead of discovering it by reading the spec or host errors.
+  // This wrapper surfaces the same quota as a stable library RangeError.
+  if (bytesLength > 65536) throw new RangeError(`"bytesLength" expected <= 65536, got ${bytesLength}`);
+  return cr.getRandomValues(new Uint8Array(bytesLength));
+}
+/**
+ * Creates OID metadata for NIST hashes with prefix `06 09 60 86 48 01 65 03 04 02`.
+ * @param suffix - final OID byte for the selected hash.
+ *   The helper accepts any byte even though only the documented NIST hash
+ *   suffixes are meaningful downstream.
+ * @returns Object containing the DER-encoded OID.
+ * @example
+ * Build OID metadata for a NIST hash.
+ * ```ts
+ * oidNist(0x01);
+ * ```
+ */
+const utils_oidNist = suffix => ({
+  // Current NIST hashAlgs suffixes used here fit in one DER subidentifier octet.
+  // Larger suffix values would need base-128 OID encoding and a different length byte.
+  oid: Uint8Array.from([0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, suffix])
+});
+;// ./node_modules/@noble/hashes/_md.js
+function _md_defineProperty(r, t, o) { return (t = _md_toPropertyKey(t)) in r ? Object.defineProperty(r, t, { value: o, enumerable: !0, configurable: !0, writable: !0 }) : r[t] = o, r; }
+function _md_toPropertyKey(r) { var o = _md_toPrimitive(r, "string"); return "symbol" == typeof o ? o : o + ""; }
+function _md_toPrimitive(t, e) { if ("object" != typeof t && "function" != typeof t || !t) return t; for (var i, o, r = _md_toPrimitive.call, n = "undefined" != typeof Symbol && null != (i = t[Symbol.toPrimitive]), f = n ? 1 : 2; f--;) if ((n || "function" == typeof (i = "string" === e == !f ? t.valueOf : t.toString)) && ("object" != typeof (o = n ? r.call(i, t, e || "default") : r.call(i, t)) && "function" != typeof o || !o)) return o; throw new TypeError(n ? "@@toPrimitive must return a primitive value." : "Cannot convert object to primitive value"); }
+/**
+ * Internal Merkle-Damgard hash utils.
+ * @module
+ */
+
+
+/**
+ * Shared 32-bit conditional boolean primitive reused by SHA-256, SHA-1, and MD5 `F`.
+ * Returns bits from `b` when `a` is set, otherwise from `c`.
+ * The XOR form is equivalent to MD5's `F(X,Y,Z) = XY v not(X)Z` because the masked terms never
+ * set the same bit.
+ * @param a - selector word
+ * @param b - word chosen when selector bit is set
+ * @param c - word chosen when selector bit is clear
+ * @returns Mixed 32-bit word.
+ * @example
+ * Combine three words with the shared 32-bit choice primitive.
+ * ```ts
+ * Chi(0xffffffff, 0x12345678, 0x87654321);
+ * ```
+ */
+function _md_Chi(a, b, c) {
+  return a & b ^ ~a & c;
+}
+/**
+ * Shared 32-bit majority primitive reused by SHA-256 and SHA-1.
+ * Returns bits shared by at least two inputs.
+ * @param a - first input word
+ * @param b - second input word
+ * @param c - third input word
+ * @returns Mixed 32-bit word.
+ * @example
+ * Combine three words with the shared 32-bit majority primitive.
+ * ```ts
+ * Maj(0xffffffff, 0x12345678, 0x87654321);
+ * ```
+ */
+function _md_Maj(a, b, c) {
+  return a & b ^ a & c ^ b & c;
+}
+/**
+ * Merkle-Damgard hash construction base class.
+ * Could be used to create MD5, RIPEMD, SHA1, SHA2.
+ * Accepts only byte-aligned `Uint8Array` input, even when the underlying spec describes bit
+ * strings with partial-byte tails.
+ * @param blockLen - internal block size in bytes
+ * @param outputLen - digest size in bytes
+ * @param padOffset - trailing length field size in bytes
+ * @param isLE - whether length and state words are encoded in little-endian
+ * @example
+ * Use a concrete subclass to get the shared Merkle-Damgard update/digest flow.
+ * ```ts
+ * import { _SHA1 } from '@noble/hashes/legacy.js';
+ * const hash = new _SHA1();
+ * hash.update(new Uint8Array([97, 98, 99]));
+ * hash.digest();
+ * ```
+ */
+class _md_HashMD {
+  constructor(blockLen, outputLen, padOffset, isLE) {
+    _md_defineProperty(this, "blockLen", void 0);
+    _md_defineProperty(this, "outputLen", void 0);
+    _md_defineProperty(this, "canXOF", false);
+    _md_defineProperty(this, "padOffset", void 0);
+    _md_defineProperty(this, "isLE", void 0);
+    // For partial updates less than block size
+    _md_defineProperty(this, "buffer", void 0);
+    _md_defineProperty(this, "view", void 0);
+    _md_defineProperty(this, "finished", false);
+    _md_defineProperty(this, "length", 0);
+    _md_defineProperty(this, "pos", 0);
+    _md_defineProperty(this, "destroyed", false);
+    utils_anumber(blockLen, 'blockLen');
+    utils_anumber(outputLen, 'outputLen');
+    utils_anumber(padOffset, 'padOffset');
+    utils_abool(isLE, 'isLE');
+    this.blockLen = blockLen;
+    this.outputLen = outputLen;
+    this.padOffset = padOffset;
+    this.isLE = isLE;
+    this.buffer = new Uint8Array(blockLen);
+    this.view = utils_createView(this.buffer);
+  }
+  update(data) {
+    utils_aexists(this);
+    utils_abytes(data);
+    const {
+      view,
+      buffer,
+      blockLen
+    } = this;
+    const len = data.length;
+    let processed = false;
+    for (let pos = 0; pos < len;) {
+      const take = Math.min(blockLen - this.pos, len - pos);
+      // Fast path only when there is no buffered partial block: `take === blockLen` implies
+      // `this.pos === 0`, so we can process full blocks directly from the input view.
+      if (take === blockLen) {
+        // A lone full block (e.g. HMAC's key pad) is cheaper to copy through the internal buffer
+        // than to wrap in a fresh DataView. Wipe the copy: it may be key material. The byteLength
+        // check keeps the DataView RangeError for inputs whose `length` overstates their bytes.
+        if (len - pos < 2 * blockLen && data.byteLength - pos >= blockLen) {
+          buffer.set(len === blockLen ? data : data.subarray(pos, pos + blockLen));
+          this.process(view, 0);
+          buffer.fill(0);
+          pos += blockLen;
+          processed = true;
+          continue;
+        }
+        const dataView = utils_createView(data);
+        for (; blockLen <= len - pos; pos += blockLen) this.process(dataView, pos);
+        processed = true;
+        continue;
+      }
+      // When the whole input is buffered in one go (common for short messages), passing `data`
+      // directly avoids allocating a subarray view.
+      buffer.set(pos === 0 && take === len ? data : data.subarray(pos, pos + take), this.pos);
+      this.pos += take;
+      pos += take;
+      if (this.pos === blockLen) {
+        this.process(view, 0);
+        this.pos = 0;
+        processed = true;
+      }
+    }
+    this.length += data.length;
+    // Shared schedule buffers only pick up input-derived words inside process(); if everything
+    // was buffered without processing, there is nothing to zero.
+    if (processed) this.roundClean();
+    return this;
+  }
+  digestInto(out) {
+    utils_aexists(this);
+    utils_aoutput(out, this);
+    this.finished = true;
+    // Padding
+    // We can avoid allocation of buffer for padding completely if it
+    // was previously not allocated here. But it won't change performance.
+    const {
+      buffer,
+      view,
+      blockLen,
+      isLE
+    } = this;
+    let {
+      pos
+    } = this;
+    // append the bit '1' to the message, then zero-pad the rest of the block
+    buffer[pos++] = 0b10000000;
+    buffer.fill(0, pos);
+    // we have less than padOffset left in buffer, so we cannot put length in
+    // current block, need process it and pad again
+    if (this.padOffset > blockLen - pos) {
+      this.process(view, 0);
+      buffer.fill(0);
+    }
+    // `padOffset` reserves the whole length field. For SHA-384/512 the high 64 bits stay zero from
+    // the padding fill above, and JS will overflow before user input can make that half non-zero.
+    // So we only need to write the low 64 bits here (`length * 8` only scales the exponent of an
+    // integer below 2**53, so the split inside the helper stays exact).
+    _u64_setU64FromNum(view, blockLen - 8, this.length * 8, isLE);
+    this.process(view, 0);
+    // The final block above is processed outside update(), so the shared message-schedule
+    // buffers (e.g. SHA256_W) would otherwise retain input-derived words after digest().
+    this.roundClean();
+    const len = this.outputLen;
+    // NOTE: we do division by 4 later, which must be fused in single op with modulo by JIT
+    const outLen = len / 4;
+    const state = this.get();
+    // Subclass-misconfiguration invariant: outputLen must be 32-bit aligned and fit the state.
+    if (len % 4 || outLen > state.length) throw new Error('invalid outputLen');
+    // Plain byte stores: a DataView over `out` would be a fresh allocation on every digest.
+    for (let i = 0, p = 0; i < outLen; i++, p += 4) {
+      const w = state[i];
+      if (isLE) {
+        out[p] = w;
+        out[p + 1] = w >>> 8;
+        out[p + 2] = w >>> 16;
+        out[p + 3] = w >>> 24;
+      } else {
+        out[p] = w >>> 24;
+        out[p + 1] = w >>> 16;
+        out[p + 2] = w >>> 8;
+        out[p + 3] = w;
+      }
+    }
+  }
+  digest() {
+    const {
+      buffer,
+      outputLen
+    } = this;
+    this.digestInto(buffer);
+    // Copy before destroy(): subclasses wipe `buffer` during cleanup, but `digest()` must return
+    // fresh bytes to the caller.
+    const res = buffer.slice(0, outputLen);
+    this.destroy();
+    return res;
+  }
+  _cloneIntoMeta(to) {
+    const {
+      buffer,
+      length,
+      finished,
+      destroyed,
+      pos
+    } = this;
+    to.destroyed = destroyed;
+    to.finished = finished;
+    to.length = length;
+    to.pos = pos;
+    // Only partial-block bytes need copying: when `length % blockLen === 0`, `pos === 0` and
+    // later `update()` / `digestInto()` overwrite `to.buffer` from the start before reading it.
+    if (pos) to.buffer.set(buffer); // Avoid a hot modulo guard.
+    return to;
+  }
+  clone() {
+    return this._cloneInto();
+  }
+}
+/**
+ * Initial SHA-2 state: fractional parts of square roots of first 16 primes 2..53.
+ * Check out `test/misc/sha2-gen-iv.js` for recomputation guide.
+ */
+/**
+ * Derives the first 32 fractional bits of `fn(p)` for the first `out.length` primes `p`, verified
+ * against a 32-bit rolling checksum (`31 * h + w`) so a broken root implementation fails fast.
+ * @param out - destination typed array to fill
+ * @param fn - root function (`Math.sqrt` or `Math.cbrt`)
+ * @param check - expected 32-bit signed polynomial checksum over the derived words
+ * @returns The filled `out` array.
+ * @throws If the derived words fail the integrity checksum. {@link Error}
+ * @example
+ * ```ts
+ * import { _primeRoots } from '@noble/hashes/_md.js';
+ * const iv = _primeRoots(new Uint32Array(8), Math.sqrt, -1516613119);
+ * ```
+ * @internal
+ */
+function _primeRoots(out, fn, check) {
+  let h = 0;
+  for (let p = 2, i = 0; i < out.length; p++) {
+    let d = 2;
+    while (p % d) d++;
+    if (d === p) {
+      const w = fn(p) % 1 * 2 ** 32 | 0;
+      out[i++] = w;
+      h = (h << 5) - h + w | 0;
+    }
+  }
+  if (h !== check) throw new Error('invalid SHA2 constants');
+  return out;
+}
+/** Initial SHA256 state from RFC 6234 §6.1: the first 32 bits of the fractional parts of the
+ * square roots of the first eight prime numbers. Exported as a shared table; callers must treat
+ * it as read-only because constructors copy words from it by index. */
+const _md_SHA256_IV = /* @__PURE__ */_primeRoots(/* @__PURE__ */new Uint32Array(8), Math.sqrt, -1516613119);
+/** Initial SHA224 state `H(0)` from RFC 6234 §6.1. Exported as a shared table; callers must
+ * treat it as read-only because constructors copy words from it by index. */
+const _md_SHA224_IV = /* @__PURE__ */(/* unused pure expression or super */ null && (Uint32Array.from([0xc1059ed8, 0x367cd507, 0x3070dd17, 0xf70e5939, 0xffc00b31, 0x68581511, 0x64f98fa7, 0xbefa4fa4])));
+/** Initial SHA384 state from RFC 6234 §6.3: eight RFC 64-bit `H(0)` words stored as sixteen
+ * big-endian 32-bit halves. Derived from the fractional parts of the square roots of the ninth
+ * through sixteenth prime numbers. Exported as a shared table; callers must treat it as read-only
+ * because constructors copy halves from it by index. */
+const _md_SHA384_IV = /* @__PURE__ */(/* unused pure expression or super */ null && (Uint32Array.from([0xcbbb9d5d, 0xc1059ed8, 0x629a292a, 0x367cd507, 0x9159015a, 0x3070dd17, 0x152fecd8, 0xf70e5939, 0x67332667, 0xffc00b31, 0x8eb44a87, 0x68581511, 0xdb0c2e0d, 0x64f98fa7, 0x47b5481d, 0xbefa4fa4])));
+/** Initial SHA512 state from RFC 6234 §6.3: eight RFC 64-bit `H(0)` words stored as sixteen
+ * big-endian 32-bit halves. Derived from the fractional parts of the square roots of the first
+ * eight prime numbers. Exported as a shared table; callers must treat it as read-only because
+ * constructors copy halves from it by index. */
+const _md_SHA512_IV = /* @__PURE__ */(/* unused pure expression or super */ null && (Uint32Array.from([0x6a09e667, 0xf3bcc908, 0xbb67ae85, 0x84caa73b, 0x3c6ef372, 0xfe94f82b, 0xa54ff53a, 0x5f1d36f1, 0x510e527f, 0xade682d1, 0x9b05688c, 0x2b3e6c1f, 0x1f83d9ab, 0xfb41bd6b, 0x5be0cd19, 0x137e2179])));
+;// ./node_modules/@noble/hashes/sha2.js
+/* unused harmony import specifier */ var sha2_SHA224_IV;
+/* unused harmony import specifier */ var sha2_HashMD;
+/* unused harmony import specifier */ var sha2_SHA512_IV;
+/* unused harmony import specifier */ var sha2_SHA384_IV;
+/* unused harmony import specifier */ var sha2_clean;
+/* unused harmony import specifier */ var sha2_wrapShortHash;
+/* unused harmony import specifier */ var sha2_createHasher;
+/* unused harmony import specifier */ var sha2_oidNist;
+function sha2_defineProperty(r, t, o) { return (t = sha2_toPropertyKey(t)) in r ? Object.defineProperty(r, t, { value: o, enumerable: !0, configurable: !0, writable: !0 }) : r[t] = o, r; }
+function sha2_toPropertyKey(r) { var o = sha2_toPrimitive(r, "string"); return "symbol" == typeof o ? o : o + ""; }
+function sha2_toPrimitive(t, e) { if ("object" != typeof t && "function" != typeof t || !t) return t; for (var i, o, r = sha2_toPrimitive.call, n = "undefined" != typeof Symbol && null != (i = t[Symbol.toPrimitive]), f = n ? 1 : 2; f--;) if ((n || "function" == typeof (i = "string" === e == !f ? t.valueOf : t.toString)) && ("object" != typeof (o = n ? r.call(i, t, e || "default") : r.call(i, t)) && "function" != typeof o || !o)) return o; throw new TypeError(n ? "@@toPrimitive must return a primitive value." : "Cannot convert object to primitive value"); }
+/**
+ * SHA2 hash function. A.k.a. sha256, sha384, sha512, sha512_224, sha512_256.
+ * SHA256 is the fastest hash implementable in JS, even faster than Blake3.
+ * Check out {@link https://www.rfc-editor.org/rfc/rfc4634 | RFC 4634} and
+ * {@link https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf | FIPS 180-4}.
+ * @module
+ */
+
+
+/**
+ * SHA-224 / SHA-256 round constants from RFC 6234 §5.1: the first 32 bits
+ * of the cube roots of the first 64 primes (2..311).
+ * Derived at import time with a 32-bit integrity checksum (~6,483-ULP margin to nearest boundary).
+ */
+const sha2_SHA256_K = /* @__PURE__ */_primeRoots(/* @__PURE__ */new Int32Array(64), Math.cbrt, -366505483);
+/**
+ * Reusable 16-word rolling SHA-224 / SHA-256 message schedule (off-heap Int32Array avoids
+ * V8 on-heap pointer arithmetic and JSC bit-31 deopts). Shared with the short one-shot path.
+ */
+const sha2_SHA256_W = /* @__PURE__ */new Int32Array(/* @__PURE__ */new ArrayBuffer(64));
+// Reuse the rolling schedule and chaining state for short one-shot calls. Reentrant calls get
+// private scratch; both are wiped after every call, including exceptional exits.
+let sha256OneShotBusy = false;
+function setBig32(out, pos, word) {
+  out[pos] = word >>> 24;
+  out[pos + 1] = word >>> 16;
+  out[pos + 2] = word >>> 8;
+  out[pos + 3] = word;
+}
+/** Reusable SHA-224 / SHA-256 chaining state for short one-shot calls. */
+const SHA256_S = /* @__PURE__ */new Int32Array(8);
+// Shared two-round ring compressor used by both SHA2_32B.process() and the short one-shot path.
+// S is the chaining value (updated in place); W is the loaded block and is clobbered. S and W are
+// Int32Arrays: JSC deoptimizes Uint32Array loads with bit 31 set.
+// This stays outside the lease's try/finally: wrapping the hot loop in a finally region prevents
+// V8 from optimizing it.
+// BEGIN generated SHA-256 compression
+// Generated by test/misc/unrolled-sha2.js from FIPS 180-4. Do not edit by hand.
+// prettier-ignore
+function sha256Compress(S, W) {
+  let A = S[0],
+    B = S[1],
+    C = S[2],
+    D = S[3],
+    E = S[4],
+    F = S[5],
+    G = S[6],
+    H = S[7];
+  let T1 = 0,
+    T2 = 0;
+  for (let i = 0; i < 64; i += 2) {
+    const j = i & 15;
+    let w0 = W[j];
+    if (i >= 16) {
+      const W15 = W[j + 1 & 15],
+        W2 = W[j + 14 & 15];
+      w0 = (w0 + ((W15 >>> 7 | W15 << 25) ^ (W15 >>> 18 | W15 << 14) ^ W15 >>> 3) | 0) + (W[j + 9 & 15] + ((W2 >>> 17 | W2 << 15) ^ (W2 >>> 19 | W2 << 13) ^ W2 >>> 10) | 0) | 0;
+      W[j] = w0;
+    }
+    T1 = ((H + sha2_SHA256_K[i] | 0) + w0 | 0) + (G ^ E & (F ^ G)) | 0;
+    T1 = T1 + ((E >>> 6 | E << 26) ^ (E >>> 11 | E << 21) ^ (E >>> 25 | E << 7)) | 0;
+    T2 = ((A >>> 2 | A << 30) ^ (A >>> 13 | A << 19) ^ (A >>> 22 | A << 10)) + (A & B ^ C & (A ^ B)) | 0;
+    H = G;
+    G = F;
+    F = E;
+    E = D + T1 | 0;
+    D = C;
+    C = B;
+    B = A;
+    A = T1 + T2 | 0;
+    const j1 = i + 1 & 15;
+    let w1 = W[j1];
+    if (i >= 16) {
+      const W15 = W[j1 + 1 & 15],
+        W2 = W[j1 + 14 & 15];
+      w1 = (w1 + ((W15 >>> 7 | W15 << 25) ^ (W15 >>> 18 | W15 << 14) ^ W15 >>> 3) | 0) + (W[j1 + 9 & 15] + ((W2 >>> 17 | W2 << 15) ^ (W2 >>> 19 | W2 << 13) ^ W2 >>> 10) | 0) | 0;
+      W[j1] = w1;
+    }
+    T1 = ((H + sha2_SHA256_K[i + 1] | 0) + w1 | 0) + (G ^ E & (F ^ G)) | 0;
+    T1 = T1 + ((E >>> 6 | E << 26) ^ (E >>> 11 | E << 21) ^ (E >>> 25 | E << 7)) | 0;
+    T2 = ((A >>> 2 | A << 30) ^ (A >>> 13 | A << 19) ^ (A >>> 22 | A << 10)) + (A & B ^ C & (A ^ B)) | 0;
+    H = G;
+    G = F;
+    F = E;
+    E = D + T1 | 0;
+    D = C;
+    C = B;
+    B = A;
+    A = T1 + T2 | 0;
+  }
+  S[0] = A + S[0] | 0;
+  S[1] = B + S[1] | 0;
+  S[2] = C + S[2] | 0;
+  S[3] = D + S[3] | 0;
+  S[4] = E + S[4] | 0;
+  S[5] = F + S[5] | 0;
+  S[6] = G + S[6] | 0;
+  S[7] = H + S[7] | 0;
+}
+// END generated SHA-256 compression
+// Messages of 0..55 bytes pad to one block and 56..119 bytes to exactly two. Both geometries go
+// through one loop and one compressor: separately spelled-out one- and two-block cores would
+// each carry another textual copy of the round function into every sha256 bundle.
+// The caller owns and wipes W and S.
+function sha256OneShotCore(input, len, IV, outputLen, W, S) {
+  // The exported IV tables are mutable for backwards compatibility; read them on every call.
+  // Native conversion avoids JSC int32-overflow OSR exits on bit-31 IV words.
+  S.set(IV);
+  for (let start = 0;; start += 64) {
+    // Message bytes inside this block: 0 when the second block holds only padding.
+    const blockLen = Math.min(64, Math.max(0, len - start));
+    let pos = 0;
+    for (; pos + 4 <= blockLen; pos += 4) {
+      const offset = start + pos;
+      W[pos >>> 2] = input[offset] << 24 | input[offset + 1] << 16 | input[offset + 2] << 8 | input[offset + 3];
+    }
+    // Initialize every remaining padding word, even if a stateful call used W earlier.
+    for (let i = pos >>> 2; i < 16; i++) W[i] = 0;
+    let word = 0;
+    let shift = 24;
+    for (; pos < blockLen; pos++, shift -= 8) word |= input[start + pos] << shift;
+    // The 0x80 terminator follows the last message byte: it lands in the block where the message
+    // ends, which is the second one only if the message fills the first block completely.
+    if (len >= start && blockLen < 64) W[pos >>> 2] = word | 0x80 << shift;
+    // The 64-bit length needs 8 bytes after the terminator; len <= 119 keeps the high word zero.
+    const last = len - start < 56;
+    if (last) W[15] = len * 8;
+    sha256Compress(S, W);
+    if (last) break;
+  }
+  const out = new Uint8Array(outputLen);
+  for (let pos = 0; pos < outputLen; pos += 4) setBig32(out, pos, S[pos >>> 2]);
+  return out;
+}
+function sha256HashOneShot(input, len, IV, outputLen) {
+  const shared = !sha256OneShotBusy;
+  const W = shared ? sha2_SHA256_W : new Int32Array(16);
+  const S = shared ? SHA256_S : new Int32Array(8);
+  if (shared) sha256OneShotBusy = true;
+  try {
+    return sha256OneShotCore(input, len, IV, outputLen, W, S);
+  } finally {
+    for (let i = 0; i < 16; i++) W[i] = 0;
+    for (let i = 0; i < 8; i++) S[i] = 0;
+    if (shared) sha256OneShotBusy = false;
+  }
+}
+function sha256Wrap(stateful, IV) {
+  const outputLen = stateful.outputLen;
+  return _wrapShortHash(stateful, 119, (input, len) => sha256HashOneShot(input, len, IV, outputLen));
+}
+/** Internal SHA-224 / SHA-256 compression engine from RFC 6234 §6.2. */
+class sha2_SHA2_32B extends _md_HashMD {
+  constructor(outputLen, IV) {
+    super(64, outputLen, 8, false);
+    // Chaining value in one Int32Array(8), updated in place by the shared sha256Compress().
+    sha2_defineProperty(this, "S", void 0);
+    const S = new Int32Array(8);
+    S.set(IV);
+    this.S = S;
+  }
+  get() {
+    // Live view, not a copy: `digestInto()` only reads `outputLen / 4` words from it, and a copy
+    // would leave an unwipeable duplicate of the state behind.
+    return this.S;
+  }
+  _cloneInto(to) {
+    (to ||= new this.constructor()).S.set(this.S);
+    return this._cloneIntoMeta(to);
+  }
+  process(view, offset) {
+    for (let i = 0; i < 16; i++, offset += 4) sha2_SHA256_W[i] = view.getInt32(offset, false);
+    sha256Compress(this.S, sha2_SHA256_W);
+  }
+  roundClean() {
+    for (let i = 0; i < 16; i++) sha2_SHA256_W[i] = 0;
+  }
+  destroy() {
+    // HashMD callers route post-destroy usability through `destroyed`; zeroizing alone still leaves
+    // update()/digest() callable on reused instances.
+    this.destroyed = true;
+    this.buffer.fill(0);
+    for (let i = 0; i < 8; i++) this.S[i] = 0;
+  }
+}
+/** Internal SHA-256 hash class grounded in RFC 6234 §6.2. */
+class sha2_SHA256 extends sha2_SHA2_32B {
+  constructor() {
+    super(32, _md_SHA256_IV);
+  }
+}
+/** Internal SHA-224 hash class grounded in RFC 6234 §6.2 and §8.5. */
+class sha2_SHA224 extends (/* unused pure expression or super */ null && (sha2_SHA2_32B) || class {}) {
+  constructor() {
+    super(28, sha2_SHA224_IV);
+  }
+}
+// SHA2-512 is slower than sha256 in js because u64 operations are slow.
+// SHA-384 / SHA-512 round constants (FIPS 180-4 §4.2.3): the first 64 fractional bits of the cube
+// roots of the first 80 primes, as interleaved u32 halves (`K[2 * t]` high, `K[2 * t + 1]` low).
+// Derived at import instead of shipping the 160-word table: ~0.2 ms once, ~0.9 KB less gzip.
+// `test/misc/sha2-constants.js --check` compares this block against the FIPS table.
+// BEGIN derived SHA-512 constants
+const SHA512_K = /* @__PURE__ */(/* unused pure expression or super */ null && ((() => {
+  const K = new Uint32Array(160);
+  const big = BigInt;
+  const _2n = big(2);
+  const _3n = big(3);
+  const _2_32n = big(2 ** 32);
+  for (let p = 2, i = 0; i < 160; p++) {
+    // Trial division: `d` stops at the smallest divisor > 1, which is `p` itself for primes.
+    let d = 2;
+    while (p % d) d++;
+    if (d < p) continue;
+    // floor(cbrt(p) * 2**64) is the integer cube root of n = p * 2**192. Integer Newton iteration:
+    // from any x > 0 one step lands at or above the root, then steps decrease strictly until the
+    // root is reached. The float estimate only saves iterations; exactness does not depend on it.
+    const n = big(p) << big(192);
+    let y = big(Math.ceil(Math.cbrt(p) * 2 ** 40)) << big(24);
+    let x;
+    do {
+      x = y;
+      y = (_2n * x + n / (x * x)) / _3n;
+    } while (y < x);
+    // The Uint32Array store wraps mod 2**32, dropping the root's integer part (bits 64 and up).
+    K[i++] = Number(x / _2_32n);
+    K[i++] = Number(x % _2_32n);
+  }
+  return K;
+})()));
+// END derived SHA-512 constants
+// Reusable 16-word rolling high/low-half schedule for the RFC 6234 §6.4 64-bit `W_t` words.
+const sha2_SHA512_W_H = /* @__PURE__ */(/* unused pure expression or super */ null && (new Uint32Array(16)));
+const sha2_SHA512_W_L = /* @__PURE__ */(/* unused pure expression or super */ null && (new Uint32Array(16)));
+// Reusable chaining state (eight 64-bit words as big-endian high/low halves) for short one-shot
+// calls; wiped together with the schedule. Int32Array, not Uint32Array: JSC's compressor was ~10%
+// slower when state loads could exceed int32.
+const SHA512_S = /* @__PURE__ */(/* unused pure expression or super */ null && (new Int32Array(16)));
+// Reentrant one-shot calls get private scratch, like SHA-256's lease.
+let sha512OneShotBusy = false;
+/**
+ * Shared SHA-384 / SHA-512 / SHA-512/t compression (RFC 6234 §6.4) over split u32 halves:
+ * `S += compress(S, W)`. `Wh`/`Wl` hold the 16 message words and are overwritten as a rolling
+ * schedule. Every SHA-512-family caller (class and one-shot) uses this single copy.
+ *
+ * Shape notes, measured on V8/JSC: spelling the split rotates inline lets disjoint-bit halves be
+ * XORed rather than ORed (fewer instructions where shifts fuse into XOR); `T1` sums its
+ * state-independent `H + K + W` terms first so only `Ch` and `Sigma1` remain on the dependency
+ * chain; and `T1`'s carry is deferred by feeding its exact low-half sum (< 5 * 2**32) into the
+ * `E` and `A` sums (< 7 * 2**32, still exact in a double).
+ */
+function sha512Compress(S, Wh, Wl) {
+  let Ah = S[0] | 0;
+  let Al = S[1] | 0;
+  let Bh = S[2] | 0;
+  let Bl = S[3] | 0;
+  let Ch = S[4] | 0;
+  let Cl = S[5] | 0;
+  let Dh = S[6] | 0;
+  let Dl = S[7] | 0;
+  let Eh = S[8] | 0;
+  let El = S[9] | 0;
+  let Fh = S[10] | 0;
+  let Fl = S[11] | 0;
+  let Gh = S[12] | 0;
+  let Gl = S[13] | 0;
+  let Hh = S[14] | 0;
+  let Hl = S[15] | 0;
+  for (let i = 0; i < 80; i++) {
+    const j = i & 15;
+    if (i >= 16) {
+      // W[j] += sigma0(W[j + 1]) + W[j + 9] + sigma1(W[j + 14]), indices mod 16.
+      const xh = Wh[j + 1 & 15];
+      const xl = Wl[j + 1 & 15];
+      const yh = Wh[j + 14 & 15];
+      const yl = Wl[j + 14 & 15];
+      // sigma0 = rotr 1 ^ rotr 8 ^ shr 7
+      const s0h = xh >>> 1 ^ xl << 31 ^ xh >>> 8 ^ xl << 24 ^ xh >>> 7;
+      const s0l = xh << 31 ^ xl >>> 1 ^ xh << 24 ^ xl >>> 8 ^ xh << 25 ^ xl >>> 7;
+      // sigma1 = rotr 19 ^ rotr 61 ^ shr 6
+      const s1h = yh >>> 19 ^ yl << 13 ^ yh << 3 ^ yl >>> 29 ^ yh >>> 6;
+      const s1l = yh << 13 ^ yl >>> 19 ^ yh >>> 29 ^ yl << 3 ^ yh << 26 ^ yl >>> 6;
+      const lo = Wl[j + 9 & 15] + Wl[j] + (s0l >>> 0) + (s1l >>> 0);
+      Wh[j] = Wh[j + 9 & 15] + Wh[j] + s0h + s1h + (lo / 2 ** 32 | 0);
+      Wl[j] = lo;
+    }
+    // Sigma1 = rotr 14 ^ rotr 18 ^ rotr 41
+    const S1h = Eh >>> 14 ^ El << 18 ^ Eh >>> 18 ^ El << 14 ^ Eh << 23 ^ El >>> 9;
+    const S1l = Eh << 18 ^ El >>> 14 ^ Eh << 14 ^ El >>> 18 ^ Eh >>> 9 ^ El << 23;
+    // T1 = H + K + W + Ch(E, F, G) + Sigma1(E); t1l is the untruncated low-half sum.
+    const t1l = (Hl >>> 0) + SHA512_K[2 * i + 1] + Wl[j] + ((Gl ^ El & (Fl ^ Gl)) >>> 0) + (S1l >>> 0);
+    const T1h = Hh + SHA512_K[2 * i] + Wh[j] + (Gh ^ Eh & (Fh ^ Gh)) + S1h;
+    // Sigma0 = rotr 28 ^ rotr 34 ^ rotr 39
+    const S0h = Ah >>> 28 ^ Al << 4 ^ Ah << 30 ^ Al >>> 2 ^ Ah << 25 ^ Al >>> 7;
+    const S0l = Ah << 4 ^ Al >>> 28 ^ Ah >>> 2 ^ Al << 30 ^ Ah >>> 7 ^ Al << 25;
+    const MAJh = Ah & Bh ^ Ch & (Ah ^ Bh);
+    const MAJl = Al & Bl ^ Cl & (Al ^ Bl);
+    Hh = Gh;
+    Hl = Gl;
+    Gh = Fh;
+    Gl = Fl;
+    Fh = Eh;
+    Fl = El;
+    // E = D + T1
+    const el = (Dl >>> 0) + t1l;
+    Eh = Dh + T1h + (el / 2 ** 32 | 0) | 0;
+    El = el | 0;
+    Dh = Ch;
+    Dl = Cl;
+    Ch = Bh;
+    Cl = Bl;
+    Bh = Ah;
+    Bl = Al;
+    // A = T1 + Sigma0(A) + Maj(A, B, C)
+    const al = t1l + (S0l >>> 0) + (MAJl >>> 0);
+    Ah = T1h + S0h + MAJh + (al / 2 ** 32 | 0) | 0;
+    Al = al | 0;
+  }
+  // Add the compressed chunk to the current hash value.
+  let l = (S[1] >>> 0) + (Al >>> 0);
+  S[0] += Ah + (l / 2 ** 32 | 0);
+  S[1] = l;
+  l = (S[3] >>> 0) + (Bl >>> 0);
+  S[2] += Bh + (l / 2 ** 32 | 0);
+  S[3] = l;
+  l = (S[5] >>> 0) + (Cl >>> 0);
+  S[4] += Ch + (l / 2 ** 32 | 0);
+  S[5] = l;
+  l = (S[7] >>> 0) + (Dl >>> 0);
+  S[6] += Dh + (l / 2 ** 32 | 0);
+  S[7] = l;
+  l = (S[9] >>> 0) + (El >>> 0);
+  S[8] += Eh + (l / 2 ** 32 | 0);
+  S[9] = l;
+  l = (S[11] >>> 0) + (Fl >>> 0);
+  S[10] += Fh + (l / 2 ** 32 | 0);
+  S[11] = l;
+  l = (S[13] >>> 0) + (Gl >>> 0);
+  S[12] += Gh + (l / 2 ** 32 | 0);
+  S[13] = l;
+  l = (S[15] >>> 0) + (Hl >>> 0);
+  S[14] += Hh + (l / 2 ** 32 | 0);
+  S[15] = l;
+}
+// Big-endian word at byte `pos` of the padded message: input bytes, then 0x80, then zeros. The
+// length field is written by the caller. Branches depend only on the public length.
+function sha512PaddedWord(input, len, pos) {
+  if (pos + 4 <= len) return input[pos] << 24 | input[pos + 1] << 16 | input[pos + 2] << 8 | input[pos + 3];
+  let word = 0;
+  for (let k = 0; k < 4 && pos + k <= len; k++) word |= (pos + k < len ? input[pos + k] : 0x80) << 24 - 8 * k;
+  return word;
+}
+// Short one-shot SHA-384 / SHA-512 / SHA-512/t over one or two padded blocks (<= 239 bytes). This
+// reuses the shared compressor, so it adds only padding/serialization code. The caller owns and
+// wipes the scratch arrays.
+function sha512OneShotCore(input, len, IV, outputLen, S, Wh, Wl) {
+  // The exported IV tables are mutable for backwards compatibility; mirror the stateful
+  // constructors by reading their current values for every call.
+  // Native conversion: a JIT-compiled Uint32Array -> Int32Array copy takes repeated int32-overflow
+  // OSR exits on JSC (IV words have bit 31 set) and can leave this function stuck in Baseline.
+  S.set(IV);
+  const end = len < 112 ? 128 : 256;
+  for (let block = 0; block < end; block += 128) {
+    for (let i = 0; i < 16; i++) {
+      Wh[i] = sha512PaddedWord(input, len, block + i * 8);
+      Wl[i] = sha512PaddedWord(input, len, block + i * 8 + 4);
+    }
+    // 128-bit bit length: everything but the low word is zero for len <= 239.
+    if (block + 128 === end) Wl[15] = len * 8;
+    sha512Compress(S, Wh, Wl);
+  }
+  const out = new Uint8Array(outputLen);
+  for (let pos = 0; pos < outputLen; pos += 4) setBig32(out, pos, S[pos >>> 2]);
+  return out;
+}
+function sha512HashOneShot(input, len, IV, outputLen) {
+  const shared = !sha512OneShotBusy;
+  const S = shared ? SHA512_S : new Int32Array(16);
+  const Wh = shared ? sha2_SHA512_W_H : new Uint32Array(16);
+  const Wl = shared ? sha2_SHA512_W_L : new Uint32Array(16);
+  if (shared) sha512OneShotBusy = true;
+  try {
+    return sha512OneShotCore(input, len, IV, outputLen, S, Wh, Wl);
+  } finally {
+    sha2_clean(S, Wh, Wl);
+    if (shared) sha512OneShotBusy = false;
+  }
+}
+function sha512Wrap(stateful, IV) {
+  const outputLen = stateful.outputLen;
+  return sha2_wrapShortHash(stateful, 239, (input, len) => sha512HashOneShot(input, len, IV, outputLen));
+}
+/** Internal SHA-384 / SHA-512 compression engine from RFC 6234 §6.4. */
+class sha2_SHA2_64B extends (/* unused pure expression or super */ null && (sha2_HashMD) || class {}) {
+  constructor(outputLen, IV) {
+    super(128, outputLen, 16, false);
+    // Chaining value as sixteen high/low u32 halves: Ah, Al, Bh, Bl, ..., Hh, Hl. The shared
+    // compressor updates it in place, so `process()` copies no state in or out. Int32Array matches
+    // the compressor's other callers (one element type at every call site).
+    sha2_defineProperty(this, "S", void 0);
+    this.S = new Int32Array(IV);
+  }
+  get() {
+    // Live view, not a copy: `digestInto()` only reads `outputLen / 4` words from it, and a copy
+    // would leave an unwipeable duplicate of the state behind.
+    return this.S;
+  }
+  _cloneInto(to) {
+    (to ||= new this.constructor()).S.set(this.S);
+    return this._cloneIntoMeta(to);
+  }
+  process(view, offset) {
+    for (let i = 0; i < 16; i++, offset += 8) {
+      sha2_SHA512_W_H[i] = view.getUint32(offset);
+      sha2_SHA512_W_L[i] = view.getUint32(offset + 4);
+    }
+    sha512Compress(this.S, sha2_SHA512_W_H, sha2_SHA512_W_L);
+  }
+  roundClean() {
+    sha2_clean(sha2_SHA512_W_H, sha2_SHA512_W_L);
+  }
+  destroy() {
+    // HashMD callers route post-destroy usability through `destroyed`; zeroizing alone still leaves
+    // update()/digest() callable on reused instances.
+    this.destroyed = true;
+    sha2_clean(this.buffer, this.S);
+  }
+}
+/** Internal SHA-512 hash class grounded in RFC 6234 §6.3 and §6.4. */
+class sha2_SHA512 extends (/* unused pure expression or super */ null && (sha2_SHA2_64B) || class {}) {
+  constructor() {
+    super(64, sha2_SHA512_IV);
+  }
+}
+/** Internal SHA-384 hash class grounded in RFC 6234 §6.3 and §6.4. */
+class sha2_SHA384 extends (/* unused pure expression or super */ null && (sha2_SHA2_64B) || class {}) {
+  constructor() {
+    super(48, sha2_SHA384_IV);
+  }
+}
+/**
+ * Truncated SHA512/256 and SHA512/224.
+ * SHA512_IV is XORed with 0xa5a5a5a5a5a5a5a5, then used as "intermediary" IV of SHA512/t.
+ * Then t hashes string to produce result IV.
+ * See the repo-side derivation recipe in `test/misc/sha2-gen-iv.js`.
+ * These IV literals are checked against that script rather than a dedicated
+ * local RFC section.
+ */
+/** SHA-512/224 IV derived by the SHA-512/t recipe in `test/misc/sha2-gen-iv.js` and
+ * stored as sixteen big-endian 32-bit halves. */
+const sha2_T224_IV = /* @__PURE__ */(/* unused pure expression or super */ null && (Uint32Array.from([0x8c3d37c8, 0x19544da2, 0x73e19966, 0x89dcd4d6, 0x1dfab7ae, 0x32ff9c82, 0x679dd514, 0x582f9fcf, 0x0f6d2b69, 0x7bd44da8, 0x77e36f73, 0x04c48942, 0x3f9d85a8, 0x6a1d36c8, 0x1112e6ad, 0x91d692a1])));
+/** SHA-512/256 IV derived by the SHA-512/t recipe in `test/misc/sha2-gen-iv.js` and
+ * stored as sixteen big-endian 32-bit halves. */
+const sha2_T256_IV = /* @__PURE__ */(/* unused pure expression or super */ null && (Uint32Array.from([0x22312194, 0xfc2bf72c, 0x9f555fa3, 0xc84c64c2, 0x2393b86b, 0x6f53b151, 0x96387719, 0x5940eabd, 0x96283ee2, 0xa88effe3, 0xbe5e1e25, 0x53863992, 0x2b0199fc, 0x2c85b8aa, 0x0eb72ddc, 0x81c52ca2])));
+/** Internal SHA-512/224 hash class using the derived `T224_IV` and the shared
+ * RFC 6234 §6.4 compression engine. */
+class sha2_SHA512_224 extends (/* unused pure expression or super */ null && (sha2_SHA2_64B) || class {}) {
+  constructor() {
+    super(28, sha2_T224_IV);
+  }
+}
+/** Internal SHA-512/256 hash class using the derived `T256_IV` and the shared
+ * RFC 6234 §6.4 compression engine. */
+class sha2_SHA512_256 extends (/* unused pure expression or super */ null && (sha2_SHA2_64B) || class {}) {
+  constructor() {
+    super(32, sha2_T256_IV);
+  }
+}
+/**
+ * SHA2-256 hash function from RFC 4634. In JS it's the fastest: even faster than Blake3. Some info:
+ *
+ * - Trying 2^128 hashes would get 50% chance of collision, using birthday attack.
+ * - BTC network is doing 2^70 hashes/sec (2^95 hashes/year) as per 2025.
+ * - Each sha256 hash is executing 2^18 bit operations.
+ * - Good 2024 ASICs can do 200Th/sec with 3500 watts of power, corresponding to 2^36 hashes/joule.
+ * @param msg - message bytes to hash
+ * @param opts - Reserved hash options.
+ * @returns Digest bytes.
+ * @example
+ * Hash a message with SHA2-256.
+ * ```ts
+ * sha256(new Uint8Array([97, 98, 99]));
+ * ```
+ */
+const sha2_sha256 = /* @__PURE__ */sha256Wrap(/* @__PURE__ */_createHasher(() => new sha2_SHA256(), /* @__PURE__ */utils_oidNist(0x01)), _md_SHA256_IV);
+/**
+ * SHA2-224 hash function from RFC 4634.
+ * @param msg - message bytes to hash
+ * @param opts - Reserved hash options.
+ * @returns Digest bytes.
+ * @example
+ * Hash a message with SHA2-224.
+ * ```ts
+ * sha224(new Uint8Array([97, 98, 99]));
+ * ```
+ */
+const sha224 = /* @__PURE__ */(/* unused pure expression or super */ null && (sha256Wrap(/* @__PURE__ */sha2_createHasher(() => new sha2_SHA224(), /* @__PURE__ */sha2_oidNist(0x04)), sha2_SHA224_IV)));
+/**
+ * SHA2-512 hash function from RFC 4634.
+ * @param msg - message bytes to hash
+ * @param opts - Reserved hash options.
+ * @returns Digest bytes.
+ * @example
+ * Hash a message with SHA2-512.
+ * ```ts
+ * sha512(new Uint8Array([97, 98, 99]));
+ * ```
+ */
+const sha512 = /* @__PURE__ */(/* unused pure expression or super */ null && (sha512Wrap(/* @__PURE__ */sha2_createHasher(() => new sha2_SHA512(), /* @__PURE__ */sha2_oidNist(0x03)), sha2_SHA512_IV)));
+/**
+ * SHA2-384 hash function from RFC 4634.
+ * @param msg - message bytes to hash
+ * @param opts - Reserved hash options.
+ * @returns Digest bytes.
+ * @example
+ * Hash a message with SHA2-384.
+ * ```ts
+ * sha384(new Uint8Array([97, 98, 99]));
+ * ```
+ */
+const sha384 = /* @__PURE__ */(/* unused pure expression or super */ null && (sha512Wrap(/* @__PURE__ */sha2_createHasher(() => new sha2_SHA384(), /* @__PURE__ */sha2_oidNist(0x02)), sha2_SHA384_IV)));
+/**
+ * SHA2-512/256 "truncated" hash function, with improved resistance to length extension attacks.
+ * See the paper on {@link https://eprint.iacr.org/2010/548.pdf | truncated SHA512}.
+ * @param msg - message bytes to hash
+ * @param opts - Reserved hash options.
+ * @returns Digest bytes.
+ * @example
+ * Hash a message with SHA2-512/256.
+ * ```ts
+ * sha512_256(new Uint8Array([97, 98, 99]));
+ * ```
+ */
+const sha512_256 = /* @__PURE__ */(/* unused pure expression or super */ null && (sha512Wrap(/* @__PURE__ */sha2_createHasher(() => new sha2_SHA512_256(), /* @__PURE__ */sha2_oidNist(0x06)), sha2_T256_IV)));
+/**
+ * SHA2-512/224 "truncated" hash function, with improved resistance to length extension attacks.
+ * See the paper on {@link https://eprint.iacr.org/2010/548.pdf | truncated SHA512}.
+ * @param msg - message bytes to hash
+ * @param opts - Reserved hash options.
+ * @returns Digest bytes.
+ * @example
+ * Hash a message with SHA2-512/224.
+ * ```ts
+ * sha512_224(new Uint8Array([97, 98, 99]));
+ * ```
+ */
+const sha512_224 = /* @__PURE__ */(/* unused pure expression or super */ null && (sha512Wrap(/* @__PURE__ */sha2_createHasher(() => new sha2_SHA512_224(), /* @__PURE__ */sha2_oidNist(0x05)), sha2_T224_IV)));
 ;// ./src/helpers/variableType.js
 /**
  * @param {any} variable
@@ -30471,6 +28398,7 @@ function isValue(variable) {
 /* provided dependency */ var Buffer = __webpack_require__(4598).Buffer;
 
 
+
 const typeName = (bold, italics) => {
   let type = 'normal';
   if (bold && italics) {
@@ -30524,8 +28452,9 @@ const validateImageSize = image => {
   }
 };
 class PDFDocument extends pdfkit_browser_PDFDocument {
-  constructor(fonts = {}, images = {}, patterns = {}, attachments = {}, options = {}, virtualfs = null, localAccessPolicy = null) {
+  constructor(fonts = {}, images = {}, patterns = {}, attachments = {}, options = {}, virtualfs = null, localAccessPolicy = undefined) {
     super(options);
+    this.imageCache = new Map();
     this.fonts = {};
     this.fontCache = {};
     for (let font in fonts) {
@@ -30553,13 +28482,13 @@ class PDFDocument extends pdfkit_browser_PDFDocument {
     this.arabicFont = null; // Cairo
   }
   link(x, y, width, height, url, options) {
-    if (isString(url) && /[^\x20-\x7E]/.test(url)) {
-      // PDF readers open only links in ASCII
+    if (isString(url)) {
       try {
+        // encode Unicode in web URLs, including internationalized domains
         url = new URL(url).href;
       } catch {
-        // not an absolute URL
-        url = encodeURI(url.toWellFormed ? url.toWellFormed() : url);
+        // convert Unicode characters to ASCII percent escapes
+        url = url.replace(/[\u0080-\uD7FF\uE000-\u{10FFFF}]+/gu, encodeURIComponent);
       }
     }
     return super.link(x, y, width, height, url, options);
@@ -30585,9 +28514,16 @@ class PDFDocument extends pdfkit_browser_PDFDocument {
       if (!Array.isArray(def)) {
         def = [def];
       } else {
-        def = def.slice(); // do not change the font definition shared by all documents
+        def = def.slice();
       }
-      def[0] = this.resolveFile(def[0]);
+      if (typeof def[0] === 'object' && def[0].url) {
+        def[0] = def[0].url;
+      }
+      if (this.virtualfs && this.virtualfs.existsSync(def[0])) {
+        def[0] = this.virtualfs.readFileSync(def[0]);
+      } else {
+        this.validateLocalFile(def[0]);
+      }
       this.fontCache[familyName][type] = this.font(...def)._font;
       sanitizeFontName(this.fontCache[familyName][type].font);
     }
@@ -30603,21 +28539,34 @@ class PDFDocument extends pdfkit_browser_PDFDocument {
   provideImage(src) {
     const realImageSrc = src => {
       let image = this.images[src] || src;
-      if (isString(image) && image.startsWith('data:')) {
-        let index = image.indexOf('base64,');
-        if (index > -1) {
-          return Buffer.from(image.substring(index + 7), 'base64');
-        }
+      if (typeof image === 'object' && image.url) {
+        image = image.url;
       }
-      return this.resolveFile(image);
+      if (this.virtualfs && this.virtualfs.existsSync(image)) {
+        return this.virtualfs.readFileSync(image);
+      }
+      if (typeof image !== 'string') {
+        return image;
+      }
+      let index = image.indexOf('base64,');
+      if (index < 0) {
+        return image;
+      }
+      return Buffer.from(image.substring(index + 7), 'base64');
     };
-    if (this._imageRegistry[src]) {
+    if (typeof src === 'string' && this._imageRegistry[src]) {
       return this._imageRegistry[src];
     }
     let image;
+    let hash;
     let imageSrc = realImageSrc(src);
+    this.validateLocalFile(imageSrc);
     try {
-      image = this.openImage(imageSrc);
+      if (typeof imageSrc !== 'string') {
+        const data = imageSrc instanceof ArrayBuffer ? new Uint8Array(imageSrc) : imageSrc;
+        hash = Buffer.from(sha2_sha256(data)).toString('base64');
+      }
+      image = this.imageCache.get(hash) || this.openImage(imageSrc);
       if (!image) {
         throw new Error('No image');
       }
@@ -30626,8 +28575,15 @@ class PDFDocument extends pdfkit_browser_PDFDocument {
         cause: error
       });
     }
-    image.embed(this);
-    this._imageRegistry[src] = image;
+    if (!image.obj) {
+      image.embed(this);
+    }
+    if (hash) {
+      this.imageCache.set(hash, image);
+    }
+    if (typeof src === 'string') {
+      this._imageRegistry[src] = image;
+    }
     return image;
   }
 
@@ -30652,54 +28608,30 @@ class PDFDocument extends pdfkit_browser_PDFDocument {
       return obj;
     };
     let attachment = checkRequired(typeof src === 'object' ? src : this.attachments[src]);
-    return {
-      ...attachment,
-      src: this.resolveFile(attachment.src)
-    };
+    if (typeof attachment.src === 'object' && attachment.src.url) {
+      attachment = {
+        ...attachment,
+        src: attachment.src.url
+      };
+    }
+    if (this.virtualfs && this.virtualfs.existsSync(attachment.src)) {
+      return {
+        ...attachment,
+        src: this.virtualfs.readFileSync(attachment.src)
+      };
+    }
+    this.validateLocalFile(attachment.src);
+    return attachment;
   }
-  file(src, options = {}) {
-    this.validateLocalFile(src);
-    return super.file(src, options);
-  }
-
-  /**
-   * Returns content of file from the virtual file system, or the path if it may be read from the disk
-   *
-   * @param {any} src path, URL, { url, headers } object or binary data
-   * @returns {any}
-   */
-  resolveFile(src) {
-    if (src && src.url) {
-      src = src.url;
+  resolveColor(color, defaultColor) {
+    color = color || defaultColor;
+    if (typeof this._normalizeColor === 'function') {
+      if (isString(color) && this._normalizeColor(color) === null) {
+        // color is not valid
+        return defaultColor;
+      }
     }
-    if (this.virtualfs && this.virtualfs.existsSync(src)) {
-      return this.virtualfs.readFileSync(src);
-    }
-    this.validateLocalFile(src);
-    return src;
-  }
-
-  /**
-   * Checks access to an image which is opened by svg-to-pdfkit
-   *
-   * @param {string} src
-   */
-  validateImage(src) {
-    if (!this._imageRegistry[src]) {
-      this.validateLocalFile(src);
-    }
-  }
-
-  /**
-   * @param {any} path
-   */
-  validateLocalFile(path) {
-    if (!this.localAccessPolicy || !isString(path) || path.startsWith('data:')) {
-      return;
-    }
-    if (this.localAccessPolicy(path) !== true) {
-      throw new Error(`Access to local file denied by local access policy: ${path}`);
-    }
+    return color;
   }
   setOpenActionAsPrint() {
     let printActionRef = this.ref({
@@ -30709,6 +28641,27 @@ class PDFDocument extends pdfkit_browser_PDFDocument {
     });
     this._root.data.OpenAction = printActionRef;
     printActionRef.end();
+  }
+  file(src, options = {}) {
+    this.validateLocalFile(src);
+    return super.file(src, options);
+  }
+  validateLocalFile(path) {
+    if (typeof this.localAccessPolicy === 'undefined') {
+      return;
+    }
+    if (path instanceof Uint8Array || path instanceof ArrayBuffer) {
+      return;
+    }
+    if (!isString(path)) {
+      throw new Error('Access to local file denied by resource access policy: unsupported source type');
+    }
+    if (/^data:/.test(path)) {
+      return;
+    }
+    if (this.localAccessPolicy(path) !== true) {
+      throw new Error(`Access to local file denied by resource access policy: ${path}`);
+    }
   }
 }
 /* harmony default export */ const src_PDFDocument = (PDFDocument);
@@ -30781,11 +28734,10 @@ function getNodeMargin(node, styleStack) {
       if (visited.has(styleName)) {
         continue;
       }
-      visited.add(styleName);
       if (style.extends !== undefined) {
         flattenedStyles = {
-          ...flattenStyleArray(style.extends, styleStack, visited),
-          ...flattenedStyles
+          ...flattenedStyles,
+          ...flattenStyleArray(style.extends, styleStack, new Set([...visited, styleName]))
         };
       }
       if (style.margin !== undefined) {
@@ -31283,6 +29235,10 @@ class DocPreprocessor {
     return node;
   }
   preprocessAttachment(node) {
+    let src = node.attachment.src;
+    if (src && src.type === 'Buffer' && Array.isArray(src.data)) {
+      node.attachment.src = DocPreprocessor_Buffer.from(src.data);
+    }
     return node;
   }
   _getNodeForNodeRef(node) {
@@ -31489,108 +29445,96 @@ class StyleContextStack {
 
 /**
  * @param {string} text
- * @param {boolean} noWrap
- * @param {boolean} breakAll
  * @returns {Array}
  */
-const splitWords = (text, noWrap, breakAll = false) => {
-  let words = [];
-  if (text === undefined || text === null) {
-    text = '';
-  } else {
-    text = String(text);
-  }
-  if (noWrap) {
-    words.push({
-      text: text
-    });
-    return words;
-  }
-  if (breakAll) {
-    return text.split('').map(c => {
-      if (c.match(/^\n$|^\r$/)) {
-        // new line
-        return {
-          text: '',
-          lineEnd: true
-        };
-      }
-      return {
-        text: c
-      };
-    });
-  }
-  if (text.length === 0) {
-    words.push({
-      text: ''
-    });
-    return words;
-  }
-  let breaker = new LineBreaker(text);
+const splitWords = text => {
+  const words = [];
+  const breaker = new LineBreaker(text);
   let last = 0;
   let bk;
   while (bk = breaker.nextBreak()) {
-    let word = text.slice(last, bk.position);
-    if (bk.required || word.match(/\r?\n$|\r$/)) {
-      // new line
-      word = word.replace(/\r?\n$|\r$/, '');
-      words.push({
-        text: word,
-        lineEnd: true
-      });
-    } else {
-      words.push({
-        text: word
-      });
+    const word = text.slice(last, bk.position);
+
+    // linebreak 2.0.0 does not mark a hard break at the end of the text as required.
+    // A newer version will fix this.
+    if (word.match(/\r?\n$|\r$/)) {
+      bk.required = true;
     }
+    const result = {
+      end: bk.position
+    };
+    if (bk.required) {
+      result.lineEnd = true;
+    }
+    words.push(result);
     last = bk.position;
   }
   return words;
 };
 
 /**
- * @param {Array} words
- * @param {boolean} noWrap
- * @returns {?string}
+ * @param {string} text
+ * @param {Array} fragments
  */
-const getFirstWord = (words, noWrap) => {
-  let word = words[0];
-  if (word === undefined) {
-    return null;
-  }
-  if (noWrap) {
-    // text was not wrapped, we need only first word
-    let tmpWords = splitWords(word.text, false);
-    if (tmpWords[0] === undefined) {
-      return null;
+const prepareBreaks = (text, fragments) => {
+  const words = splitWords(text);
+  const naturalBreaks = new Map(words.map(word => [word.end, word]));
+  let wordIndex = 0;
+  for (let index = 0; index < fragments.length; index++) {
+    const fragment = fragments[index];
+    // keep each code point in the fragment where it starts, including across empty fragments
+    fragment.start = index > 0 ? fragments[index - 1].end : 0;
+    if (fragment.end > 0 && String.fromCodePoint(text.codePointAt(fragment.end - 1)).length === 2) {
+      fragment.end++;
     }
-    word = tmpWords[0];
-  }
-  return word.text;
-};
-
-/**
- * @param {Array} words
- * @param {boolean} noWrap
- * @returns {?string}
- */
-const getLastWord = (words, noWrap) => {
-  let word = words[words.length - 1];
-  if (word === undefined) {
-    return null;
-  }
-  if (word.lineEnd) {
-    return null;
-  }
-  if (noWrap) {
-    // text was not wrapped, we need only last word
-    let tmpWords = splitWords(word.text, false);
-    if (tmpWords[tmpWords.length - 1] === undefined) {
-      return null;
+    const ends = [];
+    const firstWordIndex = wordIndex;
+    while (wordIndex < words.length && words[wordIndex].end <= fragment.end) {
+      wordIndex++;
     }
-    word = tmpWords[tmpWords.length - 1];
+    if (fragment.noWrap) {
+      for (let i = firstWordIndex; i < wordIndex; i++) {
+        const word = words[i];
+        if (word.end > fragment.start && word.lineEnd) {
+          ends.push(word.end);
+        }
+      }
+    } else if (fragment.breakAll) {
+      for (let position = fragment.start; position < fragment.end;) {
+        const character = String.fromCodePoint(text.codePointAt(position));
+        position += character.length;
+        ends.push(position);
+      }
+    } else {
+      for (let i = firstWordIndex; i < wordIndex; i++) {
+        const word = words[i];
+        if (word.end > fragment.start) {
+          ends.push(word.end);
+        }
+      }
+    }
+    if (ends[ends.length - 1] !== fragment.end) {
+      ends.push(fragment.end);
+    }
+    let start = fragment.start;
+    fragment.breaks = ends.map(end => {
+      const hasText = end > start;
+      const word = naturalBreaks.get(end);
+      const continuesNoWrap = end === fragment.end && fragment.noWrap && fragments[index + 1]?.noWrap;
+      const canBreak = !continuesNoWrap && (word || !fragment.noWrap && fragment.breakAll && hasText);
+      const boundary = {
+        end: end
+      };
+      if (hasText && word?.lineEnd) {
+        boundary.lineEnd = true;
+      }
+      if (end > 0 && end < text.length && !boundary.lineEnd && !canBreak) {
+        boundary.noNewLine = true;
+      }
+      start = end;
+      return boundary;
+    });
   }
-  return word.text;
 };
 class TextBreaker {
   /**
@@ -31599,46 +29543,54 @@ class TextBreaker {
    * @returns {Array}
    */
   getBreaks(texts, styleContextStack) {
-    let results = [];
     if (!Array.isArray(texts)) {
       texts = [texts];
     }
-    let lastWord = null;
-    for (let i = 0, l = texts.length; i < l; i++) {
-      let item = texts[i];
+    let length = 0;
+    const fragments = texts.map(item => {
+      let text = item;
       let style = null;
-      let words;
-      let breakAll = src_StyleContextStack.getStyleProperty(item || {}, styleContextStack, 'wordBreak', 'normal') === 'break-all';
-      let noWrap = src_StyleContextStack.getStyleProperty(item || {}, styleContextStack, 'noWrap', false);
       if (variableType_isObject(item)) {
         if (item._textRef && item._textRef._textNodeRef.text) {
           item.text = item._textRef._textNodeRef.text;
         }
-        words = splitWords(item.text, noWrap, breakAll);
+        text = item.text;
         style = src_StyleContextStack.copyStyle(item);
-      } else {
-        words = splitWords(item, noWrap, breakAll);
       }
-      if (lastWord && words.length) {
-        let firstWord = getFirstWord(words, noWrap);
-        let wrapWords = splitWords(lastWord + firstWord, false);
-        if (wrapWords.length === 1) {
-          results[results.length - 1].noNewLine = true;
-        }
+      text = text === undefined || text === null ? '' : String(text);
+      if (text.length) {
+        text = text.replace(/\r\n?/g, '\n');
       }
-      for (let i2 = 0, l2 = words.length; i2 < l2; i2++) {
-        let result = {
-          text: words[i2].text
+      const fragment = {
+        start: length,
+        end: length + text.length,
+        text: text,
+        style: style,
+        noWrap: src_StyleContextStack.getStyleProperty(item || {}, styleContextStack, 'noWrap', false),
+        breakAll: src_StyleContextStack.getStyleProperty(item || {}, styleContextStack, 'wordBreak', 'normal') === 'break-all'
+      };
+      length = fragment.end;
+      return fragment;
+    });
+    const text = fragments.map(fragment => fragment.text).join('');
+    prepareBreaks(text, fragments);
+    const results = [];
+    for (const fragment of fragments) {
+      let start = fragment.start;
+      for (const {
+        end,
+        ...flags
+      } of fragment.breaks) {
+        const result = {
+          text: text.slice(start, end),
+          ...flags
         };
-        if (words[i2].lineEnd) {
-          result.lineEnd = true;
+        if (result.lineEnd) {
+          result.text = result.text.slice(0, -1);
         }
-        src_StyleContextStack.copyStyle(style, result);
+        src_StyleContextStack.copyStyle(fragment.style, result);
         results.push(result);
-      }
-      lastWord = null;
-      if (i + 1 < l) {
-        lastWord = getLastWord(words, noWrap);
+        start = end;
       }
     }
     return results;
@@ -32719,9 +30671,26 @@ const PHONE_NUMBER = /\+\p{Nd}+(?:[ \u00A0.-]?\(?\p{Nd}+\)?)+/gu;
 const GROUPED_NUMBER = /[+\-\u2212]?\p{Nd}{1,3}(?:[ \u00A0\u202F]\p{Nd}{3})+(?:[.,]\p{Nd}+)?(?!\p{Nd})/gu;
 const NUMBER_WITH_SIGN = /[+\-\u2212\u00B1$\u20AC\u00A3]\d(?:[\d.,]*\d)?[%\u2030]?/gu;
 const NUMBER_WITH_UNIT = /\d(?:[\d.,]{0,30}\d)?[%\u2030$\u20AC\u00A3]/gu;
-const OPERAND = '\\({0,9}[+\\-\\u2212\\u221A]?\\({0,9}(?:\\d{1,30}(?:[.,]\\d{1,30}){0,9}%?|[?\u061F\u2026\u25A1]|_{2,30}|\\.{2,30})\\){0,9}[\u00B2\u00B3]?';
+const OPERAND = '\\({0,9}[+\\-\\u2212\\u221A]?\\({0,9}(?:\\d{1,30}(?:[.,]\\d{1,30}){0,9}[%\u2030]?[$\u20AC\u00A3]?|[?\u061F\u2026\u25A1]|_{2,30}|\\.{2,30})\\){0,9}[\u00B2\u00B3]?';
 const OPERATOR = '\\s{0,9}[+\\-\\u2212\u00B1\u00D7*\u00F7/=<>\u2264\u2265\u2260\u2248^]\\s{0,9}';
 const MATH_EXPRESSION = new RegExp(`${OPERAND}(?:${OPERATOR}${OPERAND})+(?![\\p{L}\\p{Nd}])`, 'gu');
+
+// Maths with "mathDirection" can have digits of any script, variables and powers. A unit is never turned: 3,5 or 1 250,50
+// or 3/4 or 2x² or 50%, its sign is not a part of it. Division has to be written with spaces: 15 / 3, 3/4 is a fraction.
+const NUMBER = '(?:\\p{Nd}{1,3}(?:[ \u00A0\u202F]\\p{Nd}{3}){1,9}(?!\\p{Nd})|\\p{Nd}{1,30})(?:[.,\u066B\u066C]\\p{Nd}{1,30}){0,3}';
+const DATE = '(?:\\p{Nd}{4}-\\p{Nd}{1,2}-\\p{Nd}{1,2}|\\p{Nd}{1,2}-\\p{Nd}{1,2}-\\p{Nd}{4})(?!\\p{Nd})';
+const POWER = `(?:\\^${NUMBER}|[\u2070\u00B9\u00B2\u00B3\u2074-\u2079]{1,9})?`;
+const UNIT = `(?:${DATE}|\u221A?${NUMBER}(?:\\/${NUMBER}){0,2}[%\u2030\u066A]?${POWER}[$\u20AC\u00A3]?(?![A-Za-z])|\\p{Nd}{0,9}[A-Za-z]${POWER}(?![A-Za-z])|[?\u061F\u2026\u25A1]|_{1,30}|\\.{2,30})`;
+const RELATION = '[=<>\u2264\u2265\u2260\u2248]';
+const UNIT_OPERATOR = `(?:\\s{0,9}(?:[+\\-\u2212\u00B1\u00D7*\u00F7]|${RELATION})\\s{0,9}|\\s{1,9}[:/xX]\\s{1,9})`;
+const SIGNED_UNIT = `\\({0,9}[+\\-\u2212\u00B1]?\\({0,9}${UNIT}\\){0,9}${POWER}`;
+const UNITS = new RegExp(UNIT, 'gu');
+const SUM = new RegExp(`${SIGNED_UNIT}(?:${UNIT_OPERATOR}${SIGNED_UNIT})+(?:\\s{0,9}${RELATION})?(?![\\p{L}\\p{Nd}])`, 'gu');
+const SIGNED_NUMBER = new RegExp(`[+\\-\u2212\u00B1]${NUMBER}[%\u2030\u066A]?(?![\\p{L}\\p{Nd}])`, 'gu');
+
+// equations with Arabic variables like "\u0633 + 3 = 7" already run from right to left, no part of them can be turned
+const AFTER_ARABIC_VARIABLE = new RegExp(`(?:^|[^\\p{L}])[\u0621-\u064A]${UNIT_OPERATOR}\\({0,9}$`, 'u');
+const BEFORE_ARABIC_VARIABLE = new RegExp(`^${UNIT_OPERATOR}\\({0,9}\\p{Nd}{0,9}[\u0621-\u064A](?!\\p{L})`, 'u');
 const isWhitespace = text => /^\s+$/.test(text);
 
 /**
@@ -32786,10 +30755,26 @@ const trimUnpairedBrackets = (text, begin, end) => {
 };
 
 /**
+ * Page range "10-15", score "3-2", season "2026/2027" and date "31 / 12 / 2026" look like maths, but they are not
+ *
  * @param {string} text
- * @returns {Array} parts of the text with numbers which are always written from left to right
+ * @returns {boolean}
  */
-const findNumericParts = text => {
+const isSum = text => {
+  const operators = text.replace(UNITS, '#').replace(/^\(*[+\-\u2212\u00B1]/, '');
+  if (/[+\u2212\u00B1\u00D7*\u00F7=<>\u2264\u2265\u2260\u2248]|\s[:xX]\s/.test(operators) || /\p{Nd} [xX] \p{Nd}/u.test(text)) {
+    return true;
+  }
+  return /\s-\s/.test(operators) && !/^\p{Nd}{4} - \p{Nd}{1,2} - \p{Nd}{1,2}$|^\p{Nd}{1,2} - \p{Nd}{1,2} - \p{Nd}{4}$/u.test(text);
+};
+
+/**
+ * @param {string} text
+ * @param {(position: number) => ?string} getMathDirection direction of maths which begins at the position, null for the default one
+ * @param {(position: number) => boolean} isOnlyMath is the direction of other numbers already chosen by the property "direction"?
+ * @returns {Array} parts of the text with numbers and their direction
+ */
+const findNumericParts = (text, getMathDirection, isOnlyMath) => {
   const parts = [];
   const isUsed = new Uint8Array(text.length);
   const isAfterLatin = []; // numbers after a Latin letter are already left-to-right
@@ -32800,19 +30785,63 @@ const findNumericParts = text => {
       isLatin = !containsRTL(text[i]);
     }
   }
-  [MATH_EXPRESSION, PHONE_NUMBER, GROUPED_NUMBER, NUMBER_WITH_SIGN, NUMBER_WITH_UNIT].forEach(pattern => {
+  const addPart = (begin, end, properties) => {
+    if (!isUsed.subarray(begin, end).includes(1)) {
+      isUsed.fill(1, begin, end);
+      parts.push({
+        begin: begin,
+        end: end,
+        ...properties
+      });
+    }
+  };
+  // begins or ends in the middle of a longer number, date or time
+  const isIncomplete = (begin, end) => /[\p{Nd}.,:/]$/u.test(text.slice(Math.max(0, begin - 1), begin)) || /^[:/.,]?\p{Nd}/u.test(text.slice(end, end + 2));
+  const hasArabicVariable = (begin, end) => AFTER_ARABIC_VARIABLE.test(text.slice(Math.max(0, begin - 40), begin)) || BEFORE_ARABIC_VARIABLE.test(text.slice(end, end + 40));
+  const getUnits = (begin, end) => Array.from(text.slice(begin, end).matchAll(UNITS), unit => ({
+    begin: begin + unit.index,
+    end: begin + unit.index + unit[0].length
+  }));
+  for (const match of text.matchAll(SUM)) {
+    const direction = getMathDirection(match.index);
+    if (!direction || !isSum(match[0]) || /^[A-Za-z]/.test(match[0]) && /\p{L}$/u.test(text.slice(Math.max(0, match.index - 1), match.index))) {
+      continue;
+    }
+    const [begin, end] = trimUnpairedBrackets(text, match.index, match.index + match[0].length);
+    if (!isIncomplete(begin, end) && (direction === 'rtl' || !hasArabicVariable(begin, end))) {
+      addPart(begin, end, {
+        direction: direction,
+        isSum: true,
+        units: direction === 'rtl' ? getUnits(begin, end) : null
+      });
+    }
+  }
+  [MATH_EXPRESSION, PHONE_NUMBER, GROUPED_NUMBER, SIGNED_NUMBER, NUMBER_WITH_SIGN, NUMBER_WITH_UNIT].forEach(pattern => {
     for (const match of text.matchAll(pattern)) {
+      if (pattern === SIGNED_NUMBER && getMathDirection(match.index) !== 'rtl') {
+        continue;
+      }
+      if (pattern !== GROUPED_NUMBER && pattern !== SIGNED_NUMBER && isOnlyMath(match.index)) {
+        continue;
+      }
+
       // negative lookbehind in regular expressions is not supported by older browsers
       const previous = text.slice(Math.max(0, match.index - 1), match.index);
-      if (/[\p{Nd}.,]$/u.test(previous) || pattern === NUMBER_WITH_SIGN && /[\p{L})%]$/u.test(previous)) {
+      if (/[\p{Nd}.,]$/u.test(previous) || (pattern === NUMBER_WITH_SIGN || pattern === SIGNED_NUMBER) && /[\p{L})%]$/u.test(previous)) {
         continue;
       }
       const [begin, end] = trimUnpairedBrackets(text, match.index, match.index + match[0].length);
-      if (!isAfterLatin[begin] && !isUsed.subarray(begin, end).includes(1)) {
-        isUsed.fill(1, begin, end);
-        parts.push({
-          begin: begin,
-          end: end,
+      if (pattern === MATH_EXPRESSION && (isIncomplete(begin, end) || hasArabicVariable(begin, end))) {
+        continue;
+      }
+      if (pattern === SIGNED_NUMBER) {
+        // the sign is on the right of the number
+        addPart(begin, end, {
+          direction: 'rtl',
+          units: getUnits(begin, end)
+        });
+      } else if (!isAfterLatin[begin]) {
+        addPart(begin, end, {
           direction: 'ltr'
         });
       }
@@ -32824,29 +30853,47 @@ const findNumericParts = text => {
 /**
  * @param {string} text
  * @param {string} direction direction of the paragraph
- * @param {Array} isolates parts of the text which are isolated from the text around
+ * @param {Array} isolates parts of the text which are isolated from the text around, they can be nested
  * @returns {Array} embedding level of every character
  */
 const getLevels = (text, direction, isolates) => {
   let isolatedText = '';
   const positions = [];
-  const begins = new Map(isolates.map(isolate => [isolate.begin, isolate.direction]));
-  const ends = new Set(isolates.map(isolate => isolate.end));
+  const initiators = new Map();
+  const begins = new Map();
+  const ends = new Map();
+  isolates.forEach(isolate => {
+    begins.set(isolate.begin, [...(begins.get(isolate.begin) || []), isolate]);
+    ends.set(isolate.end, (ends.get(isolate.end) || 0) + 1);
+  });
   for (let i = 0; i < text.length; i++) {
-    if (ends.has(i)) {
-      isolatedText += POP_DIRECTIONAL_ISOLATE;
-    }
-    if (begins.has(i)) {
-      isolatedText += begins.get(i) === 'rtl' ? RIGHT_TO_LEFT_ISOLATE : LEFT_TO_RIGHT_ISOLATE;
-    }
+    isolatedText += POP_DIRECTIONAL_ISOLATE.repeat(ends.get(i) || 0);
+    (begins.get(i) || []).sort((a, b) => b.end - a.end).forEach(isolate => {
+      initiators.set(isolate, isolatedText.length);
+      isolatedText += isolate.direction === 'rtl' ? RIGHT_TO_LEFT_ISOLATE : LEFT_TO_RIGHT_ISOLATE;
+    });
     positions.push(isolatedText.length);
     isolatedText += text[i];
   }
-  const {
-    levels
-  } = bidi.getEmbeddingLevels(isolatedText, direction);
-  return positions.map(position => levels[position]);
+  const isolatedLevels = bidi.getEmbeddingLevels(isolatedText, direction).levels;
+  const levels = positions.map(position => isolatedLevels[position]);
+
+  // order of numbers and operators is known, the algorithm would split "1 250" or turn maths with Arabic digits
+  isolates.filter(isolate => isolate.isNumeric).forEach(isolate => {
+    const parentLevel = isolatedLevels[initiators.get(isolate)];
+    const level = isolate.direction === 'rtl' ? parentLevel + 1 | 1 : parentLevel + 2 & ~1;
+    levels.fill(level, isolate.begin, isolate.end);
+    (isolate.units || []).forEach(unit => levels.fill(level + 1, unit.begin, unit.end));
+  });
+  return levels;
 };
+
+/**
+ * @param {Array} items
+ * @param {StyleContextStack} styleContextStack
+ * @returns {boolean}
+ */
+const hasRTLMath = (items, styleContextStack) => items.some(item => src_StyleContextStack.getStyleProperty(item, styleContextStack, 'mathDirection', null) === 'rtl');
 
 /**
  * @param {Array} items inlines of one paragraph
@@ -32856,7 +30903,8 @@ const getLevels = (text, direction, isolates) => {
 const splitParagraph = (items, styleContextStack) => {
   const text = items.map(item => item.text).join('');
   const paragraphDirection = src_StyleContextStack.getStyleProperty({}, styleContextStack, 'direction', null);
-  const direction = getParagraphDirection(text, paragraphDirection);
+  const isNeutral = value => getTextDirection(value) === 'neutral';
+  let direction = getParagraphDirection(text, paragraphDirection);
 
   // parts of the paragraph with their own direction
   let isolates = [];
@@ -32880,12 +30928,42 @@ const splitParagraph = (items, styleContextStack) => {
       }
     }
   });
-  if (direction === 'ltr' && !containsRTL(text) && !isolates.some(isolate => isolate.direction === 'rtl')) {
+  const getItemIndex = position => {
+    let index = positions.findIndex(begin => begin > position);
+    return (index < 0 ? items.length : index) - 1;
+  };
+  // text without letters which has the property "direction", it is stronger than "mathDirection"
+  const chosenDirections = isolates.map(isolate => isNeutral(text.slice(isolate.begin, isolate.end)) ? isolate.direction : null);
+  const chosenParagraphDirection = paragraphDirection && isNeutral(text) ? paragraphDirection : null;
+  const getChosenDirection = position => {
+    const index = isolates.findIndex(isolate => isolate.begin <= position && isolate.end > position);
+    return index < 0 ? chosenParagraphDirection : chosenDirections[index];
+  };
+  const getMathDirection = position => {
+    const value = getChosenDirection(position) || src_StyleContextStack.getStyleProperty(items[getItemIndex(position)], styleContextStack, 'mathDirection', null);
+    return value === 'rtl' || value === 'ltr' ? value : null;
+  };
+  let numericParts = [];
+  if (hasRTLMath(items, styleContextStack) || /\p{Nd}/u.test(text) && (containsRTL(text) || isolates.length > 0)) {
+    numericParts = findNumericParts(text, getMathDirection, position => getChosenDirection(position) !== null).filter(part => isolates.every(isolate => part.end <= isolate.begin || part.begin >= isolate.end || part.begin >= isolate.begin && part.end <= isolate.end));
+  }
+  const sums = numericParts.filter(part => part.isSum && part.direction === 'rtl');
+  if (direction === 'ltr' && !containsRTL(text)) {
+    const isMathOnly = isNeutral(sums.reduceRight((value, sum) => value.slice(0, sum.begin) + value.slice(sum.end), text));
+    if (isMathOnly && sums.length > 0 && !paragraphDirection) {
+      direction = 'rtl';
+    } else if (!isMathOnly) {
+      // sentence in Latin script
+      numericParts = numericParts.filter(part => getChosenDirection(part.begin) === 'rtl');
+    }
+  }
+  if (direction === 'ltr' && !containsRTL(text) && !isolates.concat(numericParts).some(isolate => isolate.direction === 'rtl')) {
     return items;
   }
-  if (!paragraphDirection || getTextDirection(text) !== 'neutral') {
-    isolates = isolates.concat(findNumericParts(text).filter(part => !isolates.some(isolate => part.begin < isolate.end && part.end > isolate.begin)));
-  }
+  isolates = isolates.concat(numericParts.map(part => ({
+    ...part,
+    isNumeric: true
+  })));
   const levels = getLevels(text, direction, isolates);
   const result = [];
   items.forEach((item, index) => {
@@ -32921,7 +30999,7 @@ const splitParagraph = (items, styleContextStack) => {
  * @returns {Array}
  */
 function splitByDirection(items, styleContextStack) {
-  const hasDirection = items.some(item => containsRTL(item.text) || src_StyleContextStack.getStyleProperty(item, styleContextStack, 'direction', null) === 'rtl');
+  const hasDirection = hasRTLMath(items, styleContextStack) || items.some(item => containsRTL(item.text) || src_StyleContextStack.getStyleProperty(item, styleContextStack, 'direction', null) === 'rtl');
   if (!hasDirection) {
     return items;
   }
@@ -33230,13 +31308,18 @@ class TextInlines {
         // font size reduction taken from here: https://en.wikipedia.org/wiki/Subscript_and_superscript#Desktop_publishing
         item.fontSize *= 0.58;
       }
-      let lineHeight = src_StyleContextStack.getStyleProperty(item, styleContextStack, 'lineHeight', 1);
+      let lineHeight = src_StyleContextStack.getStyleProperty(item, styleContextStack, 'lineHeight', null);
+      let naturalHeight = item.font.lineHeight(item.fontSize);
       item.width = this.widthOfText(item.text, item);
-      if (item._bidi && item._bidi.isJoined) {
-        // next part of the word follows
-        item.width += item.characterSpacing || 0;
+      if (lineHeight !== null && src_StyleContextStack.getStyleProperty(item, styleContextStack, 'lineHeightMode', 'fontHeight') === 'css') {
+        // same as CSS: the line box is `lineHeight * fontSize` high and the height of the
+        // font (ascender + descender) is centered in it (half-leading above and below)
+        item.height = item.fontSize * lineHeight;
+        item.naturalHeight = naturalHeight;
+        item.baseline = item.font.ascender / 1000 * item.fontSize + (item.height - naturalHeight) / 2;
+      } else {
+        item.height = naturalHeight * (lineHeight === null ? 1 : lineHeight);
       }
-      item.height = item.font.lineHeight(item.fontSize) * lineHeight;
       if (!item.leadingCut) {
         item.leadingCut = 0;
       }
@@ -33278,7 +31361,12 @@ class TextInlines {
    * @returns {number}
    */
   widthOfText(text, inline) {
-    return inline.font.widthOfString(text, inline.fontSize, inline.fontFeatures) + (inline.characterSpacing || 0) * (text.length - 1);
+    let width = inline.font.widthOfString(text, inline.fontSize, inline.fontFeatures);
+    if (inline.characterSpacing) {
+      // Include spacing after the last character to keep adjacent inlines spaced.
+      width += inline.characterSpacing * Array.from(text).length;
+    }
+    return width;
   }
 
   /**
@@ -33295,10 +31383,11 @@ class TextInlines {
     let fontFeatures = src_StyleContextStack.getStyleProperty({}, styleContextStack, 'fontFeatures', null);
     let bold = src_StyleContextStack.getStyleProperty({}, styleContextStack, 'bold', false);
     let italics = src_StyleContextStack.getStyleProperty({}, styleContextStack, 'italics', false);
-    let lineHeight = src_StyleContextStack.getStyleProperty({}, styleContextStack, 'lineHeight', 1);
+    let lineHeightStyle = src_StyleContextStack.getStyleProperty({}, styleContextStack, 'lineHeight', null);
+    let lineHeight = lineHeightStyle === null ? 1 : lineHeightStyle;
     let characterSpacing = src_StyleContextStack.getStyleProperty({}, styleContextStack, 'characterSpacing', 0);
     let font = this.pdfDocument.provideFont(fontName, bold, italics);
-    return {
+    let size = {
       width: this.widthOfText(text, {
         font: font,
         fontSize: fontSize,
@@ -33311,6 +31400,11 @@ class TextInlines {
       ascender: font.ascender / 1000 * fontSize,
       descender: font.descender / 1000 * fontSize
     };
+    if (lineHeightStyle !== null && src_StyleContextStack.getStyleProperty({}, styleContextStack, 'lineHeightMode', 'fontHeight') === 'css') {
+      // distance the baseline is moved down by the half-leading (see measure)
+      size.baselineOffset = (fontSize * lineHeight - font.lineHeight(fontSize)) / 2;
+    }
+    return size;
   }
 
   /**
@@ -33342,7 +31436,7 @@ function buildColumnWidths(columns, availableWidth, offsetTotal = 0, tableNode) 
   let starMaxMax = 0;
   let fixedColumns = [];
   let initial_availableWidth = availableWidth;
-  columns.forEach(column => {
+  columns.forEach((column, colIndex) => {
     if (isAutoColumn(column)) {
       autoColumns.push(column);
       autoMin += column._minWidth;
@@ -33352,12 +31446,19 @@ function buildColumnWidths(columns, availableWidth, offsetTotal = 0, tableNode) 
       starMaxMin = Math.max(starMaxMin, column._minWidth);
       starMaxMax = Math.max(starMaxMax, column._maxWidth);
     } else {
-      fixedColumns.push(column);
+      fixedColumns.push({
+        column,
+        colIndex
+      });
     }
   });
-  fixedColumns.forEach((col, colIndex) => {
+  fixedColumns.forEach(({
+    column: col,
+    colIndex
+  }) => {
+    let width = col.width;
     // width specified as %
-    if (isString(col.width) && /\d+%/.test(col.width)) {
+    if (isPercentageColumn(col)) {
       // In tables we have to take into consideration the reserved width for paddings and borders
       let reservedWidth = 0;
       if (tableNode) {
@@ -33368,7 +31469,7 @@ function buildColumnWidths(columns, availableWidth, offsetTotal = 0, tableNode) 
         if (colIndex === 0) {
           // first column assumes whole borderLeft and half of border right
           reservedWidth = paddingLeft + paddingRight + borderLeft + borderRight / 2;
-        } else if (colIndex === fixedColumns.length - 1) {
+        } else if (colIndex === columns.length - 1) {
           // last column assumes whole borderRight and half of border left
           reservedWidth = paddingLeft + paddingRight + borderLeft / 2 + borderRight;
         } else {
@@ -33377,12 +31478,12 @@ function buildColumnWidths(columns, availableWidth, offsetTotal = 0, tableNode) 
         }
       }
       const totalAvailableWidth = initial_availableWidth + offsetTotal;
-      col.width = parseFloat(col.width) * totalAvailableWidth / 100 - reservedWidth;
+      width = parseFloat(col.width) * totalAvailableWidth / 100 - reservedWidth;
     }
-    if (col.width < col._minWidth && col.elasticWidth) {
+    if (width < col._minWidth && col.elasticWidth) {
       col._calcWidth = col._minWidth;
     } else {
-      col._calcWidth = col.width;
+      col._calcWidth = width;
     }
     availableWidth -= col._calcWidth;
   });
@@ -33434,6 +31535,9 @@ function isAutoColumn(column) {
 function isStarColumn(column) {
   return column.width === null || column.width === undefined || column.width === '*' || column.width === 'star';
 }
+function isPercentageColumn(column) {
+  return isString(column.width) && /\d+%/.test(column.width);
+}
 
 //TODO: refactor and reuse in measureTable
 function measureMinMax(columns) {
@@ -33452,7 +31556,7 @@ function measureMinMax(columns) {
       maxStar.min = Math.max(maxStar.min, c._minWidth);
       maxStar.max = Math.max(maxStar.max, c._maxWidth);
       starCount++;
-    } else if (isAutoColumn(c)) {
+    } else if (isAutoColumn(c) || isPercentageColumn(c)) {
       result.min += c._minWidth;
       result.max += c._maxWidth;
     } else {
@@ -33474,7 +31578,8 @@ function measureMinMax(columns) {
   buildColumnWidths: buildColumnWidths,
   measureMinMax: measureMinMax,
   isAutoColumn: isAutoColumn,
-  isStarColumn: isStarColumn
+  isStarColumn: isStarColumn,
+  isPercentageColumn: isPercentageColumn
 });
 ;// ./src/tableLayouts.js
 /*eslint no-unused-vars: ["error", {"args": "none"}]*/
@@ -33589,6 +31694,10 @@ function pack(...args) {
 }
 function offsetVector(vector, x, y) {
   switch (vector.type) {
+    case 'path':
+      vector.x = (vector.x || 0) + x;
+      vector.y = (vector.y || 0) + y;
+      break;
     case 'ellipse':
     case 'rect':
       vector.x += x;
@@ -34333,7 +32442,90 @@ function qrEnc_measure(node) {
 /* harmony default export */ const qrEnc = ({
   measure: qrEnc_measure
 });
+;// ./src/PathMeasure.js
+
+class PathMeasure {
+  constructor() {
+    this.x = this.y = this.startX = this.startY = 0;
+    this.width = this.height = -Infinity;
+  }
+  moveTo(x, y) {
+    this.x = this.startX = x;
+    this.y = this.startY = y;
+    return this;
+  }
+  lineTo(x, y) {
+    this.width = Math.max(this.width, this.x, x);
+    this.height = Math.max(this.height, this.y, y);
+    this.x = x;
+    this.y = y;
+    return this;
+  }
+  closePath() {
+    this.x = this.startX;
+    this.y = this.startY;
+    return this;
+  }
+  bezierCurveTo(x1, y1, x2, y2, x, y) {
+    this.width = Math.max(this.width, cubicMax(this.x, x1, x2, x));
+    this.height = Math.max(this.height, cubicMax(this.y, y1, y2, y));
+    return this.lineTo(x, y);
+  }
+}
+
+/**
+ * @param {number} p0
+ * @param {number} p1
+ * @param {number} p2
+ * @param {number} p3
+ * @returns {number}
+ */
+function cubicMax(p0, p1, p2, p3) {
+  // The extrema of a cubic Bezier curve are the roots of its derivative.
+  const a = -p0 + 3 * p1 - 3 * p2 + p3;
+  const b = 2 * (p0 - 2 * p1 + p2);
+  const c = p1 - p0;
+  let roots = [];
+  if (a === 0) {
+    if (b !== 0) {
+      roots.push(-c / b);
+    }
+  } else {
+    const discriminant = b * b - 4 * a * c;
+    if (discriminant >= 0) {
+      const sqrt = Math.sqrt(discriminant);
+      // Avoid subtracting nearly equal numbers when PDFKit converts a quadratic to a cubic.
+      const q = -0.5 * (b + (b < 0 ? -sqrt : sqrt));
+      roots.push(q / a);
+      if (q !== 0) {
+        roots.push(c / q);
+      }
+    }
+  }
+  let max = Math.max(p0, p3);
+  for (const t of roots) {
+    if (t > 0 && t < 1) {
+      const s = 1 - t;
+      max = Math.max(max, s * s * s * p0 + 3 * s * s * t * p1 + 3 * s * t * t * p2 + t * t * t * p3);
+    }
+  }
+  return max;
+}
+
+/**
+ * @param {string} path
+ * @returns {object}
+ */
+function measurePath(path) {
+  const measure = new PathMeasure();
+  pdfkit_browser_PDFDocument.prototype.path.call(measure, path);
+  return {
+    width: measure.width === -Infinity ? 0 : measure.width,
+    height: measure.height === -Infinity ? 0 : measure.height
+  };
+}
 ;// ./src/DocMeasure.js
+
 
 
 
@@ -34355,7 +32547,6 @@ class DocMeasure {
     this.styleStack = new src_StyleContextStack(styleDictionary, defaultStyle);
     this.svgMeasure = svgMeasure;
     this.tableLayouts = tableLayouts;
-    this.autoImageIndex = 1;
   }
 
   /**
@@ -34423,9 +32614,11 @@ class DocMeasure {
       node._width = node._minWidth = node._maxWidth = node.cover.width;
       node._height = node._minHeight = node._maxHeight = node.cover.height;
     } else {
+      let nodeWidth = isNumber(node.width) ? node.width : undefined;
+      let nodeHeight = isNumber(node.height) ? node.height : undefined;
       let ratio = dimensions.width / dimensions.height;
-      node._width = node._minWidth = node._maxWidth = node.width || (node.height ? node.height * ratio : dimensions.width);
-      node._height = node.height || (node.width ? node.width / ratio : dimensions.height);
+      node._width = node._minWidth = node._maxWidth = nodeWidth || (nodeHeight ? nodeHeight * ratio : dimensions.width);
+      node._height = nodeHeight || (nodeWidth ? nodeWidth / ratio : dimensions.height);
       if (isNumber(node.maxWidth) && node.maxWidth < node._width) {
         node._width = node._minWidth = node._maxWidth = node.maxWidth;
         node._height = node._width * dimensions.height / dimensions.width;
@@ -34445,16 +32638,7 @@ class DocMeasure {
     }
     node._alignment = this.styleStack.getProperty('alignment');
   }
-  convertIfBase64Image(node) {
-    if (/^data:image\/(jpeg|jpg|png);base64,/.test(node.image)) {
-      // base64 image
-      let label = `$$pdfmake$$${this.autoImageIndex++}`;
-      this.pdfDocument.images[label] = node.image;
-      node.image = label;
-    }
-  }
   measureImage(node) {
-    this.convertIfBase64Image(node);
     let image = this.pdfDocument.provideImage(node.image);
     let imageSize = {
       width: image.width,
@@ -34474,7 +32658,7 @@ class DocMeasure {
   measureSVG(node) {
     let dimensions = this.svgMeasure.measureSVG(node.svg);
     this.measureImageWithDimensions(node, dimensions);
-    node.font = this.styleStack.getProperty('font');
+    node._font = this.styleStack.getProperty('font');
 
     // SVG requires a defined width and height
     if (!isNumber(node._width) && !isNumber(node._height)) {
@@ -34511,14 +32695,15 @@ class DocMeasure {
     if (node.toc.title) {
       node.toc.title = this.measureNode(node.toc.title);
     }
-    if (node.toc._items.length > 0) {
+    if (!node.toc._table && node.toc._items.length > 0) {
       let body = [];
       let textStyle = node.toc.textStyle || {};
       let numberStyle = node.toc.numberStyle || textStyle;
       let textMargin = node.toc.textMargin || [0, 0, 0, 0];
       if (node.toc.sortBy === 'title') {
+        const getTitle = item => Array.isArray(item.text) ? item.text.map(getTitle).join('') : item.text;
         node.toc._items.sort((a, b) => {
-          return a._textNodeRef.text.localeCompare(b._textNodeRef.text, node.toc.sortLocale);
+          return getTitle(a._textNodeRef).localeCompare(getTitle(b._textNodeRef), node.toc.sortLocale);
         });
       }
       const isRTL = this.styleStack.getProperty('rtl') ?? isListRTL(node.toc._items.map(item => item._textNodeRef));
@@ -34543,6 +32728,9 @@ class DocMeasure {
           margin: [0, lineMargin[1], 0, lineMargin[3]]
         }];
         body.push(isRTL ? row.reverse() : row);
+        if (node.toc.outlines) {
+          item._textNodeRef.outline = item._textNodeRef.outline || true;
+        }
       }
       node.toc._table = {
         table: {
@@ -34552,6 +32740,8 @@ class DocMeasure {
         },
         layout: 'noBorders'
       };
+    }
+    if (node.toc._table) {
       node.toc._table = this.measureNode(node.toc._table);
     }
     return node;
@@ -34577,7 +32767,7 @@ class DocMeasure {
       return {
         canvas: [{
           x: radius,
-          y: gapSize.height / gapSize.lineHeight + gapSize.descender - gapSize.fontSize / 3,
+          y: gapSize.height / gapSize.lineHeight + gapSize.descender + (gapSize.baselineOffset || 0) - gapSize.fontSize / 3,
           r1: radius,
           r2: radius,
           type: 'ellipse',
@@ -34591,7 +32781,7 @@ class DocMeasure {
       return {
         canvas: [{
           x: 0,
-          y: gapSize.height / gapSize.lineHeight + gapSize.descender - gapSize.fontSize / 3 - size / 2,
+          y: gapSize.height / gapSize.lineHeight + gapSize.descender + (gapSize.baselineOffset || 0) - gapSize.fontSize / 3 - size / 2,
           h: size,
           w: size,
           type: 'rect',
@@ -34605,7 +32795,7 @@ class DocMeasure {
       return {
         canvas: [{
           x: radius,
-          y: gapSize.height / gapSize.lineHeight + gapSize.descender - gapSize.fontSize / 3,
+          y: gapSize.height / gapSize.lineHeight + gapSize.descender + (gapSize.baselineOffset || 0) - gapSize.fontSize / 3,
           r1: radius,
           r2: radius,
           type: 'ellipse',
@@ -34617,17 +32807,17 @@ class DocMeasure {
     let color = src_StyleContextStack.getStyleProperty(item, styleStack, 'markerColor', undefined) || styleStack.getProperty('color') || 'black';
     switch (type) {
       case 'circle':
-        marker = buildCircle(gapSize, color);
+        marker = this.measureCanvas(buildCircle(gapSize, color));
         break;
       case 'square':
-        marker = buildSquare(gapSize, color);
+        marker = this.measureCanvas(buildSquare(gapSize, color));
         break;
       case 'none':
         marker = {};
         break;
       case 'disc':
       default:
-        marker = buildDisc(gapSize, color);
+        marker = this.measureCanvas(buildDisc(gapSize, color));
         break;
     }
     marker._minWidth = marker._maxWidth = gapSize.width;
@@ -34732,7 +32922,8 @@ class DocMeasure {
     let markerColor = src_StyleContextStack.getStyleProperty(item, styleStack, 'markerColor', undefined) || styleStack.getProperty('color') || 'black';
     let textArray = {
       text: counterText,
-      color: markerColor
+      color: markerColor,
+      noWrap: true // the marker is laid out as a single inline
     };
     const isArabicMarker = containsArabic(counterText);
     if (isArabicMarker) {
@@ -34787,7 +32978,10 @@ class DocMeasure {
     for (let i = 0, l = items.length; i < l; i++) {
       let item = items[i] = this.measureNode(items[i]);
       if (!item.ol && !item.ul) {
-        item.listMarker = this.buildUnorderedMarker(item, style, node._gapSize, item.listType || node.type);
+        let pushes = this.styleStack.autopush(item);
+        let item_gap_size = this.gapSizeForList();
+        this.styleStack.pop(pushes);
+        item.listMarker = this.buildUnorderedMarker(item, style, item_gap_size, item.listType || node.type);
       }
       node._minWidth = Math.max(node._minWidth, items[i]._minWidth + node._gapSize.width);
       node._maxWidth = Math.max(node._maxWidth, items[i]._maxWidth + node._gapSize.width);
@@ -34802,7 +32996,7 @@ class DocMeasure {
     node.separator = node.separator || '.';
     node.reversed = node.reversed || false;
     if (!isNumber(node.start)) {
-      node.start = node.reversed ? items.length : 1;
+      node.start = node.reversed ? items.filter(item => !item.ol && !item.ul).length : 1;
     }
     node._gapSize = this.gapSizeForList();
     node._minWidth = 0;
@@ -34896,16 +33090,30 @@ class DocMeasure {
         }
       }
     }
+    let widths = node.table.widths;
+    let preserveAutoWidths = colSpans.some(span => span.span === widths.length) && widths.some(columnCalculator.isStarColumn) && widths.some(columnCalculator.isAutoColumn);
+    let widthsBeforeSpans = preserveAutoWidths ? widths.map(({
+      _minWidth,
+      _maxWidth
+    }) => ({
+      _minWidth,
+      _maxWidth
+    })) : null;
     extendWidthsForColSpans();
-    let measures = columnCalculator.measureMinMax(node.table.widths);
+    let measures = columnCalculator.measureMinMax(widths);
     node._minWidth = measures.min + node._offsets.total;
     node._maxWidth = measures.max + node._offsets.total;
+    if (widthsBeforeSpans) {
+      // Keep the width requested from parent containers while adjusting the rendered column widths.
+      widths.forEach((width, index) => Object.assign(width, widthsBeforeSpans[index]));
+      extendWidthsForColSpans(true);
+    }
     return node;
     function measureCb(_this, data) {
       return () => {
         if (variableType_isObject(data)) {
-          data.fillColor = _this.styleStack.getProperty('fillColor');
-          data.fillOpacity = _this.styleStack.getProperty('fillOpacity');
+          data._fillColor = _this.styleStack.getProperty('fillColor');
+          data._fillOpacity = _this.styleStack.getProperty('fillOpacity');
         }
         return _this.measureNode(data);
       };
@@ -34933,24 +33141,26 @@ class DocMeasure {
         offsets: offsets
       };
     }
-    function extendWidthsForColSpans() {
-      let q;
-      let j;
-      for (let i = 0, l = colSpans.length; i < l; i++) {
-        let span = colSpans[i];
+    function extendWidthsForColSpans(ignoreFullSpanMaxWidth = false) {
+      for (let span of colSpans) {
         let currentMinMax = getMinMax(span.col, span.span, node._offsets);
         let minDifference = span.minWidth - currentMinMax.minWidth;
         let maxDifference = span.maxWidth - currentMinMax.maxWidth;
+        let ignoreMaxWidth = ignoreFullSpanMaxWidth && span.span === widths.length;
         if (minDifference > 0) {
-          q = minDifference / span.span;
-          for (j = 0; j < span.span; j++) {
-            node.table.widths[span.col + j]._minWidth += q;
+          let increase = minDifference / span.span;
+          for (let j = 0; j < span.span; j++) {
+            let width = widths[span.col + j];
+            width._minWidth += increase;
+            if (ignoreMaxWidth) {
+              width._maxWidth = Math.max(width._maxWidth, width._minWidth);
+            }
           }
         }
-        if (maxDifference > 0) {
-          q = maxDifference / span.span;
-          for (j = 0; j < span.span; j++) {
-            node.table.widths[span.col + j]._maxWidth += q;
+        if (!ignoreMaxWidth && maxDifference > 0) {
+          let increase = maxDifference / span.span;
+          for (let j = 0; j < span.span; j++) {
+            widths[span.col + j]._maxWidth += increase;
           }
         }
       }
@@ -34961,8 +33171,9 @@ class DocMeasure {
         maxWidth: 0
       };
       for (let i = 0; i < span; i++) {
-        result.minWidth += node.table.widths[col + i]._minWidth + (i ? offsets.offsets[col + i] : 0);
-        result.maxWidth += node.table.widths[col + i]._maxWidth + (i ? offsets.offsets[col + i] : 0);
+        let offset = i ? offsets.offsets[col + i] : 0;
+        result.minWidth += widths[col + i]._minWidth + offset;
+        result.maxWidth += widths[col + i]._maxWidth + offset;
       }
       return result;
     }
@@ -34982,8 +33193,8 @@ class DocMeasure {
           _span: true,
           _minWidth: 0,
           _maxWidth: 0,
-          fillColor: table.body[row][col].fillColor,
-          fillOpacity: table.body[row][col].fillOpacity
+          _fillColor: table.body[row][col]._fillColor,
+          _fillOpacity: table.body[row][col]._fillOpacity
         };
       }
     }
@@ -35010,22 +33221,37 @@ class DocMeasure {
   measureCanvas(node) {
     let w = 0;
     let h = 0;
+    let bounds;
     for (let i = 0, l = node.canvas.length; i < l; i++) {
       let vector = node.canvas[i];
       switch (vector.type) {
+        case 'path':
+          bounds = measurePath(vector.d);
+          vector._height = bounds.height;
+          w = Math.max(w, bounds.width + (vector.x || 0));
+          h = Math.max(h, bounds.height + (vector.y || 0));
+          break;
         case 'ellipse':
+          vector._height = vector.r2;
           w = Math.max(w, vector.x + vector.r1);
           h = Math.max(h, vector.y + vector.r2);
           break;
         case 'rect':
+          vector._height = vector.h;
           w = Math.max(w, vector.x + vector.w);
           h = Math.max(h, vector.y + vector.h);
           break;
         case 'line':
+          vector.getHeight = function () {
+            return Math.max(this.y1, this.y2);
+          };
           w = Math.max(w, vector.x1, vector.x2);
           h = Math.max(h, vector.y1, vector.y2);
           break;
         case 'polyline':
+          vector.getHeight = function () {
+            return this.points.reduce((maxY, point) => Math.max(maxY, point.y), 0);
+          };
           for (let i2 = 0, l2 = vector.points.length; i2 < l2; i2++) {
             w = Math.max(w, vector.points[i2].x);
             h = Math.max(h, vector.points[i2].y);
@@ -35069,10 +33295,12 @@ class DocumentContext extends events.EventEmitter {
     this.availableWidth = undefined;
     this.availableHeight = undefined;
     this.page = -1;
+    this.activeMarginLeft = 0;
+    this.activeMarginRight = 0;
     this.snapshots = [];
     this.backgroundLength = [];
   }
-  beginColumnGroup(marginXTopParent, bottomByPage = {}) {
+  beginColumnGroup(marginXTopParent, bottomByPage = {}, snakingColumns = false, columnGap = 0, columnWidths = null) {
     this.snapshots.push({
       x: this.x,
       y: this.y,
@@ -35087,7 +33315,13 @@ class DocumentContext extends events.EventEmitter {
         availableWidth: this.availableWidth,
         page: this.page
       },
-      lastColumnWidth: this.lastColumnWidth
+      lastColumnWidth: this.lastColumnWidth,
+      snakingColumns: snakingColumns,
+      activeMarginLeft: this.activeMarginLeft,
+      activeMarginRight: this.activeMarginRight,
+      columnOffset: this.pageMargins ? this.x - this.pageMargins.left : 0,
+      gap: columnGap,
+      columnWidths: columnWidths
     });
     this.lastColumnWidth = 0;
     if (marginXTopParent) {
@@ -35096,18 +33330,75 @@ class DocumentContext extends events.EventEmitter {
   }
   updateBottomByPage() {
     const lastSnapshot = this.snapshots[this.snapshots.length - 1];
+    if (!lastSnapshot) {
+      return;
+    }
     const lastPage = this.page;
     let previousBottom = -Number.MIN_VALUE;
-    if (lastSnapshot.bottomByPage[lastPage]) {
+    if (lastSnapshot.bottomByPage && lastSnapshot.bottomByPage[lastPage]) {
       previousBottom = lastSnapshot.bottomByPage[lastPage];
     }
-    lastSnapshot.bottomByPage[lastPage] = Math.max(previousBottom, this.y);
+    if (lastSnapshot.bottomByPage) {
+      lastSnapshot.bottomByPage[lastPage] = Math.max(previousBottom, this.y);
+    }
   }
   resetMarginXTopParent() {
     this.marginXTopParent = null;
   }
+
+  /**
+   * Find the most recent (deepest) snaking column group snapshot.
+   * @returns {object|null}
+   */
+  getSnakingSnapshot() {
+    for (let i = this.snapshots.length - 1; i >= 0; i--) {
+      // Positioned content must not flow through its parent's columns.
+      if (this.snapshots[i].isDetachedBlock) {
+        break;
+      }
+      if (this.snapshots[i].snakingColumns) {
+        return this.snapshots[i];
+      }
+    }
+    return null;
+  }
+  inSnakingColumns() {
+    return !!this.getSnakingSnapshot();
+  }
+
+  /**
+   * Check if we're inside a nested non-snaking column group (e.g., a table row)
+   * within an outer snaking column group. This is used to prevent snaking-specific
+   * breaks inside table cells — the table's own page break mechanism should handle
+   * row breaks, and column breaks should happen between rows.
+   * @returns {boolean}
+   */
+  isInNestedNonSnakingGroup() {
+    for (let i = this.snapshots.length - 1; i >= 0; i--) {
+      let snap = this.snapshots[i];
+      if (snap.snakingColumns) {
+        return false; // Reached snaking snapshot without finding inner group
+      }
+      if (!snap.overflowed) {
+        return true; // Found non-snaking, non-overflowed inner group
+      }
+    }
+    return false;
+  }
   beginColumn(width, offset, endingCell) {
+    // Find the correct snapshot for this column group.
+    // When a snaking column break (moveToNextColumn) occurs during inner column
+    // processing, overflowed snapshots may sit above this column group's snapshot.
+    // We need to skip past those to find the one from our beginColumnGroup call.
     let saved = this.snapshots[this.snapshots.length - 1];
+    if (saved && saved.overflowed) {
+      for (let i = this.snapshots.length - 1; i >= 0; i--) {
+        if (!this.snapshots[i].overflowed) {
+          saved = this.snapshots[i];
+          break;
+        }
+      }
+    }
     this.calculateBottomMost(saved, endingCell);
     this.page = saved.page;
     this.x = this.x + this.lastColumnWidth + (offset || 0);
@@ -35115,6 +33406,10 @@ class DocumentContext extends events.EventEmitter {
     this.availableWidth = width; //saved.availableWidth - offset;
     this.availableHeight = saved.availableHeight;
     this.lastColumnWidth = width;
+    saved.columnStart = {
+      page: this.page,
+      itemsLength: this.getCurrentPage().items.length
+    };
   }
   calculateBottomMost(destContext, endingCell) {
     if (endingCell) {
@@ -35133,6 +33428,7 @@ class DocumentContext extends events.EventEmitter {
   }
   saveContextInEndingCell(endingCell) {
     endingCell._columnEndingContext = {
+      documentContext: this,
       page: this.page,
       x: this.x,
       y: this.y,
@@ -35141,16 +33437,54 @@ class DocumentContext extends events.EventEmitter {
       lastColumnWidth: this.lastColumnWidth
     };
   }
-  completeColumnGroup(height, endingCell) {
+  completeColumnGroup(height, endingCell, movedTop) {
     let saved = this.snapshots.pop();
+
+    // Track the maximum bottom position across all columns (including overflowed).
+    // Critical for snaking: content after columns must appear below the tallest column.
+    let maxBottomY = this.y;
+    let maxBottomPage = this.page;
+    let maxBottomAvailableHeight = this.availableHeight;
+    let overflowed = saved.overflowed;
+
+    // Pop overflowed snapshots created by moveToNextColumn (snaking columns).
+    // Merge their bottomMost values to find the true maximum.
+    while (saved && saved.overflowed) {
+      let bm = bottomMostContext({
+        page: maxBottomPage,
+        y: maxBottomY,
+        availableHeight: maxBottomAvailableHeight
+      }, saved.bottomMost || {});
+      maxBottomPage = bm.page;
+      maxBottomY = bm.y;
+      maxBottomAvailableHeight = bm.availableHeight;
+      saved = this.snapshots.pop();
+    }
+    if (!saved) {
+      return {};
+    }
+    if (overflowed) {
+      // Apply the max bottom from all overflowed columns to this base snapshot
+      if (maxBottomPage > saved.bottomMost.page || maxBottomPage === saved.bottomMost.page && maxBottomY > saved.bottomMost.y) {
+        saved.bottomMost = {
+          x: saved.x,
+          y: maxBottomY,
+          page: maxBottomPage,
+          availableHeight: maxBottomAvailableHeight,
+          availableWidth: saved.availableWidth
+        };
+      }
+    }
     this.calculateBottomMost(saved, endingCell);
     this.x = saved.x;
     let y = saved.bottomMost.y;
-    if (height) {
+    height = Number(height); // other values, for example '*', are not supported by rows
+    if (height > 0) {
+      const previousBottom = saved.bottomByPage[saved.page] ?? saved.y;
       if (saved.page === saved.bottomMost.page) {
-        if (saved.y + height > y) {
-          y = saved.y + height;
-        }
+        y = Math.max(y, saved.y + height);
+      } else if (movedTop !== undefined && previousBottom <= saved.y) {
+        y = Math.max(y, movedTop + height);
       } else {
         y += height;
       }
@@ -35170,7 +33504,148 @@ class DocumentContext extends events.EventEmitter {
     this.lastColumnWidth = saved.lastColumnWidth;
     return saved.bottomByPage;
   }
+
+  /**
+   * Move to the next column in a column group (snaking columns).
+   * Creates an overflowed snapshot to track that we've moved to the next column.
+   * @returns {object} Position info for the new column
+   */
+  moveToNextColumn() {
+    let prevY = this.y;
+    let snakingSnapshot = this.getSnakingSnapshot();
+    if (!snakingSnapshot) {
+      return {
+        prevY: prevY,
+        y: this.y
+      };
+    }
+
+    // Update snaking snapshot's bottomMost with current position BEFORE resetting.
+    // This captures where content reached in the current column (overflow point).
+    this.calculateBottomMost(snakingSnapshot, null);
+
+    // Calculate new X position: move right by current column width + gap
+    let overflowCount = 0;
+    for (let i = this.snapshots.length - 1; i >= 0; i--) {
+      if (this.snapshots[i].overflowed) {
+        overflowCount++;
+      } else {
+        break;
+      }
+    }
+    let currentColumnWidth = snakingSnapshot.columnWidths && snakingSnapshot.columnWidths[overflowCount] || this.lastColumnWidth || this.availableWidth;
+    let nextColumnWidth = snakingSnapshot.columnWidths && snakingSnapshot.columnWidths[overflowCount + 1] || currentColumnWidth;
+    let marginWidth = this.activeMarginLeft - (snakingSnapshot.activeMarginLeft || 0) + this.activeMarginRight - (snakingSnapshot.activeMarginRight || 0);
+    this.lastColumnWidth = nextColumnWidth;
+    let newX = this.x + (currentColumnWidth || 0) + (snakingSnapshot.gap || 0);
+    let newY = snakingSnapshot.y;
+    this.snapshots.push({
+      x: newX,
+      y: newY,
+      availableHeight: snakingSnapshot.availableHeight,
+      availableWidth: nextColumnWidth,
+      page: this.page,
+      overflowed: true,
+      bottomMost: {
+        x: newX,
+        y: newY,
+        availableHeight: snakingSnapshot.availableHeight,
+        availableWidth: nextColumnWidth,
+        page: this.page
+      },
+      lastColumnWidth: nextColumnWidth,
+      snakingColumns: true,
+      activeMarginLeft: snakingSnapshot.activeMarginLeft,
+      activeMarginRight: snakingSnapshot.activeMarginRight,
+      columnOffset: snakingSnapshot.columnOffset,
+      gap: snakingSnapshot.gap,
+      columnWidths: snakingSnapshot.columnWidths
+    });
+    this.x = newX;
+    this.y = newY;
+    this.availableHeight = snakingSnapshot.availableHeight;
+    this.availableWidth = nextColumnWidth - marginWidth;
+
+    // Sync non-overflowed inner snapshots (e.g. inner column groups for
+    // product/price rows) with the new snaking column position.
+    // Without this, inner beginColumn would read stale y/page/x values.
+    for (let i = this.snapshots.length - 2; i >= 0; i--) {
+      let snapshot = this.snapshots[i];
+      if (snapshot.overflowed || snapshot.snakingColumns) {
+        break; // Stop at first overflowed or snaking snapshot
+      }
+      snapshot.x = newX;
+      snapshot.y = newY;
+      snapshot.page = this.page;
+      snapshot.availableHeight = snakingSnapshot.availableHeight;
+      if (snapshot.bottomMost) {
+        snapshot.bottomMost.x = newX;
+        snapshot.bottomMost.y = newY;
+        snapshot.bottomMost.page = this.page;
+        snapshot.bottomMost.availableHeight = snakingSnapshot.availableHeight;
+      }
+    }
+    return {
+      prevY: prevY,
+      y: this.y
+    };
+  }
+
+  /**
+   * Reset snaking column state when moving to a new page.
+   * Clears overflowed snapshots, resets X to left margin, sets width to first column,
+   * and syncs all snapshots to new page coordinates.
+   */
+  resetSnakingColumnsForNewPage() {
+    let snakingSnapshot = this.getSnakingSnapshot();
+    if (!snakingSnapshot) {
+      return;
+    }
+    let pageTopY = this.pageMargins.top;
+    let pageInnerHeight = this.getCurrentPage().pageSize.height - this.pageMargins.top - this.pageMargins.bottom;
+
+    // When moving to new page, start at first column.
+    // Reset width to FIRST column width, not last column from previous page.
+    let firstColumnWidth = snakingSnapshot.columnWidths ? snakingSnapshot.columnWidths[0] : this.lastColumnWidth || this.availableWidth;
+
+    // Clean up overflowed snapshots
+    while (this.snapshots.length > 1 && this.snapshots[this.snapshots.length - 1].overflowed) {
+      this.snapshots.pop();
+    }
+
+    // Preserve margins opened inside the column group, including list indentation.
+    let columnX = this.pageMargins.left + (snakingSnapshot.columnOffset ?? (this.marginXTopParent ? this.marginXTopParent[0] : 0));
+    let marginLeft = this.activeMarginLeft - (snakingSnapshot.activeMarginLeft || 0);
+    let marginRight = this.activeMarginRight - (snakingSnapshot.activeMarginRight || 0);
+    this.x = columnX + marginLeft;
+    this.availableWidth = firstColumnWidth - marginLeft - marginRight;
+    this.lastColumnWidth = firstColumnWidth;
+
+    // Sync snapshots in this flow to the new page state, preserving detached parents.
+    // Inner non-snaking groups also need the new page coordinates.
+    // This ensures nested structures (like inner product/price columns)
+    // don't retain stale values that would cause layout corruption.
+    for (let i = this.snapshots.length - 1; i >= 0; i--) {
+      let snapshot = this.snapshots[i];
+      if (snapshot.isDetachedBlock) {
+        break;
+      }
+      let isSnakingSnapshot = !!snapshot.snakingColumns;
+      snapshot.x = columnX + (snapshot.activeMarginLeft || 0) - (snakingSnapshot.activeMarginLeft || 0);
+      snapshot.y = isSnakingSnapshot ? pageTopY : this.y;
+      snapshot.availableHeight = isSnakingSnapshot ? pageInnerHeight : this.availableHeight;
+      snapshot.page = this.page;
+      if (snapshot.bottomMost) {
+        snapshot.bottomMost.x = snapshot.x;
+        snapshot.bottomMost.y = isSnakingSnapshot ? pageTopY : this.y;
+        snapshot.bottomMost.availableHeight = isSnakingSnapshot ? pageInnerHeight : this.availableHeight;
+        snapshot.bottomMost.page = this.page;
+      }
+    }
+  }
   addMargin(left, right) {
+    this.activeMarginLeft += left;
+    this.activeMarginRight += right || 0;
     this.x += left;
     this.availableWidth -= left + (right || 0);
   }
@@ -35188,8 +33663,10 @@ class DocumentContext extends events.EventEmitter {
     } = this.pageSnapshot();
     pageCtx.availableWidth = this.getCurrentPage().pageSize.width - this.pageMargins.left - this.pageMargins.right;
     if (isSnapshot && this.marginXTopParent) {
-      pageCtx.availableWidth -= this.marginXTopParent[0];
-      pageCtx.availableWidth -= this.marginXTopParent[1];
+      // The outer column group also includes enclosing stack margins and list indents.
+      // Detached blocks do not save active margins.
+      pageCtx.availableWidth -= pageCtx.activeMarginLeft ?? this.marginXTopParent[0];
+      pageCtx.availableWidth -= pageCtx.activeMarginRight ?? this.marginXTopParent[1];
     }
   }
   pageSnapshot() {
@@ -35206,13 +33683,14 @@ class DocumentContext extends events.EventEmitter {
     }
   }
   moveTo(x, y) {
+    const context = this.absolutePositionContext || this;
     if (x !== undefined && x !== null) {
       this.x = x;
-      this.availableWidth = this.getCurrentPage().pageSize.width - this.x - this.pageMargins.right;
+      this.availableWidth = context.getCurrentPage().pageSize.width - this.x - context.pageMargins.right;
     }
     if (y !== undefined && y !== null) {
       this.y = y;
-      this.availableHeight = this.getCurrentPage().pageSize.height - this.y - this.pageMargins.bottom;
+      this.availableHeight = context.getCurrentPage().pageSize.height - this.y - context.pageMargins.bottom;
     }
   }
   moveToRelative(x, y) {
@@ -35225,6 +33703,8 @@ class DocumentContext extends events.EventEmitter {
   }
   beginDetachedBlock() {
     this.snapshots.push({
+      isDetachedBlock: true,
+      detachedBlock: this.detachedBlock,
       x: this.x,
       y: this.y,
       availableHeight: this.availableHeight,
@@ -35232,9 +33712,11 @@ class DocumentContext extends events.EventEmitter {
       page: this.page,
       lastColumnWidth: this.lastColumnWidth
     });
+    this.detachedBlock = {};
   }
   endDetachedBlock() {
     let saved = this.snapshots.pop();
+    this.detachedBlock = saved.detachedBlock;
     this.x = saved.x;
     this.y = saved.y;
     this.availableWidth = saved.availableWidth;
@@ -35284,7 +33766,9 @@ class DocumentContext extends events.EventEmitter {
     }
     let page = {
       items: [],
-      pageSize: pageSize,
+      pageSize: {
+        ...pageSize
+      },
       pageMargins: this.pageMargins,
       customProperties: customProperties
     };
@@ -35380,6 +33864,7 @@ class ElementWriter extends events.EventEmitter {
     super();
     this._context = context;
     this.contextStack = [];
+    this.verticalAlignmentStack = [];
   }
 
   /**
@@ -35393,13 +33878,15 @@ class ElementWriter extends events.EventEmitter {
     let context = this.context();
     let page = context.getCurrentPage();
     let position = this.getCurrentPositionOnPage();
-    if (context.availableHeight < height || !page) {
+
+    // A list marker is drawn on the baseline of a line that already fits.
+    if (!page || !line._isListMarker && context.availableHeight < height) {
       return false;
     }
     line.x = context.x + (line.x || 0);
     line.y = context.y + (line.y || 0);
     this.alignLine(line);
-    addPageItem(page, {
+    this.addPageItem(page, {
       type: 'line',
       item: line
     }, index);
@@ -35410,7 +33897,7 @@ class ElementWriter extends events.EventEmitter {
     return position;
   }
   alignLine(line) {
-    if (line.listMarker) {
+    if (line._isListMarker) {
       // position of the marker is calculated in processList
       return;
     }
@@ -35438,11 +33925,22 @@ class ElementWriter extends events.EventEmitter {
       line.x = (line.x || 0) + offset;
     }
     if (isJustified) {
-      let additionalSpacing = (width - lineWidth) / (line.inlines.length - 1);
+      // Whitespace trimmed from the line start is not a word gap (leadingCut includes -leadingIndent)
+      let firstInline = line.inlines[0];
+      let isFirstInlineTrimmed = line.leadingCut + (firstInline.leadingIndent || 0) > 0 && firstInline.text.trim() === '';
+      let hasGapAfter = i => !line.inlines[i].noNewLine && !(i === 0 && isFirstInlineTrimmed);
+      let gaps = 0;
+      for (let i = 0, l = line.inlines.length - 1; i < l; i++) {
+        if (hasGapAfter(i)) {
+          gaps++;
+        }
+      }
+      let additionalSpacing = gaps > 0 ? (width - lineWidth) / gaps : 0;
       for (let i = 1, l = line.inlines.length; i < l; i++) {
-        offset = i * additionalSpacing;
+        let justifyShift = hasGapAfter(i - 1) ? additionalSpacing : 0;
+        offset += justifyShift;
         line.inlines[i].x += offset;
-        line.inlines[i].justifyShift = additionalSpacing;
+        line.inlines[i].justifyShift = justifyShift;
       }
     }
   }
@@ -35459,7 +33957,7 @@ class ElementWriter extends events.EventEmitter {
     image.x = context.x + image._x;
     image.y = context.y;
     this.alignImage(image);
-    addPageItem(page, {
+    this.addPageItem(page, {
       type: 'image',
       item: image
     }, index);
@@ -35477,6 +33975,14 @@ class ElementWriter extends events.EventEmitter {
 
       return false;
     }
+    node = pack(node);
+    node.canvas = node.canvas.map(vector => {
+      let copy = pack(vector);
+      if (copy.type === 'polyline') {
+        copy.points = copy.points.map(point => pack(point));
+      }
+      return copy;
+    });
     this.alignCanvas(node);
     node.canvas.forEach(function (vector) {
       let position = this.addVector(vector, false, false, index);
@@ -35502,9 +34008,9 @@ class ElementWriter extends events.EventEmitter {
     image.x = context.x + image._x;
     image.y = context.y;
     this.alignImage(image);
-    addPageItem(page, {
+    this.addPageItem(page, {
       type: 'svg',
-      item: image
+      item: pack(image)
     }, index);
     context.moveDown(image._height);
     return position;
@@ -35543,7 +34049,7 @@ class ElementWriter extends events.EventEmitter {
     }
     attachment.x = context.x + attachment._x;
     attachment.y = context.y;
-    addPageItem(page, {
+    this.addPageItem(page, {
       type: 'attachment',
       item: attachment
     }, index);
@@ -35553,6 +34059,9 @@ class ElementWriter extends events.EventEmitter {
   alignImage(image) {
     let width = this.context().availableWidth;
     let imageWidth = image._minWidth;
+    if (image._margin) {
+      imageWidth -= image._margin[0] + image._margin[2];
+    }
     let offset = 0;
     switch (image._alignment) {
       case 'right':
@@ -35569,6 +34078,9 @@ class ElementWriter extends events.EventEmitter {
   alignCanvas(node) {
     let width = this.context().availableWidth;
     let canvasWidth = node._minWidth;
+    if (node._margin) {
+      canvasWidth -= node._margin[0] + node._margin[2];
+    }
     let offset = 0;
     switch (node._alignment) {
       case 'right':
@@ -35593,7 +34105,7 @@ class ElementWriter extends events.EventEmitter {
     let position = this.getCurrentPositionOnPage();
     if (page) {
       offsetVector(vector, ignoreContextX ? 0 : context.x, ignoreContextY ? 0 : context.y);
-      addPageItem(page, {
+      this.addPageItem(page, {
         type: 'vector',
         item: vector
       }, index);
@@ -35603,7 +34115,7 @@ class ElementWriter extends events.EventEmitter {
   beginClip(width, height) {
     let ctx = this.context();
     let page = ctx.getCurrentPage();
-    page.items.push({
+    this.addPageItem(page, {
       type: 'beginClip',
       item: {
         x: ctx.x,
@@ -35617,7 +34129,7 @@ class ElementWriter extends events.EventEmitter {
   endClip() {
     let ctx = this.context();
     let page = ctx.getCurrentPage();
-    page.items.push({
+    this.addPageItem(page, {
       type: 'endClip'
     });
     return true;
@@ -35630,7 +34142,11 @@ class ElementWriter extends events.EventEmitter {
         verticalAlignment: verticalAlignment
       }
     };
-    page.items.push(item);
+    this.addPageItem(page, item);
+    this.verticalAlignmentStack.push({
+      item: item,
+      page: page
+    });
     return item;
   }
   endVerticalAlignment(verticalAlignment) {
@@ -35641,8 +34157,52 @@ class ElementWriter extends events.EventEmitter {
         verticalAlignment: verticalAlignment
       }
     };
-    page.items.push(item);
+    this.addPageItem(page, item);
+    this.verticalAlignmentStack.pop();
     return item;
+  }
+
+  /**
+   * Continues the open vertical alignment block on the current page
+   *
+   * @param {object} beginItem
+   */
+  moveVerticalAlignment(beginItem) {
+    let page = this.context().getCurrentPage();
+    this.addPageItem(page, beginItem);
+    this.verticalAlignmentStack.find(({
+      item
+    }) => item === beginItem).page = page;
+  }
+
+  /**
+   * Returns the begin item of the innermost vertical alignment block
+   * if it is still open and was started on the current page.
+   *
+   * @returns {object|null}
+   */
+  getOpenVerticalAlignment() {
+    let verticalAlignment = this.verticalAlignmentStack[this.verticalAlignmentStack.length - 1];
+    if (verticalAlignment && verticalAlignment.page === this.context().getCurrentPage()) {
+      return verticalAlignment.item;
+    }
+    return null;
+  }
+
+  /**
+   * Returns the index on the current page where cell backgrounds are inserted.
+   * Inside an open vertical alignment block, backgrounds are inserted right after
+   * its begin item, so they are moved together with the aligned content.
+   *
+   * @returns {number}
+   */
+  getBackgroundInsertIndex() {
+    let ctx = this.context();
+    let verticalAlignment = this.getOpenVerticalAlignment();
+    if (verticalAlignment) {
+      return ctx.getCurrentPage().items.indexOf(verticalAlignment) + 1;
+    }
+    return ctx.backgroundLength[ctx.page];
   }
   addFragment(block, useBlockXOffset, useBlockYOffset, dontUpdateContextPosition) {
     let ctx = this.context();
@@ -35650,52 +34210,80 @@ class ElementWriter extends events.EventEmitter {
     if (!useBlockXOffset && block.height > ctx.availableHeight) {
       return false;
     }
+
+    // Positions are shared by leaf nodes and their containers. Update each
+    // recorded position once, after the fragment has found its destination.
+    (block.positions || []).forEach(position => {
+      let left = position.left + (position._isAbsolutePosition ? 0 : useBlockXOffset ? block.xOffset || 0 : ctx.x);
+      let top = position.top + (position._isAbsolutePosition ? 0 : useBlockYOffset ? block.yOffset || 0 : ctx.y);
+      let pagePosition = ctx.getCurrentPosition();
+      Object.assign(position, pagePosition, {
+        left,
+        top,
+        horizontalRatio: (left - ctx.pageMargins.left) / pagePosition.pageInnerWidth,
+        verticalRatio: (top - ctx.pageMargins.top) / pagePosition.pageInnerHeight
+      });
+      if (ctx.isAbsolutePosition) {
+        position._isAbsolutePosition = true;
+      }
+      if (this.contextStack.length > 0) {
+        page.positions = page.positions || [];
+        page.positions.push(position);
+      }
+    });
+    let unbreakableFillsInserted = 0;
     block.items.forEach(item => {
+      const xOffset = item._isAbsolutePosition ? 0 : useBlockXOffset ? block.xOffset || 0 : ctx.x;
+      const yOffset = item._isAbsolutePosition ? 0 : useBlockYOffset ? block.yOffset || 0 : ctx.y;
       switch (item.type) {
         case 'line':
           var l = item.item.clone();
-          if (l._node) {
-            l._node.positions[0].pageNumber = ctx.page + 1;
-          }
-          l.x = (l.x || 0) + (useBlockXOffset ? block.xOffset || 0 : ctx.x);
-          l.y = (l.y || 0) + (useBlockYOffset ? block.yOffset || 0 : ctx.y);
-          page.items.push({
+          l.x = (l.x || 0) + xOffset;
+          l.y = (l.y || 0) + yOffset;
+          this.addPageItem(page, {
             type: 'line',
             item: l
-          });
+          }, undefined, item._isAbsolutePosition || ctx.isAbsolutePosition);
           break;
         case 'vector':
           var v = pack(item.item);
-          offsetVector(v, useBlockXOffset ? block.xOffset || 0 : ctx.x, useBlockYOffset ? block.yOffset || 0 : ctx.y);
+          if (v.type === 'polyline') {
+            v.points = v.points.map(point => pack(point));
+          }
+          offsetVector(v, xOffset, yOffset);
           if (v._isFillColorFromUnbreakable) {
             // If the item is a fillColor from an unbreakable block
             // We have to add it at the beginning of the items body array of the page
+            // (or of the open vertical alignment block, see getBackgroundInsertIndex),
+            // after the fills already inserted from this block so that they keep their draw order
             delete v._isFillColorFromUnbreakable;
-            const endOfBackgroundItemsIndex = ctx.backgroundLength[ctx.page];
-            page.items.splice(endOfBackgroundItemsIndex, 0, {
+            const endOfBackgroundItemsIndex = this.getBackgroundInsertIndex() + unbreakableFillsInserted;
+            unbreakableFillsInserted++;
+            this.addPageItem(page, {
               type: 'vector',
               item: v
-            });
+            }, endOfBackgroundItemsIndex, item._isAbsolutePosition || ctx.isAbsolutePosition);
           } else {
-            page.items.push({
+            this.addPageItem(page, {
               type: 'vector',
               item: v
-            });
+            }, undefined, item._isAbsolutePosition || ctx.isAbsolutePosition);
           }
           break;
         case 'image':
         case 'svg':
+        case 'attachment':
         case 'beginClip':
         case 'endClip':
         case 'beginVerticalAlignment':
         case 'endVerticalAlignment':
           var img = pack(item.item);
-          img.x = (img.x || 0) + (useBlockXOffset ? block.xOffset || 0 : ctx.x);
-          img.y = (img.y || 0) + (useBlockYOffset ? block.yOffset || 0 : ctx.y);
-          page.items.push({
+          img.x = (img.x || 0) + xOffset;
+          img.y = (img.y || 0) + yOffset;
+          this.addPageItem(page, {
             type: item.type,
             item: img
-          });
+          }, undefined, item._isAbsolutePosition || ctx.isAbsolutePosition);
           break;
       }
     });
@@ -35716,8 +34304,12 @@ class ElementWriter extends events.EventEmitter {
    * @param {number} height
    */
   pushContext(contextOrWidth, height) {
+    let absolutePositionContext;
     if (contextOrWidth === undefined) {
-      height = this.context().getCurrentPage().height - this.context().pageMargins.top - this.context().pageMargins.bottom;
+      // Ordinary fragments retain the page dimensions for absolute content.
+      // Explicitly sized contexts (headers, footers, backgrounds) keep their own.
+      absolutePositionContext = this.context().absolutePositionContext || this.context();
+      height = this.context().getCurrentPage().pageSize.height - this.context().pageMargins.top - this.context().pageMargins.bottom;
       contextOrWidth = this.context().availableWidth;
     }
     if (isNumber(contextOrWidth)) {
@@ -35732,6 +34324,9 @@ class ElementWriter extends events.EventEmitter {
         top: 0,
         bottom: 0
       });
+      contextOrWidth.absolutePositionContext = absolutePositionContext;
+      // Ordinary fragments remain in the same detached flow as their parent.
+      contextOrWidth.detachedBlock = absolutePositionContext ? this.context().detachedBlock : undefined;
     }
     this.contextStack.push(this.context());
     this._context = contextOrWidth;
@@ -35740,14 +34335,28 @@ class ElementWriter extends events.EventEmitter {
     this._context = this.contextStack.pop();
   }
   getCurrentPositionOnPage() {
-    return (this.contextStack[0] || this.context()).getCurrentPosition();
+    let context = this.context();
+    let position = context.getCurrentPosition();
+    if (context.isAbsolutePosition) {
+      position._isAbsolutePosition = true;
+    }
+    if (this.contextStack.length > 0) {
+      let page = context.getCurrentPage();
+      page.positions = page.positions || [];
+      page.positions.push(position);
+    }
+    return position;
   }
-}
-function addPageItem(page, item, index) {
-  if (index === null || index === undefined || index < 0 || index > page.items.length) {
-    page.items.push(item);
-  } else {
-    page.items.splice(index, 0, item);
+  addPageItem(page, item, index, isAbsolutePosition = this.context().isAbsolutePosition) {
+    // keep the flag on this occurrence, not on a reusable input node or vector
+    if (isAbsolutePosition) {
+      item._isAbsolutePosition = true;
+    }
+    if (index === null || index === undefined || index < 0 || index > page.items.length) {
+      page.items.push(item);
+    } else {
+      page.items.splice(index, 0, item);
+    }
   }
 }
 /* harmony default export */ const src_ElementWriter = (ElementWriter);
@@ -35873,6 +34482,40 @@ function normalizePageMargin(margin) {
   }
   return margin;
 }
+function calculatePageHeight(page, margins) {
+  function getItemHeight(item) {
+    if (typeof item.item.getHeight === 'function') {
+      return item.item.getHeight();
+    } else if (item.item._height !== undefined) {
+      return item.item._height;
+    } else if (item.type === 'vector') {
+      if (typeof item.item.y1 !== 'undefined') {
+        // table borders
+        return item.item.y1 > item.item.y2 ? item.item.y1 : item.item.y2;
+      } else {
+        // rectangles for table fills, overlay patterns, and QR codes
+        return item.item.h;
+      }
+    } else {
+      return 0;
+    }
+  }
+  function getBottomPosition(item) {
+    let top = item.item.y || 0;
+    let height = getItemHeight(item);
+    return top + height;
+  }
+  let fixedMargins = normalizePageMargin(margins || 40);
+  let height = fixedMargins.top;
+  page.items.forEach(item => {
+    let bottomPosition = getBottomPosition(item);
+    if (bottomPosition > height) {
+      height = bottomPosition;
+    }
+  });
+  height += fixedMargins.bottom;
+  return height;
+}
 ;// ./src/PageElementWriter.js
 
 
@@ -35889,9 +34532,12 @@ function normalizePageMargin(margin) {
 class PageElementWriter extends src_ElementWriter {
   /**
    * @param {DocumentContext} context
+   * @param {string} unbreakableOverflow
    */
-  constructor(context) {
+  constructor(context, unbreakableOverflow = 'allowBreak') {
     super(context);
+    this.unbreakableOverflow = unbreakableOverflow;
+    this.isAuxiliaryContext = false;
     this.transactionLevel = 0;
     this.repeatables = [];
   }
@@ -35929,10 +34575,14 @@ class PageElementWriter extends src_ElementWriter {
     return super.endVerticalAlignment(verticalAlignment);
   }
   addFragment(fragment, useBlockXOffset, useBlockYOffset, dontUpdateContextPosition) {
-    return this._fitOnPage(() => super.addFragment(fragment, useBlockXOffset, useBlockYOffset, dontUpdateContextPosition));
+    return this._fitOnPage(() => super.addFragment(fragment, useBlockXOffset, useBlockYOffset, dontUpdateContextPosition), true);
   }
-  moveToNextPage(pageOrientation) {
+  moveToNextPage(pageOrientation, updateContext) {
+    let snakingColumnGroup = updateContext && this.context().snapshots.filter(snapshot => snapshot.snakingColumns && !snapshot.overflowed).pop();
     let nextPage = this.context().moveToNextPage(pageOrientation);
+    if (updateContext) {
+      updateContext(this.context());
+    }
 
     // moveToNextPage is called multiple times for table, because is called for each column
     // and repeatables are inserted only in the first time. If columns are used, is needed
@@ -35940,11 +34590,19 @@ class PageElementWriter extends src_ElementWriter {
     this.repeatables.forEach(function (rep) {
       if (rep.insertedOnPages[this.context().page] === undefined) {
         rep.insertedOnPages[this.context().page] = true;
-        this.addFragment(rep, true);
+        // Ancestor headers keep their original X; only this group's headers move.
+        let useCurrentX = snakingColumnGroup && rep.snakingColumnGroup === snakingColumnGroup;
+        this.addFragment(rep, !useCurrentX);
       } else {
         this.context().moveDown(rep.height);
       }
     }, this);
+    if (snakingColumnGroup) {
+      // Every inner column starts below ancestor headers, which repeat only on pages.
+      const ancestorHeight = this.repeatables.reduce((height, rep) => height + (rep.snakingColumnGroup !== snakingColumnGroup ? rep.height : 0), 0);
+      snakingColumnGroup.y += ancestorHeight;
+      snakingColumnGroup.availableHeight -= ancestorHeight;
+    }
     this.emit('pageChanged', {
       prevPage: nextPage.prevPage,
       prevY: nextPage.prevY,
@@ -35963,6 +34621,7 @@ class PageElementWriter extends src_ElementWriter {
   }
   beginUnbreakableBlock(width, height) {
     if (this.transactionLevel++ === 0) {
+      this.isAuxiliaryContext = width !== undefined || height !== undefined;
       this.originalX = this.context().x;
       this.pushContext(width, height);
     }
@@ -35972,8 +34631,9 @@ class PageElementWriter extends src_ElementWriter {
       let unbreakableContext = this.context();
       this.popContext();
       let nbPages = unbreakableContext.pages.length;
+      let overflowed = nbPages > 1;
       if (nbPages > 0) {
-        // no support for multi-page unbreakableBlocks
+        // Commit a single fragment; oversized content is retried by the layout builder.
         let fragment = unbreakableContext.pages[0];
         fragment.xOffset = forcedX;
         fragment.yOffset = forcedY;
@@ -35995,9 +34655,29 @@ class PageElementWriter extends src_ElementWriter {
         if (forcedX !== undefined || forcedY !== undefined) {
           super.addFragment(fragment, true, true, true);
         } else {
-          this.addFragment(fragment);
+          // Repeatable headers can leave less space than the temporary context.
+          const context = this.context();
+          const pageCount = context.pages.length;
+          const added = this.addFragment(fragment);
+          if (!added && context.pages.length > pageCount) {
+            context.getCurrentPage().createdByFailedUnbreakableBlock = true;
+          }
+          overflowed = !added || overflowed;
         }
       }
+
+      // Report oversized content so the layout can be retried with page breaks enabled.
+      const needsBreak = overflowed && forcedX === undefined && forcedY === undefined;
+      this.checkUnbreakableOverflow(needsBreak);
+      this.isAuxiliaryContext = false;
+      return needsBreak;
+    }
+  }
+  checkUnbreakableOverflow(overflowed) {
+    if (overflowed && this.unbreakableOverflow === 'error' && !this.isAuxiliaryContext) {
+      const error = new Error('Unbreakable block cannot fit on a single page within the available space.');
+      error.code = 'UNBREAKABLE_BLOCK_OVERFLOW';
+      throw error;
     }
   }
   currentBlockToRepeatable() {
@@ -36016,16 +34696,126 @@ class PageElementWriter extends src_ElementWriter {
     return rep;
   }
   pushToRepeatables(rep) {
+    rep.snakingColumnGroup = this.context().snapshots.filter(snapshot => snapshot.snakingColumns && !snapshot.overflowed).pop();
     this.repeatables.push(rep);
   }
   popFromRepeatables() {
     this.repeatables.pop();
   }
-  _fitOnPage(addFct) {
+
+  /**
+   * Move to the next column in a column group (snaking columns).
+   * Handles repeatables and emits columnChanged event.
+   * @param {Function} [updateContext] - Adjust the new column before inserting repeatables
+   */
+  moveToNextColumn(updateContext) {
+    let snakingColumnGroup = this.context().snapshots.filter(snapshot => snapshot.snakingColumns && !snapshot.overflowed).pop();
+    let nextColumn = this.context().moveToNextColumn();
+    if (updateContext) {
+      updateContext(this.context());
+    }
+
+    // Only this group's headers repeat between columns; ancestor headers repeat on new pages.
+    this.repeatables.forEach(function (rep) {
+      if (snakingColumnGroup && rep.snakingColumnGroup === snakingColumnGroup) {
+        this.addFragment(rep, false);
+      }
+    }, this);
+    this.emit('columnChanged', {
+      prevY: nextColumn.prevY,
+      y: this.context().y
+    });
+  }
+
+  /**
+   * Check if currently in a column group that can move to next column.
+   * Only returns true if snakingColumns is enabled for the column group.
+   * @returns {boolean}
+   */
+  canMoveToNextColumn() {
+    let ctx = this.context();
+    let snakingSnapshot = ctx.getSnakingSnapshot();
+    if (snakingSnapshot) {
+      // Check if we're inside a nested (non-snaking) column group.
+      // If so, don't allow a snaking column move — it would corrupt
+      // the inner row's layout (e.g. product name in col 1, price in col 2).
+      // The inner row should complete via normal page break instead.
+      for (let i = ctx.snapshots.length - 1; i >= 0; i--) {
+        let snap = ctx.snapshots[i];
+        if (snap.snakingColumns) {
+          break; // Reached the snaking snapshot, no inner groups found
+        }
+        if (!snap.overflowed) {
+          return false; // Found a non-snaking, non-overflowed inner group
+        }
+      }
+      let overflowCount = 0;
+      for (let i = ctx.snapshots.length - 1; i >= 0; i--) {
+        if (ctx.snapshots[i].overflowed) {
+          overflowCount++;
+        } else {
+          break;
+        }
+      }
+      if (snakingSnapshot.columnWidths && overflowCount >= snakingSnapshot.columnWidths.length - 1) {
+        return false;
+      }
+      let currentColumnWidth = ctx.availableWidth || ctx.lastColumnWidth || 0;
+      let nextColumnWidth = snakingSnapshot.columnWidths ? snakingSnapshot.columnWidths[overflowCount + 1] : currentColumnWidth;
+      let nextX = ctx.x + currentColumnWidth + (snakingSnapshot.gap || 0);
+      let page = ctx.getCurrentPage();
+      let pageWidth = page.pageSize.width;
+      let rightMargin = page.pageMargins ? page.pageMargins.right : 0;
+      let parentRightMargin = ctx.marginXTopParent ? ctx.marginXTopParent[1] : 0;
+      let rightBoundary = pageWidth - rightMargin - parentRightMargin;
+      return nextX + nextColumnWidth <= rightBoundary + 1;
+    }
+    return false;
+  }
+  _fitOnPage(addFct, allowFailure = false) {
     let position = addFct();
     if (!position) {
-      this.moveToNextPage();
-      position = addFct();
+      if (this.canMoveToNextColumn()) {
+        this.moveToNextColumn();
+        position = addFct();
+      }
+      if (!position) {
+        let ctx = this.context();
+        let snakingSnapshot = ctx.getSnakingSnapshot();
+        if (snakingSnapshot) {
+          if (ctx.isInNestedNonSnakingGroup()) {
+            // Inside a table cell within snaking columns — use standard page break.
+            // Don't reset snaking state; the table handles its own breaks.
+            // Column breaks happen between rows in processTable instead.
+            this.moveToNextPage();
+          } else {
+            this.moveToNextPage(undefined, context => {
+              // Keep the inner column width while resetting the snaking group.
+              let savedLastColumnWidth = context.lastColumnWidth;
+              context.resetSnakingColumnsForNewPage();
+              context.lastColumnWidth = savedLastColumnWidth;
+            });
+          }
+          position = addFct();
+        } else {
+          while (ctx.snapshots.length > 0 && ctx.snapshots[ctx.snapshots.length - 1].overflowed) {
+            let popped = ctx.snapshots.pop();
+            let prevSnapshot = ctx.snapshots[ctx.snapshots.length - 1];
+            if (prevSnapshot) {
+              ctx.x = prevSnapshot.x;
+              ctx.y = prevSnapshot.y;
+              ctx.availableHeight = prevSnapshot.availableHeight;
+              ctx.availableWidth = popped.availableWidth;
+              ctx.lastColumnWidth = prevSnapshot.lastColumnWidth;
+            }
+          }
+          this.moveToNextPage();
+          position = addFct();
+        }
+      }
+    }
+    if (!position && !allowFailure) {
+      throw new Error('Content cannot fit on a page within the available space.');
     }
     return position;
   }
@@ -36034,10 +34824,19 @@ class PageElementWriter extends src_ElementWriter {
 ;// ./src/TableProcessor.js
 
 
+const PAGE_BREAK_VALUES = new Set(['before', 'beforeOdd', 'beforeEven', 'after', 'afterOdd', 'afterEven']);
+const hasExplicitPageBreak = cell => {
+  if (!cell || typeof cell !== 'object') {
+    return false;
+  }
+  return PAGE_BREAK_VALUES.has(cell.pageBreak);
+};
 class TableProcessor {
-  constructor(tableNode) {
+  constructor(tableNode, breakableBlocks = new Set(), splitRowSpanGroups = new Set()) {
     this.tableNode = tableNode;
-    this.rowBottoms = [];
+    this.breakableBlocks = breakableBlocks;
+    this.splitRowSpanGroups = splitRowSpanGroups;
+    this._isCurrentRowUnbreakable = false;
   }
   beginTable(writer) {
     const getTableInnerContentWidth = () => {
@@ -36079,30 +34878,29 @@ class TableProcessor {
         let row = body[rowIndex];
         for (let colIndex = 0; colIndex < row.length; colIndex++) {
           let cell = row[colIndex];
-          if (cell.border) {
+          if (!cell._span && cell.border) {
             let rowSpan = cell.rowSpan || 1;
             let colSpan = cell.colSpan || 1;
+            // a side left out of the border array is not drawn for this cell,
+            // so the spanned cells must not fall back to the default border either
+            let border = [0, 1, 2, 3].map(i => cell.border[i] ?? false);
             for (let rowOffset = 0; rowOffset < rowSpan; rowOffset++) {
               // set left border
-              if (cell.border[0] !== undefined && rowOffset > 0) {
-                setBorder(rowIndex + rowOffset, colIndex, 0, cell.border[0]);
+              if (rowOffset > 0) {
+                setBorder(rowIndex + rowOffset, colIndex, 0, border[0]);
               }
 
               // set right border
-              if (cell.border[2] !== undefined) {
-                setBorder(rowIndex + rowOffset, colIndex + colSpan - 1, 2, cell.border[2]);
-              }
+              setBorder(rowIndex + rowOffset, colIndex + colSpan - 1, 2, border[2]);
             }
             for (let colOffset = 0; colOffset < colSpan; colOffset++) {
               // set top border
-              if (cell.border[1] !== undefined && colOffset > 0) {
-                setBorder(rowIndex, colIndex + colOffset, 1, cell.border[1]);
+              if (colOffset > 0) {
+                setBorder(rowIndex, colIndex + colOffset, 1, border[1]);
               }
 
               // set bottom border
-              if (cell.border[3] !== undefined) {
-                setBorder(rowIndex + rowSpan - 1, colIndex + colOffset, 3, cell.border[3]);
-              }
+              setBorder(rowIndex + rowSpan - 1, colIndex + colOffset, 3, border[3]);
             }
           }
         }
@@ -36123,20 +34921,8 @@ class TableProcessor {
     availableWidth = writer.context().availableWidth - this.offsets.total;
     columnCalculator.buildColumnWidths(tableNode.table.widths, availableWidth, this.offsets.total, tableNode);
     this.tableWidth = tableNode._offsets.total + getTableInnerContentWidth();
+    this.alignTable(writer.context());
     this.rowSpanData = prepareRowSpanData();
-
-    // RTL table right-alignment: shift the table grid to the right
-    // when the table doesn't fill the full available width
-    if (tableNode.table._rtl) {
-      let fullAvailableWidth = writer.context().availableWidth;
-      let rtlOffset = fullAvailableWidth - this.tableWidth;
-      if (rtlOffset > 0.5) {
-        // only shift if there's meaningful space
-        for (let i = 0; i < this.rowSpanData.length; i++) {
-          this.rowSpanData[i].left += rtlOffset;
-        }
-      }
-    }
     this.cleanUpRepeatables = false;
 
     // headersRows and rowsWithoutPageBreak (headerRows + keepWithHeaderRows)
@@ -36150,11 +34936,15 @@ class TableProcessor {
       }
       this.rowsWithoutPageBreak = this.headerRows;
       const keepWithHeaderRows = tableNode.table.keepWithHeaderRows;
-      if (isPositiveInteger(keepWithHeaderRows)) {
+      if (isPositiveInteger(keepWithHeaderRows) && !this.breakableBlocks.has(tableNode.table)) {
         this.rowsWithoutPageBreak += keepWithHeaderRows;
       }
     }
-    this.dontBreakRows = tableNode.table.dontBreakRows || false;
+    this.dontBreakRows = !!tableNode.table.dontBreakRows && !this.breakableBlocks.has(tableNode.table.body[0]);
+    this.headerInUnbreakableBlock = writer.transactionLevel > 0;
+
+    // update the border properties of all cells before drawing any lines
+    prepareCellBorders(this.tableNode.table.body);
     if (this.rowsWithoutPageBreak || this.dontBreakRows) {
       writer.beginUnbreakableBlock();
       // Draw the top border of the table
@@ -36164,18 +34954,38 @@ class TableProcessor {
         writer.beginUnbreakableBlock();
       }
     }
-
-    // update the border properties of all cells before drawing any lines
-    prepareCellBorders(this.tableNode.table.body);
+  }
+  alignTable(context) {
+    const freeWidth = Math.max(0, context.availableWidth - this.tableWidth);
+    const alignment = this.tableNode.tableAlignment || (this.tableNode._rtl ? 'right' : 'left');
+    this.alignmentOffset = alignment === 'center' ? freeWidth / 2 : alignment === 'right' ? freeWidth : 0;
+    if (this.alignmentOffset) {
+      // Keep the container width intact: column widths have already been resolved.
+      // Row snapshots preserve this origin across page breaks.
+      context.addMargin(this.alignmentOffset, -this.alignmentOffset);
+    }
   }
   onRowBreak(rowIndex, writer) {
+    const detachedBlock = writer.context().detachedBlock;
     return () => {
+      if (writer.context().detachedBlock !== detachedBlock) {
+        return;
+      }
       let offset = this.rowPaddingTop + (!this.headerRows ? this.topLineWidth : 0);
       writer.context().availableHeight -= this.reservedAtBottom;
       writer.context().moveDown(offset);
     };
   }
   beginRow(rowIndex, writer) {
+    const row = this.tableNode.table.body[rowIndex];
+    this.dontBreakRows = !!this.tableNode.table.dontBreakRows && !this.breakableBlocks.has(row);
+    this.unbreakableRowSpanGroup = null;
+    if (this.dontBreakRows) {
+      const group = this.getRowSpanGroup(rowIndex);
+      if (group.firstRow !== group.lastRow && !group.hasPageBreak && !this.splitRowSpanGroups.has(this.tableNode.table.body[group.firstRow])) {
+        this.unbreakableRowSpanGroup = group;
+      }
+    }
     this.topLineWidth = this.layout.hLineWidth(rowIndex, this.tableNode);
     this.rowPaddingTop = this.layout.paddingTop(rowIndex, this.tableNode);
     this.bottomLineWidth = this.layout.hLineWidth(rowIndex + 1, this.tableNode);
@@ -36188,13 +34998,34 @@ class TableProcessor {
       writer.context().moveDown(this.topLineWidth);
     }
     this.rowTopPageY = writer.context().y + this.rowPaddingTop;
-    if (this.dontBreakRows && rowIndex > 0) {
+    const rowHasPageBreak = row.some(hasExplicitPageBreak);
+    if (this.dontBreakRows && rowHasPageBreak) {
+      writer.checkUnbreakableOverflow(true);
+    }
+    this._isCurrentRowUnbreakable = this.dontBreakRows && rowIndex > 0 && !rowHasPageBreak && (!this.unbreakableRowSpanGroup || rowIndex === this.unbreakableRowSpanGroup.firstRow) && !this.endsSpanBelow(row, writer);
+    if (this._isCurrentRowUnbreakable) {
       writer.beginUnbreakableBlock();
     }
     this.rowTopY = writer.context().y;
     this.reservedAtBottom = this.bottomLineWidth + this.rowPaddingBottom;
     writer.context().availableHeight -= this.reservedAtBottom;
     writer.context().moveDown(this.rowPaddingTop);
+  }
+
+  /**
+   * Checks if a row span that ends in this row was laid out directly on the pages
+   * (its first row has an explicit page break) and reaches below the current position.
+   * An unbreakable block has its own coordinates, so such a row cannot use one.
+   *
+   * @param {Array<object>} row
+   * @param {object} writer
+   * @returns {boolean}
+   */
+  endsSpanBelow(row, writer) {
+    const context = writer.context();
+    return !writer.transactionLevel && row.some(({
+      _columnEndingContext: end
+    }) => end && end.documentContext === context && (end.page > context.page || end.page === context.page && end.y > context.y));
   }
   drawHorizontalLine(lineIndex, writer, overrideY, moveDown = true, forcePage) {
     let lineWidth = this.layout.hLineWidth(lineIndex, this.tableNode);
@@ -36327,16 +35158,6 @@ class TableProcessor {
         }
       }
     }
-
-    // the current cell
-    if (borderColor == null && vLineColIndex < body.length) {
-      currentCell = body[vLineRowIndex][vLineColIndex];
-      if (currentCell && currentCell.borderColor) {
-        if (currentCell.border ? currentCell.border[0] : this.layout.defaultBorder) {
-          borderColor = currentCell.borderColor[0];
-        }
-      }
-    }
     if (borderColor == null && cellBefore && cellBefore._rowSpanCurrentOffset) {
       let rowCellBeforeAbove = body[vLineRowIndex - cellBefore._rowSpanCurrentOffset][beforeVLineColIndex];
       if (rowCellBeforeAbove.borderColor) {
@@ -36345,11 +35166,21 @@ class TableProcessor {
         }
       }
     }
+
+    // the current cell
+    if (borderColor == null && vLineColIndex < body[vLineRowIndex].length) {
+      currentCell = body[vLineRowIndex][vLineColIndex];
+      if (currentCell && currentCell.borderColor) {
+        if (currentCell.border ? currentCell.border[0] : this.layout.defaultBorder) {
+          borderColor = currentCell.borderColor[0];
+        }
+      }
+    }
     if (borderColor == null && currentCell && currentCell._rowSpanCurrentOffset) {
       let rowCurrentCellAbove = body[vLineRowIndex - currentCell._rowSpanCurrentOffset][vLineColIndex];
       if (rowCurrentCellAbove.borderColor) {
-        if (rowCurrentCellAbove.border ? rowCurrentCellAbove.border[2] : this.layout.defaultBorder) {
-          borderColor = rowCurrentCellAbove.borderColor[2];
+        if (rowCurrentCellAbove.border ? rowCurrentCellAbove.border[0] : this.layout.defaultBorder) {
+          borderColor = rowCurrentCellAbove.borderColor[0];
         }
       }
     }
@@ -36371,6 +35202,98 @@ class TableProcessor {
     if (this.cleanUpRepeatables) {
       writer.popFromRepeatables();
     }
+    if (this.alignmentOffset) {
+      writer.context().addMargin(-this.alignmentOffset, this.alignmentOffset);
+    }
+  }
+  getRowSpanGroup(rowIndex) {
+    const body = this.tableNode.table.body;
+    if (!this.rowSpanGroups) {
+      // Index connected spans once per table layout, including transitive overlaps.
+      this.rowSpanGroups = new Array(body.length);
+      for (let firstRow = 0; firstRow < body.length;) {
+        let lastRow = firstRow;
+        let hasPageBreak = false;
+        for (let i = firstRow; i <= lastRow; i++) {
+          body[i].forEach(cell => {
+            lastRow = Math.max(lastRow, i + (cell.rowSpan || 1) - 1);
+            hasPageBreak = hasPageBreak || hasExplicitPageBreak(cell);
+          });
+        }
+        const group = {
+          firstRow,
+          lastRow,
+          hasPageBreak
+        };
+        for (let i = firstRow; i <= lastRow; i++) {
+          this.rowSpanGroups[i] = group;
+        }
+        firstRow = lastRow + 1;
+      }
+    }
+    return this.rowSpanGroups[rowIndex];
+  }
+  releaseRowSpans(rowIndex) {
+    const body = this.tableNode.table.body;
+    const {
+      firstRow,
+      lastRow
+    } = this.getRowSpanGroup(rowIndex);
+    if (firstRow === lastRow) {
+      return;
+    }
+    for (let i = firstRow; i <= lastRow; i++) {
+      this.breakableBlocks.add(body[i]);
+      // Discard temporary contexts only within this connected span group.
+      body[i].forEach(cell => delete cell._columnEndingContext);
+    }
+    delete this.tableNode._breaksBySpan;
+    delete this.tableNode._bottomByPage;
+  }
+  retryRowSpanGroup(group) {
+    if (group.contentExtendsPastRow) {
+      this.releaseRowSpans(group.firstRow);
+    } else {
+      // Preserve whole rows when spanning content fits within its originating row.
+      this.splitRowSpanGroups.add(this.tableNode.table.body[group.firstRow]);
+    }
+  }
+
+  /**
+   * Commits the block with the header and the rows kept with it. A span that continues below
+   * the block needs space for its whole content, and its end has to follow the block to the page.
+   *
+   * @param {number} rowIndex Last row in the block
+   * @param {object} writer
+   * @returns {boolean} true if the block does not fit on a page
+   */
+  commitKeptRows(rowIndex, writer) {
+    const block = writer.context();
+    const {
+      y: blockY,
+      availableHeight: blockAvailableHeight
+    } = block;
+    const spanEnds = [];
+    this.tableNode.table.body.slice(0, rowIndex + 1).forEach((row, index) => row.forEach(cell => {
+      const end = cell._endingCell?._columnEndingContext;
+      if (end && end.documentContext === block && index + cell.rowSpan - 1 > rowIndex) {
+        spanEnds.push(end);
+      }
+    }));
+    const reserved = Math.max(0, ...spanEnds.map(end => end.y - blockY));
+    block.moveDown(reserved);
+    const overflowed = writer.commitUnbreakableBlock();
+    const context = writer.context();
+    context.moveDown(-reserved);
+    if (context !== block) {
+      spanEnds.forEach(end => {
+        end.documentContext = context;
+        end.page = context.page;
+        end.y += context.y - blockY;
+        end.availableHeight += context.availableHeight - blockAvailableHeight;
+      });
+    }
+    return overflowed;
   }
   endRow(rowIndex, writer, pageBreaks) {
     const getLineXs = () => {
@@ -36400,6 +35323,13 @@ class TableProcessor {
     writer.context().availableHeight += this.reservedAtBottom;
     let endingPage = writer.context().page;
     let endingY = writer.context().y;
+    const group = this.unbreakableRowSpanGroup;
+    if (group && !group.contentExtendsPastRow) {
+      group.contentExtendsPastRow = this.tableNode.table.body[rowIndex].some(cell => {
+        const end = cell._endingCell?._columnEndingContext;
+        return end && (end.page > endingPage || end.page === endingPage && end.y > endingY);
+      });
+    }
     let xs = getLineXs();
     let ys = [];
     let hasBreaks = pageBreaks && pageBreaks.length > 0;
@@ -36447,16 +35377,14 @@ class TableProcessor {
       }
 
       // Draw horizontal lines before the vertical lines so they are not overridden
+      // A height break has already accounted for the borders on both pages.
       if (willBreak && this.layout.hLineWhenBroken !== false) {
-        this.drawHorizontalLine(rowIndex + 1, writer, y2);
+        this.drawHorizontalLine(rowIndex + 1, writer, y2, !pageBreaks[yi].byHeight);
       }
       if (rowBreakWithoutHeader && this.layout.hLineWhenBroken !== false) {
-        this.drawHorizontalLine(rowIndex, writer, y1);
+        this.drawHorizontalLine(rowIndex, writer, y1, !pageBreaks[yi - 1].byHeight);
       }
-
-      // bottom of the row on every page, for cells with rowSpan which end on another page
-      this.rowBottoms[rowIndex] = this.rowBottoms[rowIndex] || {};
-      this.rowBottoms[rowIndex][ys[yi].page] = y2 - this.rowPaddingBottom;
+      let alignmentBottomPosition;
       for (let i = 0, l = xs.length; i < l; i++) {
         let leftCellBorder = false;
         let rightCellBorder = false;
@@ -36485,21 +35413,32 @@ class TableProcessor {
         }
         if (i < l - 1) {
           body[rowIndex][colIndex]._willBreak = body[rowIndex][colIndex]._willBreak ?? willBreak;
+          let bottomY = this.dontBreakRows ? y2 + this.bottomLineWidth : y2 + this.bottomLineWidth / 2;
+          if (willBreak || this.dontBreakRows) {
+            bottomY = bottomY - this.rowPaddingBottom;
+          }
+          bottomY -= this.reservedAtBottom;
           if (body[rowIndex][colIndex]._bottomY === undefined) {
-            let bottomY = this.dontBreakRows ? y2 + this.bottomLineWidth : y2 + this.bottomLineWidth / 2;
-            if (willBreak || this.dontBreakRows) {
-              bottomY = bottomY - this.rowPaddingBottom;
+            body[rowIndex][colIndex]._bottomY = bottomY;
+          }
+          const spanOffset = body[rowIndex][colIndex]._rowSpanCurrentOffset || 0;
+          const firstPage = body[rowIndex - spanOffset][colIndex]._verticalAlignmentFirstPage;
+          if (firstPage) {
+            firstPage.hasPageBreak = firstPage.hasPageBreak || hasBreaks;
+            if (!alignmentBottomPosition) {
+              alignmentBottomPosition = writer.getCurrentPositionOnPage();
+              // Whole rows and the last part of split rows end before their bottom padding; other parts use the break boundary.
+              alignmentBottomPosition.top = !willBreak && (this.dontBreakRows || hasBreaks) ? y2 - this.rowPaddingBottom : bottomY;
             }
-            body[rowIndex][colIndex]._bottomY = bottomY - this.reservedAtBottom;
-            body[rowIndex][colIndex]._isBottomInUnbreakable = writer.transactionLevel > 0;
+            firstPage.ends.push(alignmentBottomPosition);
           }
           body[rowIndex][colIndex]._rowTopPageY = this.rowTopPageY;
           if (this.dontBreakRows) {
             body[rowIndex][colIndex]._rowTopPageYPadding = this.rowPaddingTop;
           }
           body[rowIndex][colIndex]._lastPageNumber = ys[yi].page + 1;
-          let fillColor = body[rowIndex][colIndex].fillColor;
-          let fillOpacity = body[rowIndex][colIndex].fillOpacity;
+          let fillColor = body[rowIndex][colIndex]._fillColor;
+          let fillOpacity = body[rowIndex][colIndex]._fillOpacity;
           if (!fillColor) {
             fillColor = typeof this.layout.fillColor === 'function' ? this.layout.fillColor(rowIndex, this.tableNode, colIndex) : this.layout.fillColor;
           }
@@ -36534,9 +35473,10 @@ class TableProcessor {
                 lineWidth: 0,
                 color: fillColor,
                 fillOpacity: fillOpacity,
-                // mark if we are in an unbreakable block
-                _isFillColorFromUnbreakable: !!writer.transactionLevel
-              }, false, true, writer.context().backgroundLength[writer.context().page]);
+                // mark if we are in an unbreakable block,
+                // fills inside a vertical alignment block of this unbreakable block keep their position
+                _isFillColorFromUnbreakable: !!writer.transactionLevel && !writer.getOpenVerticalAlignment()
+              }, false, true, writer.getBackgroundInsertIndex());
             }
             if (overlayPattern) {
               writer.addVector({
@@ -36583,21 +35523,46 @@ class TableProcessor {
     if (this.headerRows && rowIndex === this.headerRows - 1) {
       this.headerRepeatable = writer.currentBlockToRepeatable();
     }
-    if (this.dontBreakRows) {
+    const shouldCommitCurrentRowUnbreakable = this.dontBreakRows && (group ? rowIndex === group.lastRow : rowIndex === 0 || this._isCurrentRowUnbreakable);
+    if (shouldCommitCurrentRowUnbreakable) {
+      const firstRow = group ? group.firstRow : rowIndex;
       const pageChangedCallback = () => {
-        if (rowIndex > 0 && !this.headerRows && this.layout.hLineWhenBroken !== false) {
+        if (firstRow > 0 && !this.headerRows && this.layout.hLineWhenBroken !== false) {
           // Draw the top border of the row after a page break
-          this.drawHorizontalLine(rowIndex, writer);
+          this.drawHorizontalLine(firstRow, writer);
         }
       };
       writer.addListener('pageChanged', pageChangedCallback);
-      writer.commitUnbreakableBlock();
+      if (writer.commitUnbreakableBlock()) {
+        if (group) {
+          this.retryRowSpanGroup(group);
+        } else {
+          this.breakableBlocks.add(body[rowIndex]);
+          this.releaseRowSpans(rowIndex);
+        }
+      }
       writer.removeListener('pageChanged', pageChangedCallback);
     }
-    if (this.headerRepeatable && (rowIndex === this.rowsWithoutPageBreak - 1 || rowIndex === this.tableNode.table.body.length - 1)) {
-      writer.commitUnbreakableBlock();
-      writer.pushToRepeatables(this.headerRepeatable);
-      this.cleanUpRepeatables = true;
+    this._isCurrentRowUnbreakable = false;
+    const headerEndRow = Math.min(this.rowsWithoutPageBreak, body.length) - 1;
+    if (this.headerRepeatable && rowIndex >= headerEndRow && (!group || rowIndex === group.lastRow)) {
+      if (this.commitKeptRows(rowIndex, writer)) {
+        if (rowIndex > headerEndRow) {
+          // Retry the span separately from the mandatory header and its kept rows.
+          this.retryRowSpanGroup(group);
+        } else if (this.rowsWithoutPageBreak === this.headerRows) {
+          throw new Error('Table header cannot fit on a page within the available space.');
+        } else {
+          // Release keepWithHeaderRows, but always preserve the repeating header.
+          this.breakableBlocks.add(this.tableNode.table);
+          this.releaseRowSpans(rowIndex);
+        }
+      }
+      // Nested headers are measured with their enclosing block and repeated after it is released.
+      if (!this.headerInUnbreakableBlock) {
+        writer.pushToRepeatables(this.headerRepeatable);
+        this.cleanUpRepeatables = true;
+      }
       this.headerRepeatable = null;
     }
   }
@@ -36649,7 +35614,7 @@ class Line {
   getAscenderHeight() {
     let y = 0;
     this.inlines.forEach(inline => {
-      y = Math.max(y, inline.font.ascender / 1000 * inline.fontSize);
+      y = Math.max(y, inline.baseline !== undefined ? inline.baseline : inline.font.ascender / 1000 * inline.fontSize);
     });
     return y;
   }
@@ -36671,9 +35636,10 @@ class Line {
   /**
    * @param {object} inline
    * @param {Array} nextInlines
+   * @param {number} nextIndex Index of the first following inline in nextInlines
    * @returns {boolean}
    */
-  hasEnoughSpaceForInline(inline, nextInlines = []) {
+  hasEnoughSpaceForInline(inline, nextInlines = [], nextIndex = 0) {
     if (this.inlines.length === 0) {
       return true;
     }
@@ -36683,7 +35649,7 @@ class Line {
     let inlineWidth = inline.width;
     let inlineTrailingCut = inline.trailingCut || 0;
     if (inline.noNewLine) {
-      for (let i = 0, l = nextInlines.length; i < l; i++) {
+      for (let i = nextIndex, l = nextInlines.length; i < l; i++) {
         let nextInline = nextInlines[i];
         inlineWidth += nextInline.width;
         inlineTrailingCut += nextInline.trailingCut || 0;
@@ -36720,6 +35686,7 @@ class Line {
 
 
 
+
 function addAll(target, otherArray) {
   otherArray.forEach(item => {
     target.push(item);
@@ -36735,14 +35702,20 @@ class LayoutBuilder {
    * @param {object} pageSize - an object defining page width and height
    * @param {object} pageMargins - an object defining top, left, right and bottom margins
    * @param {object} svgMeasure
+   * @param {string} unbreakableOverflow
    */
-  constructor(pageSize, pageMargins, svgMeasure) {
+  constructor(pageSize, pageMargins, svgMeasure, unbreakableOverflow = 'allowBreak') {
     this.pageSize = pageSize;
     this.pageMargins = pageMargins;
     this.svgMeasure = svgMeasure;
+    this.unbreakableOverflow = unbreakableOverflow;
     this.tableLayouts = {};
     this.nestedLevel = 0;
     this.verticalAlignmentItemStack = [];
+    this.backgroundLevel = 0;
+    this.contentNodes = [];
+    this.breakableBlocks = new Set();
+    this.splitRowSpanGroups = new Set();
   }
   registerTableLayouts(tableLayouts) {
     this.tableLayouts = pack(this.tableLayouts, tableLayouts);
@@ -36778,7 +35751,8 @@ class LayoutBuilder {
         return true;
       };
       linearNodeList = linearNodeList.filter(hasRenderableContent);
-      linearNodeList.forEach(node => {
+      const nodesByPage = [];
+      linearNodeList.forEach((node, index) => {
         let nodeInfo = {};
         ['id', 'text', 'ul', 'ol', 'table', 'image', 'qr', 'canvas', 'svg', 'columns', 'headlineLevel', 'style', 'pageBreak', 'pageOrientation', 'width', 'height'].forEach(key => {
           if (node[key] !== undefined) {
@@ -36790,40 +35764,42 @@ class LayoutBuilder {
         nodeInfo.pages = pages.length;
         nodeInfo.stack = Array.isArray(node.stack);
         node.nodeInfo = nodeInfo;
+        nodeInfo.pageNumbers.forEach(pageNumber => {
+          nodesByPage[pageNumber] = nodesByPage[pageNumber] || [];
+          nodesByPage[pageNumber].push({
+            index,
+            nodeInfo
+          });
+        });
       });
+      const findFirstNodeAtOrAfter = (nodes, index) => {
+        let low = 0;
+        let high = nodes.length;
+        while (low < high) {
+          const middle = Math.floor((low + high) / 2);
+          if (nodes[middle].index < index) {
+            low = middle + 1;
+          } else {
+            high = middle;
+          }
+        }
+        return low;
+      };
+      const getNodeInfos = (nodes, start, end) => nodes.slice(start, end).map(entry => entry.nodeInfo);
       for (let index = 0; index < linearNodeList.length; index++) {
         let node = linearNodeList[index];
         if (node.pageBreak !== 'before' && !node.pageBreakCalculated) {
           node.pageBreakCalculated = true;
           let pageNumber = node.nodeInfo.pageNumbers[0];
+          const nodesOnPage = nodesByPage[pageNumber] || [];
+          const nodeOnPageIndex = findFirstNodeAtOrAfter(nodesOnPage, index);
           if (pageBreakBeforeFct(node.nodeInfo, {
-            getFollowingNodesOnPage: () => {
-              let followingNodesOnPage = [];
-              for (let ii = index + 1, l = linearNodeList.length; ii < l; ii++) {
-                if (linearNodeList[ii].nodeInfo.pageNumbers.indexOf(pageNumber) > -1) {
-                  followingNodesOnPage.push(linearNodeList[ii].nodeInfo);
-                }
-              }
-              return followingNodesOnPage;
-            },
+            getFollowingNodesOnPage: () => getNodeInfos(nodesOnPage, nodeOnPageIndex + 1),
             getNodesOnNextPage: () => {
-              let nodesOnNextPage = [];
-              for (let ii = index + 1, l = linearNodeList.length; ii < l; ii++) {
-                if (linearNodeList[ii].nodeInfo.pageNumbers.indexOf(pageNumber + 1) > -1) {
-                  nodesOnNextPage.push(linearNodeList[ii].nodeInfo);
-                }
-              }
-              return nodesOnNextPage;
+              const nextPageNodes = nodesByPage[pageNumber + 1] || [];
+              return getNodeInfos(nextPageNodes, findFirstNodeAtOrAfter(nextPageNodes, index + 1));
             },
-            getPreviousNodesOnPage: () => {
-              let previousNodesOnPage = [];
-              for (let ii = 0; ii < index; ii++) {
-                if (linearNodeList[ii].nodeInfo.pageNumbers.indexOf(pageNumber) > -1) {
-                  previousNodesOnPage.push(linearNodeList[ii].nodeInfo);
-                }
-              }
-              return previousNodesOnPage;
-            }
+            getPreviousNodesOnPage: () => getNodeInfos(nodesOnPage, 0, nodeOnPageIndex)
           })) {
             node.pageBreak = 'before';
             return true;
@@ -36839,11 +35815,19 @@ class LayoutBuilder {
         node.resetXY();
       });
     }
-    let result = this.tryLayoutDocument(docStructure, pdfDocument, styleDictionary, defaultStyle, background, header, footer, watermark);
-    while (addPageBreaksIfNecessary(result.linearNodeList, result.pages)) {
-      resetXYs(result);
+    this.breakableBlocks.clear();
+    this.splitRowSpanGroups.clear();
+    let result;
+    let repeatLayout;
+    do {
+      const breakableBlockCount = this.breakableBlocks.size + this.splitRowSpanGroups.size;
       result = this.tryLayoutDocument(docStructure, pdfDocument, styleDictionary, defaultStyle, background, header, footer, watermark);
-    }
+      // Reuse the normal layout pass to restore consumed text and table state.
+      repeatLayout = this.breakableBlocks.size + this.splitRowSpanGroups.size !== breakableBlockCount || addPageBreaksIfNecessary(result.pageBreakNodes, result.pages);
+      if (repeatLayout) {
+        resetXYs(result);
+      }
+    } while (repeatLayout);
     return result.pages;
   }
   tryLayoutDocument(docStructure, pdfDocument, styleDictionary, defaultStyle, background, header, footer, watermark) {
@@ -36856,9 +35840,10 @@ class LayoutBuilder {
       return true;
     };
     this.linearNodeList = [];
+    this.contentNodes = [];
     docStructure = this.docPreprocessor.preprocessDocument(docStructure);
     docStructure = this.docMeasure.measureDocument(docStructure);
-    this.writer = new src_PageElementWriter(new src_DocumentContext());
+    this.writer = new src_PageElementWriter(new src_DocumentContext(), this.unbreakableOverflow);
     this.writer.context().addListener('pageAdded', page => {
       let backgroundGetter = background;
       if (page.customProperties['background'] || page.customProperties['background'] === null) {
@@ -36870,11 +35855,21 @@ class LayoutBuilder {
       this.writer.addPage(this.pageSize, null, this.pageMargins);
     }
     this.processNode(docStructure);
+    // Backgrounds, headers and footers must not participate in page break decisions.
+    const pageBreakNodes = this.contentNodes.slice();
+
+    // Resolve automatic heights from the body before positioning headers and footers.
+    for (const page of this.writer.context().pages) {
+      if (page.pageSize.height === Infinity) {
+        page.pageSize.height = calculatePageHeight(page, page.pageMargins);
+      }
+    }
     this.addHeadersAndFooters(header, footer);
     this.addWatermark(watermark, pdfDocument, defaultStyle);
     return {
       pages: this.writer.context().pages,
-      linearNodeList: this.linearNodeList
+      linearNodeList: this.linearNodeList,
+      pageBreakNodes
     };
   }
   addBackground(background) {
@@ -36883,11 +35878,21 @@ class LayoutBuilder {
     let pageSize = context.getCurrentPage().pageSize;
     let pageBackground = backgroundGetter(context.page + 1, pageSize);
     if (pageBackground) {
-      this.writer.beginUnbreakableBlock(pageSize.width, pageSize.height);
-      pageBackground = this.docPreprocessor.preprocessBlock(pageBackground);
-      this.processNode(this.docMeasure.measureBlock(pageBackground));
-      this.writer.commitUnbreakableBlock(0, 0);
-      context.backgroundLength[context.page] += pageBackground.positions.length;
+      const repeatables = this.writer.repeatables;
+      this.writer.repeatables = [];
+      this.backgroundLevel++;
+      try {
+        const page = context.getCurrentPage();
+        const itemsLength = page.items.length;
+        this.writer.beginUnbreakableBlock(pageSize.width, pageSize.height);
+        pageBackground = this.docPreprocessor.preprocessBlock(pageBackground);
+        this.processNode(this.docMeasure.measureBlock(pageBackground));
+        this.writer.commitUnbreakableBlock(0, 0);
+        context.backgroundLength[context.page] += page.items.length - itemsLength;
+      } finally {
+        this.writer.repeatables = repeatables;
+        this.backgroundLevel--;
+      }
     }
   }
   addDynamicRepeatable(nodeGetter, sizeFunction, customPropertyName) {
@@ -37044,16 +36049,19 @@ class LayoutBuilder {
         this.writer.moveToNextPage(node.pageOrientation);
       } else if (node.pageBreak === 'beforeOdd') {
         this.writer.moveToNextPage(node.pageOrientation);
-        if ((this.writer.context().page + 1) % 2 === 1) {
+        if ((this.writer.context().page + 1) % 2 === 0) {
           this.writer.moveToNextPage(node.pageOrientation);
         }
       } else if (node.pageBreak === 'beforeEven') {
         this.writer.moveToNextPage(node.pageOrientation);
-        if ((this.writer.context().page + 1) % 2 === 0) {
+        if ((this.writer.context().page + 1) % 2 === 1) {
           this.writer.moveToNextPage(node.pageOrientation);
         }
       }
       const isDetachedBlock = node.relativePosition || node.absolutePosition;
+      if (this.breakableBlocks.has(node) && !isDetachedBlock) {
+        this.moveToNextPageIfNeeded();
+      }
 
       // Detached nodes have no margins, their position is only determined by 'x' and 'y'
       if (margin && !isDetachedBlock) {
@@ -37063,7 +36071,11 @@ class LayoutBuilder {
         if (availableHeight - margin[1] < 0) {
           // Consume the whole available space
           this.writer.context().moveDown(availableHeight);
-          this.writer.moveToNextPage(node.pageOrientation);
+          if (this.writer.context().inSnakingColumns() && !this.writer.context().isInNestedNonSnakingGroup()) {
+            this.snakingAwarePageBreak(node.pageOrientation);
+          } else {
+            this.writer.moveToNextPage(node.pageOrientation);
+          }
           /**
            * TODO - Something to consider:
            * Right now the node starts at the top of next page (after header)
@@ -37076,7 +36088,20 @@ class LayoutBuilder {
         // Apply lateral margins
         this.writer.context().addMargin(margin[0], margin[2]);
       }
-      callback();
+      const contentPage = this.writer.context().getCurrentPage();
+      const contentTop = this.writer.context().y;
+      const movedTo = callback();
+
+      // Measure before a bottom margin or an explicit break can change the page.
+      // Margins belong to the aligned box even when they do not fit on this page.
+      node.__height = contentPage && contentPage === this.writer.context().getCurrentPage() ? this.writer.context().y - contentTop : undefined;
+      if (node.__height !== undefined && margin && !isDetachedBlock) {
+        node.__height += margin[1] + margin[3];
+      }
+      if (movedTo) {
+        // the top margin stayed on the previous page
+        node.__height = this.writer.context().y - movedTo.y + (margin && !isDetachedBlock ? margin[3] : 0);
+      }
 
       // Detached nodes have no margins, their position is only determined by 'x' and 'y'
       if (margin && !isDetachedBlock) {
@@ -37085,7 +36110,11 @@ class LayoutBuilder {
         // Necessary for nodes inside tables
         if (availableHeight - margin[3] < 0) {
           this.writer.context().moveDown(availableHeight);
-          this.writer.moveToNextPage(node.pageOrientation);
+          if (this.writer.context().inSnakingColumns() && !this.writer.context().isInNestedNonSnakingGroup()) {
+            this.snakingAwarePageBreak(node.pageOrientation);
+          } else {
+            this.writer.moveToNextPage(node.pageOrientation);
+          }
           /**
            * TODO - Something to consider:
            * Right now next node starts at the top of next page (after header)
@@ -37102,67 +36131,35 @@ class LayoutBuilder {
         this.writer.moveToNextPage(node.pageOrientation);
       } else if (node.pageBreak === 'afterOdd') {
         this.writer.moveToNextPage(node.pageOrientation);
-        if ((this.writer.context().page + 1) % 2 === 1) {
+        if ((this.writer.context().page + 1) % 2 === 0) {
           this.writer.moveToNextPage(node.pageOrientation);
         }
       } else if (node.pageBreak === 'afterEven') {
         this.writer.moveToNextPage(node.pageOrientation);
-        if ((this.writer.context().page + 1) % 2 === 0) {
+        if ((this.writer.context().page + 1) % 2 === 1) {
           this.writer.moveToNextPage(node.pageOrientation);
         }
       }
     };
     this.linearNodeList.push(node);
-    decorateNode(node);
-    if (this.writer.context().getCurrentPage() !== null) {
-      var prevTop = this.writer.context().getCurrentPosition().top;
+    if (this.backgroundLevel === 0) {
+      this.contentNodes.push(node);
     }
-
-    // Content which does not fit on the page moves to the next one, so its alignment has to begin there too
-    const isAligned = isVerticalAlignmentAllowed && !!node.verticalAlignment;
-    const firstPageIndex = this.writer.context().page;
-    let verticalAlignmentStart = null;
-    let alignedHeight = null;
-    const updateVerticalAlignmentStart = () => {
-      const context = this.writer.context();
-      const page = context.getCurrentPage();
-      if (verticalAlignmentStart && verticalAlignmentStart.page.items.at(-1) === verticalAlignmentStart.lastItem) {
-        verticalAlignmentStart = {
-          page,
-          pageIndex: context.page,
-          lastItem: page.items.at(-1),
-          y: context.y,
-          isMoved: true
-        };
-      } else {
-        verticalAlignmentStart = null; // content is on more pages
-      }
-    };
+    decorateNode(node);
     applyMargins(() => {
       let verticalAlignment = node.verticalAlignment;
-      if (isAligned) {
-        var verticalAlignmentFirstPage = this.writer.context().getCurrentPage();
+      if (isVerticalAlignmentAllowed && verticalAlignment) {
         var verticalAlignmentBegin = this.writer.beginVerticalAlignment(verticalAlignment);
-        const {
-          page,
-          y
-        } = this.writer.context();
-        // top margin can move the content too
-        verticalAlignmentStart = {
-          page: verticalAlignmentFirstPage,
-          pageIndex: page,
-          lastItem: verticalAlignmentBegin,
-          y,
-          isMoved: page !== firstPageIndex
-        };
-        this.writer.addListener('pageChanged', updateVerticalAlignmentStart);
+        var verticalAlignmentStart = this.trackVerticalAlignmentStart(node, verticalAlignmentBegin);
       }
-      let unbreakable = node.unbreakable;
+      let unbreakable = node.unbreakable && !this.breakableBlocks.has(node);
       if (unbreakable) {
         this.writer.beginUnbreakableBlock();
       }
       let absPosition = node.absolutePosition;
       if (absPosition) {
+        var previousAbsolutePosition = this.writer.context().isAbsolutePosition;
+        this.writer.context().isAbsolutePosition = true;
         this.writer.context().beginDetachedBlock();
         this.writer.context().moveTo(absPosition.x || 0, absPosition.y || 0);
       }
@@ -37200,49 +36197,118 @@ class LayoutBuilder {
       } else if (!node._span) {
         throw new Error(`Unrecognized document structure: ${stringifyNode(node)}`);
       }
+      if (absPosition) {
+        this.writer.context().isAbsolutePosition = previousAbsolutePosition;
+      }
       if (absPosition || relPosition) {
         this.writer.context().endDetachedBlock();
       }
       if (unbreakable) {
-        this.writer.commitUnbreakableBlock();
-      }
-      if (isAligned) {
-        this.writer.removeListener('pageChanged', updateVerticalAlignmentStart);
-        const start = verticalAlignmentStart;
-        if (start) {
-          // content is on one page
-          alignedHeight = this.writer.context().y - start.y;
-          if (start.page !== verticalAlignmentFirstPage) {
-            const items = verticalAlignmentFirstPage.items;
-            items.splice(items.indexOf(verticalAlignmentBegin), 1);
-            start.page.items.splice(start.page.items.indexOf(start.lastItem) + 1, 0, verticalAlignmentBegin);
-          }
-          if (this.writer.transactionLevel === 0) {
-            // otherwise the page is not known yet
-            verticalAlignmentBegin.item.pageIndex = start.pageIndex;
-          }
-          verticalAlignmentBegin.item.contentY = start.y;
-          if (start.isMoved) {
-            verticalAlignmentBegin.item.movedTo = start;
-          }
+        if (this.writer.commitUnbreakableBlock()) {
+          this.releaseUnbreakableBlock(node);
         }
+      }
+      if (isVerticalAlignmentAllowed && verticalAlignment) {
+        // A transform cannot start on one page and finish on another.
+        verticalAlignmentStart.stop();
+        verticalAlignmentBegin.item.isCellContentMultiPage = verticalAlignmentStart.page !== this.writer.context().getCurrentPage();
         this.verticalAlignmentItemStack.push({
           begin: verticalAlignmentBegin,
           end: this.writer.endVerticalAlignment(verticalAlignment)
         });
+        return verticalAlignmentStart.isMoved && !verticalAlignmentBegin.item.isCellContentMultiPage ? verticalAlignmentStart : undefined;
       }
     });
-    if (prevTop !== undefined) {
-      // TODO: for vertical alignment and does not work (at least) when page break in node
-      node.__height = this.writer.context().getCurrentPosition().top - prevTop;
-      if (alignedHeight !== null && this.writer.context().page !== firstPageIndex) {
-        // margins which stayed on the previous page or did not fit on this one do not count
-        const [, marginTop,, marginBottom] = node._margin || [0, 0, 0, 0];
-        const top = verticalAlignmentStart.isMoved ? 0 : marginTop;
-        const bottom = this.writer.context().page === verticalAlignmentStart.pageIndex ? marginBottom : 0;
-        node.__height = top + alignedHeight + bottom;
+  }
+
+  /**
+   * Content of a cell which does not fit on the page moves to the next one as a whole,
+   * its vertical alignment has to begin there too.
+   *
+   * @param {object} cell
+   * @param {object} beginItem
+   * @returns {{page: object, y: number, isMoved: boolean, stop: Function}} page and position where the aligned content begins
+   */
+  trackVerticalAlignmentStart(cell, beginItem) {
+    const context = this.writer.context();
+    const start = {
+      page: context.getCurrentPage(),
+      y: context.y,
+      isMoved: false
+    };
+    const moveStart = () => {
+      start.isMoved = true;
+      start.y = context.y;
+      cell._verticalAlignmentFirstPage.start = this.writer.getCurrentPositionOnPage();
+      cell._verticalAlignmentFirstPage.hasPageBreak = true;
+    };
+    const onPageChanged = () => {
+      const page = context.getCurrentPage();
+      if (this.writer.context() !== context || page === start.page) {
+        return;
       }
+      if (start.page.items[start.page.items.length - 1] !== beginItem) {
+        // a part of the content stays on the previous page
+        start.stop();
+        return;
+      }
+      start.page.items.pop();
+      this.writer.moveVerticalAlignment(beginItem);
+      start.page = page;
+      moveStart();
+    };
+    start.stop = () => this.writer.removeListener('pageChanged', onPageChanged);
+    this.writer.addListener('pageChanged', onPageChanged);
+    if (cell._verticalAlignmentFirstPage.start.pageNumber !== context.page + 1) {
+      // the top margin or a page break moved the content
+      moveStart();
     }
+    return start;
+  }
+  releaseUnbreakableBlock(node) {
+    const isPlainStack = block => block.stack && !block.absolutePosition && !block.relativePosition && !block.pageBreak && (!block._margin || block._margin.every(value => value === 0));
+    this.breakableBlocks.add(node);
+    // Single-child wrappers with identical geometry overflow together.
+    while (isPlainStack(node) && node.stack.length === 1) {
+      const child = node.stack[0];
+      if (!child.unbreakable || !isPlainStack(child)) {
+        break;
+      }
+      this.breakableBlocks.add(child);
+      node = child;
+    }
+  }
+
+  /**
+   * Helper for page breaks that respects snaking column context.
+   * When in snaking columns, first tries moving to next column.
+   * If no columns available, moves to next page and resets x to left margin.
+   * @param {string} pageOrientation - Optional page orientation for the new page
+   * @param {TableProcessor} [tableProcessor] - Reapply table alignment in the new column
+   */
+  snakingAwarePageBreak(pageOrientation, tableProcessor) {
+    let ctx = this.writer.context();
+    let snakingSnapshot = ctx.getSnakingSnapshot();
+    if (!snakingSnapshot) {
+      return;
+    }
+
+    // Try flowing to next column first
+    if (this.writer.canMoveToNextColumn()) {
+      this.writer.moveToNextColumn(tableProcessor ? context => tableProcessor.alignTable(context) : undefined);
+      return;
+    }
+
+    // No more columns available, move to new page
+    this.writer.moveToNextPage(pageOrientation, context => {
+      // Reset and align the column before inserting repeated table headers.
+      let savedLastColumnWidth = context.lastColumnWidth;
+      context.resetSnakingColumnsForNewPage();
+      context.lastColumnWidth = savedLastColumnWidth;
+      if (tableProcessor) {
+        tableProcessor.alignTable(context);
+      }
+    });
   }
 
   // vertical container
@@ -37259,54 +36325,63 @@ class LayoutBuilder {
   processSection(sectionNode) {
     // TODO: properties
 
-    let page = this.writer.context().getCurrentPage();
-    if (!page || page && page.items.length) {
-      // move to new empty page
+    let {
+      pageSize,
+      pageOrientation,
+      pageMargins,
+      header,
+      footer,
+      background,
+      watermark
+    } = sectionNode;
+    const page = this.writer.context().getCurrentPage();
+    // A failed placement can create an empty page that will disappear on retry.
+    if (!page || page.items.length || page.createdByFailedUnbreakableBlock) {
       // page definition inherit from current page
-      if (sectionNode.pageSize === 'inherit') {
-        sectionNode.pageSize = page ? {
+      if (pageSize === 'inherit') {
+        pageSize = page ? {
           width: page.pageSize.width,
           height: page.pageSize.height
         } : undefined;
       }
-      if (sectionNode.pageOrientation === 'inherit') {
-        sectionNode.pageOrientation = page ? page.pageSize.orientation : undefined;
+      if (pageOrientation === 'inherit') {
+        pageOrientation = page ? page.pageSize.orientation : undefined;
       }
-      if (sectionNode.pageMargins === 'inherit') {
-        sectionNode.pageMargins = page ? page.pageMargins : undefined;
+      if (pageMargins === 'inherit') {
+        pageMargins = page ? page.pageMargins : undefined;
       }
-      if (sectionNode.header === 'inherit') {
-        sectionNode.header = page ? page.customProperties.header : undefined;
+      if (header === 'inherit') {
+        header = page ? page.customProperties.header : undefined;
       }
-      if (sectionNode.footer === 'inherit') {
-        sectionNode.footer = page ? page.customProperties.footer : undefined;
+      if (footer === 'inherit') {
+        footer = page ? page.customProperties.footer : undefined;
       }
-      if (sectionNode.background === 'inherit') {
-        sectionNode.background = page ? page.customProperties.background : undefined;
+      if (background === 'inherit') {
+        background = page ? page.customProperties.background : undefined;
       }
-      if (sectionNode.watermark === 'inherit') {
-        sectionNode.watermark = page ? page.customProperties.watermark : undefined;
+      if (watermark === 'inherit') {
+        watermark = page ? page.customProperties.watermark : undefined;
       }
-      if (sectionNode.header && typeof sectionNode.header !== 'function' && sectionNode.header !== null) {
-        sectionNode.header = convertToDynamicContent(sectionNode.header);
+      if (header && typeof header !== 'function' && header !== null) {
+        header = convertToDynamicContent(header);
       }
-      if (sectionNode.footer && typeof sectionNode.footer !== 'function' && sectionNode.footer !== null) {
-        sectionNode.footer = convertToDynamicContent(sectionNode.footer);
+      if (footer && typeof footer !== 'function' && footer !== null) {
+        footer = convertToDynamicContent(footer);
       }
       let customProperties = {};
-      if (typeof sectionNode.header !== 'undefined') {
-        customProperties.header = sectionNode.header;
+      if (typeof header !== 'undefined') {
+        customProperties.header = header;
       }
-      if (typeof sectionNode.footer !== 'undefined') {
-        customProperties.footer = sectionNode.footer;
+      if (typeof footer !== 'undefined') {
+        customProperties.footer = footer;
       }
-      if (typeof sectionNode.background !== 'undefined') {
-        customProperties.background = sectionNode.background;
+      if (typeof background !== 'undefined') {
+        customProperties.background = background;
       }
-      if (typeof sectionNode.watermark !== 'undefined') {
-        customProperties.watermark = sectionNode.watermark;
+      if (typeof watermark !== 'undefined') {
+        customProperties.watermark = watermark;
       }
-      this.writer.addPage(sectionNode.pageSize || this.pageSize, sectionNode.pageOrientation, sectionNode.pageMargins || this.pageMargins, customProperties);
+      this.writer.addPage(pageSize || this.pageSize, pageOrientation, pageMargins || this.pageMargins, customProperties);
     }
     this.processNode(sectionNode.section);
   }
@@ -37325,7 +36400,8 @@ class LayoutBuilder {
       marginX: columnNode._margin ? [columnNode._margin[0], columnNode._margin[2]] : [0, 0],
       cells: columns,
       widths: columns,
-      gaps
+      gaps,
+      snakingColumns: columnNode.snakingColumns
     });
     addAll(columnNode.positions, result.positions);
     this.nestedLevel--;
@@ -37400,6 +36476,59 @@ class LayoutBuilder {
       return null;
     }
     return breaksBySpan.find(desc => desc.prevPage === page && rowIndex === desc.rowIndexOfSpanEnd);
+  }
+  _addRowSpanPageBreaks(pageBreaks, breaksBySpan, rowIndex, firstPage, lastPage) {
+    if (!breaksBySpan || firstPage >= lastPage) {
+      return;
+    }
+
+    // Track row breaks and active spans together, without searching the lists per page.
+    const breaksByPage = new Map(pageBreaks.map(rowBreak => [rowBreak.prevPage, {
+      rowBreak
+    }]));
+    let hasEndingSpan = false;
+    breaksBySpan.forEach(spanBreak => {
+      const page = spanBreak.prevPage;
+      if (page < firstPage || page >= lastPage || rowIndex > spanBreak.rowIndexOfSpanEnd) {
+        return;
+      }
+      let entry = breaksByPage.get(page);
+      if (!entry) {
+        entry = {};
+        breaksByPage.set(page, entry);
+      }
+      if (entry.spanBreak) {
+        this._resolveBreakY(entry.spanBreak, spanBreak, entry.spanBreak);
+      } else {
+        entry.spanBreak = {
+          prevPage: page,
+          prevY: spanBreak.prevY,
+          y: spanBreak.y
+        };
+      }
+      if (rowIndex === spanBreak.rowIndexOfSpanEnd) {
+        entry.endsHere = true;
+        hasEndingSpan = true;
+      }
+    });
+    if (!hasEndingSpan) {
+      return;
+    }
+    breaksByPage.forEach(({
+      rowBreak,
+      spanBreak,
+      endsHere
+    }) => {
+      if (!endsHere) {
+        return;
+      }
+      if (rowBreak) {
+        this._resolveBreakY(rowBreak, spanBreak, rowBreak);
+      } else {
+        pageBreaks.push(spanBreak);
+      }
+    });
+    pageBreaks.sort((a, b) => a.prevPage - b.prevPage);
   }
   _updatePageBreaksData(pageBreaks, tableNode, rowIndex) {
     Object.keys(tableNode._bottomByPage).forEach(p => {
@@ -37504,6 +36633,7 @@ class LayoutBuilder {
   processRow({
     marginX = [0, 0],
     dontBreakRows = false,
+    keepRowSpanTogether = false,
     rowsWithoutPageBreak = 0,
     cells,
     widths,
@@ -37511,9 +36641,14 @@ class LayoutBuilder {
     tableNode,
     tableBody,
     rowIndex,
-    height
+    height,
+    snakingColumns = false
   }) {
     const isUnbreakableRow = dontBreakRows || rowIndex <= rowsWithoutPageBreak - 1;
+    const rowContext = this.writer.context();
+    const rowTop = rowContext.y;
+    const detachedBlock = rowContext.detachedBlock;
+    const repeatablesAtRowStart = this.writer.repeatables.length;
     let pageBreaks = [];
     let pageBreaksByRowSpan = [];
     let positions = [];
@@ -37529,26 +36664,39 @@ class LayoutBuilder {
     // Use the marginX if we are in a top level table/column (not nested)
     const marginXParent = this.nestedLevel === 1 ? marginX : null;
     const _bottomByPage = tableNode ? tableNode._bottomByPage : null;
-    this.writer.context().beginColumnGroup(marginXParent, _bottomByPage);
+    // Pass column gap and widths to context snapshot for snaking columns
+    // to advance correctly and reset to first-column width on new pages.
+    const columnGapForGroup = gaps && gaps.length > 1 ? gaps[1] : 0;
+    const columnWidthsForContext = widths.map(w => w._calcWidth);
+    this.writer.context().beginColumnGroup(marginXParent, _bottomByPage, snakingColumns, columnGapForGroup, columnWidthsForContext);
 
-    // RTL table right-alignment: shift the starting x position to the right
-    // so that the table content aligns with the right-aligned grid
-    if (tableNode && tableNode.table && tableNode.table._rtl) {
-      let tableWidth = tableNode._offsets.total;
-      for (let w = 0; w < widths.length; w++) {
-        tableWidth += widths[w]._calcWidth;
-      }
-      let rtlOffset = this.writer.context().availableWidth - tableWidth;
-      if (rtlOffset > 0.5) {
-        this.writer.context().x += rtlOffset;
-      }
-    }
+    // IMPORTANT: We iterate ALL columns even when snakingColumns is enabled.
+    // This is intentional — beginColumn() must be called for each column to set up
+    // proper geometry (widths, offsets) and rowspan/colspan tracking. The
+    // completeColumnGroup() call at the end depends on this bookkeeping to compute
+    // heights correctly. Content processing is skipped for columns > 0 via
+    // skipForSnaking below, but the column structure must still be established.
     for (let i = 0, l = cells.length; i < l; i++) {
       let cell = cells[i];
       let cellIndexBegin = i;
 
       // Page change handler
       const storePageBreakClosure = data => {
+        // Page breaks in another context or detached block do not split this row.
+        if (this.writer.context() !== rowContext || rowContext.detachedBlock !== detachedBlock) {
+          return;
+        }
+        // Each row needs its own break position. Headers belonging to nested
+        // tables are inside this row's borders, unlike its own/ancestor headers.
+        data = {
+          ...data,
+          contentY: rowContext.y
+        };
+        if (tableNode) {
+          for (let j = repeatablesAtRowStart; j < this.writer.repeatables.length; j++) {
+            data.y -= this.writer.repeatables[j].height;
+          }
+        }
         const startsRowSpan = cell.rowSpan && cell.rowSpan > 1;
         if (startsRowSpan) {
           data.rowSpan = cell.rowSpan;
@@ -37574,11 +36722,13 @@ class LayoutBuilder {
         // We store a reference of the ending cell in the first cell of the rowspan
         cell._endingCell = rowSpanRightEndingCell;
         cell._endingCell._startingRowSpanY = cell._startingRowSpanY;
+        cell._endingCell._startingRowSpanPage = cell._startingRowSpanPage;
       }
       if (rowSpanLeftEndingCell) {
         // We store a reference of the left ending cell in the first cell of the rowspan
         cell._leftEndingCell = rowSpanLeftEndingCell;
         cell._leftEndingCell._startingRowSpanY = cell._startingRowSpanY;
+        cell._leftEndingCell._startingRowSpanPage = cell._startingRowSpanPage;
       }
 
       // If we are after a cell that started a rowspan
@@ -37595,19 +36745,40 @@ class LayoutBuilder {
 
       // We pass the endingSpanCell reference to store the context just after processing rowspan cell
       this.writer.context().beginColumn(width, leftOffset, endOfRowSpanCell);
-      if (!cell._span) {
+
+      // When snaking, only process content from the first column (i === 0).
+      // Content overflows into subsequent columns via moveToNextColumn().
+      // We skip content processing here but NOT the beginColumn() call above —
+      // the column geometry setup is still needed for proper layout bookkeeping.
+      const skipForSnaking = snakingColumns && i > 0;
+      if (!cell._span && !skipForSnaking) {
+        if (cell.verticalAlignment) {
+          cell._verticalAlignmentFirstPage = {
+            start: this.writer.getCurrentPositionOnPage(),
+            ends: [],
+            hasPageBreak: false
+          };
+        }
         this.processNode(cell, true);
         this.writer.context().updateBottomByPage();
         if (cell.verticalAlignment) {
           verticalAlignmentCells[cellIndexBegin] = this.verticalAlignmentItemStack.length - 1;
         }
         addAll(positions, cell.positions);
-      } else if (cell._columnEndingContext) {
+      } else if (cell._columnEndingContext && cell._columnEndingContext.documentContext !== this.writer.contextStack[this.writer.contextStack.length - 1]) {
+        // A span laid out outside this row's unbreakable block has already ended above the row.
         let discountY = 0;
-        if (dontBreakRows) {
-          // Calculate how many points we have to discount to Y when dontBreakRows and rowSpan are combined
+        if (dontBreakRows && !keepRowSpanTogether) {
+          // Only rows laid out in separate blocks need a coordinate adjustment.
           const ctxBeforeRowSpanLastRow = this.writer.contextStack[this.writer.contextStack.length - 1];
-          discountY = ctxBeforeRowSpanLastRow.y - cell._startingRowSpanY;
+          // Explicit page breaks can leave the row without an unbreakable context.
+          const startsOnCurrentPage = ctxBeforeRowSpanLastRow && typeof cell._startingRowSpanPage === 'number' && cell._startingRowSpanPage === ctxBeforeRowSpanLastRow.page;
+          if (startsOnCurrentPage && typeof cell._startingRowSpanY === 'number') {
+            discountY = ctxBeforeRowSpanLastRow.y - cell._startingRowSpanY;
+          }
+
+          // Do not increase Y by applying a negative discount.
+          discountY = Math.max(0, discountY);
         }
         let originalXOffset = 0;
         // If context was saved from an unbreakable block and we are not in an unbreakable block anymore
@@ -37648,9 +36819,24 @@ class LayoutBuilder {
     // If content did not break page, check if we should break by height
     if (willBreakByHeight && !isUnbreakableRow && pageBreaks.length === 0) {
       this.writer.context().moveDown(this.writer.context().availableHeight);
-      this.writer.moveToNextPage();
+      if (snakingColumns) {
+        this.snakingAwarePageBreak();
+      } else {
+        if (tableNode?.table.dontBreakRows) {
+          // A released row can break by height after its cells have been laid out.
+          this.writer.once('pageChanged', data => this._storePageBreakData({
+            ...data,
+            rowIndex,
+            byHeight: true
+          }, false, pageBreaks, tableNode));
+        }
+        this.writer.moveToNextPage();
+      }
     }
-    const bottomByPage = this.writer.context().completeColumnGroup(height, endingSpanCell);
+
+    // A row that moved before any content fit starts below the repeated headers and padding.
+    const movedTop = pageBreaks.length === 1 && pageBreaks[0].prevY === rowTop ? pageBreaks[0].contentY : undefined;
+    const bottomByPage = rowContext.completeColumnGroup(height, endingSpanCell, movedTop);
     if (tableNode) {
       tableNode._bottomByPage = bottomByPage;
       // If there are page breaks in this row, update data with prevY of last cell
@@ -37664,41 +36850,15 @@ class LayoutBuilder {
         itemBegin.viewHeight = rowHeight;
         itemBegin.nodeHeight = cell.__height;
         itemBegin.cell = cell;
-        itemBegin.bottomY = this.writer.context().y;
-        itemBegin.isBottomInUnbreakable = this.writer.transactionLevel > 0;
-        const movedTo = itemBegin.movedTo;
-        if (movedTo) {
-          const bottomY = movedTo.pageIndex === this.writer.context().page ? itemBegin.bottomY : bottomByPage[movedTo.pageIndex];
-          itemBegin.viewHeight = bottomY - movedTo.y;
-        }
-        itemBegin.isCellContentMultiPage = !movedTo && !itemBegin.cell.positions.every(item => item.pageNumber === itemBegin.cell.positions[0].pageNumber);
+        itemBegin.isCellContentMultiPage = itemBegin.isCellContentMultiPage || !itemBegin.cell.positions.every(item => item.pageNumber === itemBegin.cell.positions[0].pageNumber);
+        // Keep this occurrence's positions when the same cell is processed again.
+        const firstPage = cell._verticalAlignmentFirstPage;
         itemBegin.getViewHeight = function () {
-          if (this.cell._willBreak && !this.movedTo) {
-            return this.cell._bottomY - this.cell._rowTopPageY;
-          }
-          if (this.cell.rowSpan && this.cell.rowSpan > 1) {
-            const lastRow = tableNode._rowEnds[rowIndex + this.cell.rowSpan - 1];
-            const pageIndex = this.pageIndex ?? tableNode._rowEnds[rowIndex].page;
-            const isOnMorePages = tableNode._transactionLevel === 0 && pageIndex !== lastRow.page;
-            if (dontBreakRows && isOnMorePages) {
-              return this.nodeHeight; // rows are not positioned on the page yet, keep the text at the top
-            } else if (dontBreakRows) {
-              const lastRowIndex = rowIndex + this.cell.rowSpan - 1;
-              const bottomY = lastRow.y - tableNode._layout.paddingBottom(lastRowIndex, tableNode) - tableNode._layout.hLineWidth(lastRowIndex + 1, tableNode);
-              const marginTop = this.movedTo || !this.cell._margin ? 0 : this.cell._margin[1];
-              const blockY = tableNode._transactionLevel === 0 ? this.y || 0 : 0; // the row was in a block of its own
-              return bottomY - (this.contentY - marginTop + blockY);
-            } else {
-              // the first row can be in an unbreakable block with the header, "y" is then the position of the block on the page
-              const isBlockCompleted = this.isBottomInUnbreakable && !this.cell._leftEndingCell._isBottomInUnbreakable;
-              const bottomY = this.bottomY + (isBlockCompleted ? this.y : 0);
-              if (isOnMorePages) {
-                const bottoms = tableNode._rowBottoms.slice(rowIndex, rowIndex + this.cell.rowSpan).map(row => row && row[pageIndex]).filter(isNumber);
-                const topY = this.movedTo ? this.movedTo.y : this.cell._rowTopPageY + (isBlockCompleted ? this.y : 0);
-                return Math.max(...bottoms) - topY;
-              }
-              return this.viewHeight + this.cell._leftEndingCell._bottomY - bottomY;
-            }
+          if (firstPage && (this.cell.rowSpan > 1 || firstPage.hasPageBreak || firstPage.ends.some(end => end.pageNumber !== firstPage.start.pageNumber))) {
+            // Fragment insertion updates these positions, including moves between
+            // whole unbreakable rows and through enclosing temporary contexts.
+            const bottom = firstPage.ends.reduce((value, end) => end.pageNumber === firstPage.start.pageNumber ? Math.max(value, end.top) : value, firstPage.start.top);
+            return bottom - firstPage.start.top;
           }
           return this.viewHeight;
         };
@@ -37707,6 +36867,8 @@ class LayoutBuilder {
         };
         let itemEnd = this.verticalAlignmentItemStack[verticalAlignmentCells[i]].end.item;
         itemEnd.isCellContentMultiPage = itemBegin.isCellContentMultiPage;
+        itemEnd.getViewHeight = itemBegin.getViewHeight.bind(itemBegin);
+        itemEnd.getNodeHeight = itemBegin.getNodeHeight.bind(itemBegin);
       }
     }
     return {
@@ -37718,32 +36880,48 @@ class LayoutBuilder {
 
   // lists
   processList(orderedList, node) {
-    let isRTLList = node._rtl;
+    const isRTLList = node._rtl;
+    const backgroundLevel = this.backgroundLevel;
     const addMarkerToFirstLeaf = line => {
       // I'm not very happy with the way list processing is implemented
       // (both code and algorithm should be rethinked)
-      if (nextMarker) {
+      // Background lines must only consume markers from lists in that background.
+      if (nextMarker && this.backgroundLevel === backgroundLevel && !line._isListMarker) {
         let marker = nextMarker;
         nextMarker = null;
+
+        // The marker precedes the first line of its item, so it has to follow
+        // the alignment shift of that line and stay at this list's margin
+        // even when nested lists or inner margins indent the first line.
+        let context = this.writer.context();
+        let alignmentOffset = line.x - context.x;
+        let innerMarginOffset = context === listContext ? context.activeMarginLeft - listMarginLeft : context.activeMarginLeft;
+        let markerOffset = alignmentOffset - innerMarginOffset - marker._minWidth;
+        if (isRTLList) {
+          // right edge of the marker, it follows the end of the line on the right
+          let innerMarginRight = context === listContext ? context.activeMarginRight - listMarginRight : context.activeMarginRight;
+          let lineEnd = line.inlines[0]?.alignment === 'justify' ? context.availableWidth : alignmentOffset + line.getWidth();
+          markerOffset = lineEnd + innerMarginRight + marker._minWidth;
+        }
         if (marker.canvas) {
           let vector = marker.canvas[0];
           if (isRTLList) {
             // mirrored position of the marker in the gap on the right side
             const width = vector.type === 'rect' ? 2 * vector.x + vector.w : 2 * vector.x;
-            offsetVector(vector, this.writer.context().availableWidth + marker._minWidth - width, 0);
+            offsetVector(vector, markerOffset - width, 0);
           } else {
-            offsetVector(vector, -marker._minWidth, 0);
+            offsetVector(vector, markerOffset, 0);
           }
           this.writer.addVector(vector);
         } else if (marker._inlines) {
           let markerLine = new src_Line(this.pageSize.width);
-          markerLine.addInline(marker._inlines[0]);
-          markerLine.listMarker = true;
-          if (isRTLList) {
-            markerLine.x = this.writer.context().availableWidth + marker._minWidth - marker._inlines[0].width;
-          } else {
-            markerLine.x = -marker._minWidth;
-          }
+          markerLine._isListMarker = true;
+          // The marker is already positioned relative to the line, so it must
+          // not be aligned on its own by the writer.
+          markerLine.addInline(Object.assign({}, marker._inlines[0], {
+            alignment: 'left'
+          }));
+          markerLine.x = isRTLList ? markerOffset - marker._inlines[0].width : markerOffset;
           markerLine.y = line.getAscenderHeight() - markerLine.getAscenderHeight();
           this.writer.addLine(markerLine, true);
         }
@@ -37752,11 +36930,14 @@ class LayoutBuilder {
     let items = orderedList ? node.ol : node.ul;
     let gapSize = node._gapSize;
     if (isRTLList) {
-      // RTL: reserve gap on the right side for marker
+      // gap for the marker is on the right side
       this.writer.context().addMargin(0, gapSize.width);
     } else {
       this.writer.context().addMargin(gapSize.width);
     }
+    let listContext = this.writer.context();
+    let listMarginLeft = listContext.activeMarginLeft;
+    let listMarginRight = listContext.activeMarginRight;
     let nextMarker;
     this.writer.addListener('lineAdded', addMarkerToFirstLeaf);
     items.forEach(item => {
@@ -37771,23 +36952,93 @@ class LayoutBuilder {
       this.writer.context().addMargin(-gapSize.width);
     }
   }
+  moveToNextPageIfNeeded(tableProcessor) {
+    const context = this.writer.context();
+    // Released children must retain their positioned parent's current page and origin.
+    if (context.detachedBlock) {
+      return;
+    }
+    const snapshot = context.snapshots[context.snapshots.length - 1];
+    // Content in a sibling column does not precede this block in its own column.
+    if (snapshot && !snapshot.snakingColumns && snapshot.columnStart && snapshot.columnStart.page === context.page && snapshot.columnStart.itemsLength === context.getCurrentPage().items.length) {
+      return;
+    }
+    const pageTop = context.pageMargins.top + this.writer.repeatables.reduce((height, repeatable) => height + repeatable.height, 0);
+    const backgroundLength = context.backgroundLength[context.page] || 0;
+    if (context.y > pageTop && context.getCurrentPage().items.length > backgroundLength) {
+      const resetColumns = context.inSnakingColumns() && !context.isInNestedNonSnakingGroup();
+      this.writer.moveToNextPage(undefined, resetColumns ? () => {
+        if (tableProcessor) {
+          context.addMargin(-tableProcessor.alignmentOffset, tableProcessor.alignmentOffset);
+        }
+        context.resetSnakingColumnsForNewPage();
+        if (tableProcessor) {
+          tableProcessor.alignTable(context);
+          if (tableProcessor.cleanUpRepeatables) {
+            // Row continuations use the header's origin without resetting columns.
+            this.writer.repeatables[this.writer.repeatables.length - 1].xOffset = context.x;
+          }
+        }
+      } : undefined);
+    }
+  }
 
   // tables
   processTable(tableNode) {
+    // Page breaks and row bottoms belong to the current layout pass only.
+    delete tableNode._bottomByPage;
+    delete tableNode._breaksBySpan;
+    tableNode.table.body.forEach(row => row.forEach(cell => {
+      delete cell._willBreak;
+      delete cell._bottomY;
+      delete cell._verticalAlignmentFirstPage;
+    }));
     this.nestedLevel++;
-    let processor = new src_TableProcessor(tableNode);
-    tableNode._rowBottoms = processor.rowBottoms;
-    tableNode._rowEnds = [];
-    tableNode._transactionLevel = this.writer.transactionLevel;
+    let processor = new src_TableProcessor(tableNode, this.breakableBlocks, this.splitRowSpanGroups);
+    if (this.breakableBlocks.has(tableNode.table.body[0]) || this.breakableBlocks.has(tableNode.table)) {
+      this.moveToNextPageIfNeeded();
+    }
     processor.beginTable(this.writer);
     let rowHeights = tableNode.table.heights;
+    let lastRowHeight = 0;
     for (let i = 0, l = tableNode.table.body.length; i < l; i++) {
+      if (i > 0 && this.breakableBlocks.has(tableNode.table.body[i]) && !tableNode.table.body[i].some(cell => cell._rowSpanCurrentOffset)) {
+        const pageBefore = this.writer.context().page;
+        this.moveToNextPageIfNeeded(processor);
+        if (this.writer.context().page !== pageBefore && !processor.headerRows && processor.layout.hLineWhenBroken !== false) {
+          processor.drawHorizontalLine(i, this.writer);
+        }
+      }
+      // Between table rows: check if we should move to the next snaking column.
+      // This must happen AFTER the previous row's endRow (borders drawn) and
+      // BEFORE this row's beginRow. At this point, the table row column group
+      // has been completed, so canMoveToNextColumn() works correctly.
+      if (i > 0 && this.writer.context().inSnakingColumns()) {
+        // Estimate minimum space for next row: use last row's height as heuristic,
+        // or fall back to a minimum of padding + line height + border
+        let minRowHeight = lastRowHeight > 0 ? lastRowHeight : processor.rowPaddingTop + 14 + processor.rowPaddingBottom + processor.bottomLineWidth + processor.topLineWidth;
+        if (this.writer.context().availableHeight < minRowHeight) {
+          // Column selection needs the container origin, before table alignment.
+          if (processor.alignmentOffset) {
+            this.writer.context().addMargin(-processor.alignmentOffset, processor.alignmentOffset);
+          }
+          this.snakingAwarePageBreak(undefined, processor);
+
+          // Skip border when headerRows present (header repeat includes it)
+          if (processor.layout.hLineWhenBroken !== false && !processor.headerRows) {
+            processor.drawHorizontalLine(i, this.writer);
+          }
+        }
+      }
+      let rowYBefore = this.writer.context().y;
+
       // if dontBreakRows and row starts a rowspan
       // we store the 'y' of the beginning of each rowSpan
-      if (processor.dontBreakRows) {
+      if (tableNode.table.dontBreakRows && !this.breakableBlocks.has(tableNode.table.body[i])) {
         tableNode.table.body[i].forEach(cell => {
           if (cell.rowSpan && cell.rowSpan > 1) {
             cell._startingRowSpanY = this.writer.context().y;
+            cell._startingRowSpanPage = this.writer.context().page;
           }
         });
       }
@@ -37807,6 +37058,7 @@ class LayoutBuilder {
       let result = this.processRow({
         marginX: tableNode._margin ? [tableNode._margin[0], tableNode._margin[2]] : [0, 0],
         dontBreakRows: processor.dontBreakRows,
+        keepRowSpanTogether: !!processor.unbreakableRowSpanGroup,
         rowsWithoutPageBreak: processor.rowsWithoutPageBreak,
         cells: tableNode.table.body[i],
         widths: tableNode.table.widths,
@@ -37817,23 +37069,13 @@ class LayoutBuilder {
         height
       });
       addAll(tableNode.positions, result.positions);
-      if (!result.pageBreaks || result.pageBreaks.length === 0) {
-        const breaksBySpan = tableNode && tableNode._breaksBySpan || null;
-        const breakBySpanData = this._findSameRowPageBreakByRowSpanData(breaksBySpan, pageBeforeProcessing, i);
-        if (breakBySpanData) {
-          const finalBreakBySpanData = this._getPageBreakListBySpan(tableNode, breakBySpanData.prevPage, i);
-          result.pageBreaks.push(finalBreakBySpanData);
-        }
-      }
+      this._addRowSpanPageBreaks(result.pageBreaks, tableNode._breaksBySpan, i, pageBeforeProcessing, this.writer.context().page);
       processor.endRow(i, this.writer, result.pageBreaks);
-      if (this.writer.transactionLevel === tableNode._transactionLevel) {
-        // rows before it are in the same block
-        while (tableNode._rowEnds.length <= i) {
-          tableNode._rowEnds.push({
-            page: this.writer.context().page,
-            y: this.writer.context().y
-          });
-        }
+
+      // Track the height of the completed row for the next row's estimate
+      let rowYAfter = this.writer.context().y;
+      if (this.writer.context().page === pageBeforeProcessing) {
+        lastRowHeight = rowYAfter - rowYBefore;
       }
     }
     processor.endTable(this.writer);
@@ -37850,11 +37092,31 @@ class LayoutBuilder {
       line._node = node;
     }
     let currentHeight = line ? line.getHeight() : 0;
-    let maxHeight = node.maxHeight || -1;
+    let maxHeight = node.maxHeight ?? -1;
     if (line) {
       let nodeId = getNodeId(node);
       if (nodeId) {
         line.id = nodeId;
+      }
+    }
+    if (node.outline) {
+      line._outline = {
+        id: node.id,
+        parentId: node.outlineParentId,
+        text: node.outlineText || node.text,
+        expanded: node.outlineExpanded || false
+      };
+    } else if (Array.isArray(node.text)) {
+      for (let i = 0, l = node.text.length; i < l; i++) {
+        let item = node.text[i];
+        if (item.outline) {
+          line._outline = {
+            id: item.id,
+            parentId: item.outlineParentId,
+            text: item.outlineText || item.text,
+            expanded: item.outlineExpanded || false
+          };
+        }
       }
     }
     if (node._tocItemRef) {
@@ -37873,9 +37135,42 @@ class LayoutBuilder {
         }
       }
     }
-    while (line && (maxHeight === -1 || currentHeight < maxHeight)) {
+    let triedNewPage = false;
+    while (line && (maxHeight === -1 || currentHeight <= maxHeight)) {
+      // Check if line fits vertically in current context
+      if (line.getHeight() > this.writer.context().availableHeight && this.writer.context().y > this.writer.context().pageMargins.top) {
+        // Line doesn't fit, forced move to next page/column
+        // Only do snaking-specific break if we're in snaking columns AND NOT inside
+        // a nested non-snaking group (like a table row). Table cells should use
+        // standard page breaks — column breaks happen between table rows instead.
+        if (this.writer.context().inSnakingColumns() && !this.writer.context().isInNestedNonSnakingGroup()) {
+          let context = this.writer.context();
+          let pageCount = context.pages.length;
+          this.snakingAwarePageBreak(node.pageOrientation);
+          if (context.pages.length > pageCount) {
+            // Existing pages may have different geometry. Once a new page's columns
+            // are exhausted without placing text, more new pages cannot help.
+            if (triedNewPage) {
+              throw new Error('Content cannot fit on a page within the available space.');
+            }
+            triedNewPage = true;
+          }
+
+          // Always reflow text after a snaking break (column or page).
+          // This ensures text adapts to the new column width, whether it's narrower or wider.
+          if (line.inlines && line.inlines.length > 0) {
+            node._inlines.unshift(...line.inlines);
+          }
+          // Rebuild line with new width
+          line = this.buildNextLine(node);
+          continue;
+        } else {
+          this.writer.moveToNextPage(node.pageOrientation);
+        }
+      }
       let positions = this.writer.addLine(line);
       node.positions.push(positions);
+      triedNewPage = false;
       line = this.buildNextLine(node);
       if (line) {
         currentHeight += line.getHeight();
@@ -37901,20 +37196,19 @@ class LayoutBuilder {
       }
       return newInline;
     }
-    function findMaxFitLength(text, maxWidth, measureFn) {
+    function findMaxFitLength(characters, maxWidth, measureFn) {
       let low = 1;
+      // measure only a bit more than one line, text without spaces can be very long
       let high = 1;
       let bestFit = 1;
-
-      // measure only a bit more than one line, text without spaces can be very long
-      while (high < text.length && measureFn(text.substring(0, high)) <= maxWidth) {
+      while (high < characters.length && measureFn(characters.slice(0, high).join('')) <= maxWidth) {
         bestFit = high;
         low = high + 1;
-        high = Math.min(high * 2, text.length);
+        high = Math.min(high * 2, characters.length);
       }
       while (low <= high) {
         const mid = Math.floor((low + high) / 2);
-        const part = text.substring(0, mid);
+        const part = characters.slice(0, mid).join('');
         const width = measureFn(part);
         if (width <= maxWidth) {
           bestFit = mid;
@@ -37945,29 +37239,34 @@ class LayoutBuilder {
     }
     let line = new src_Line(this.writer.context().availableWidth);
     const textInlines = new src_TextInlines(null);
+    let index = 0;
     let isForceContinue = false;
-    while (textNode._inlines && textNode._inlines.length > 0 && (line.hasEnoughSpaceForInline(textNode._inlines[0], textNode._inlines.slice(1)) || isForceContinue)) {
+    while (index < textNode._inlines.length && (line.hasEnoughSpaceForInline(textNode._inlines[index], textNode._inlines, index + 1) || isForceContinue)) {
       let isHardWrap = false;
-      let inline = textNode._inlines.shift();
+      let inline = textNode._inlines[index++];
       if (inline.isWidthPartial && inline.width <= line.getAvailableWidth()) {
         // the next line is much wider
         measureRest(inline, inline.text.length, 0);
       }
       if (!inline.noWrap && inline.text.length > 1 && inline.width > line.getAvailableWidth()) {
-        let maxChars = findMaxFitLength(inline.text, line.getAvailableWidth(), txt => textInlines.widthOfText(txt, inline));
-        if (maxChars < inline.text.length) {
+        const characters = Array.from(inline.text);
+        let maxChars = findMaxFitLength(characters, line.getAvailableWidth(), txt => textInlines.widthOfText(txt, inline));
+        if (maxChars < characters.length) {
           let newInline = cloneInline(inline);
-          newInline.text = inline.text.substr(maxChars);
-          inline.text = inline.text.substr(0, maxChars);
+          newInline.text = characters.slice(maxChars).join('');
+          inline.text = characters.slice(0, maxChars).join('');
           measureRest(newInline, maxChars, line.maxWidth);
           measureRest(inline, inline.text.length, 0);
-          textNode._inlines.unshift(newInline);
+          textNode._inlines[--index] = newInline;
           isHardWrap = true;
         }
       }
       line.addInline(inline);
       isForceContinue = inline.noNewLine && !isHardWrap;
     }
+
+    // Remove the used inlines at once, because shifting a long array for every inline is slow.
+    textNode._inlines.splice(0, index);
     line.lastLineInParagraph = textNode._inlines.length === 0;
     return line;
   }
@@ -38006,6 +37305,10 @@ function decorateNode(node) {
       let y1 = vector.y1;
       let x2 = vector.x2;
       let y2 = vector.y2;
+      let points = vector.type === 'polyline' ? vector.points.map(point => ({
+        x: point.x,
+        y: point.y
+      })) : null;
       vector.resetXY = () => {
         vector.x = x;
         vector.y = y;
@@ -38013,6 +37316,12 @@ function decorateNode(node) {
         vector.y1 = y1;
         vector.x2 = x2;
         vector.y2 = y2;
+        if (points) {
+          points.forEach((point, index) => {
+            vector.points[index].x = point.x;
+            vector.points[index].y = point.y;
+          });
+        }
       };
     });
   }
@@ -38505,9 +37814,9 @@ const parseSVG = svgString => {
   let doc;
   try {
     doc = new XmlDocument(svgString);
-  } catch (err) {
-    throw new Error('Invalid svg document (' + err + ')', {
-      cause: err
+  } catch (error) {
+    throw new Error('Invalid svg document (' + error + ')', {
+      cause: error
     });
   }
   if (doc.name !== "svg") {
@@ -38571,7 +37880,7 @@ class SVGMeasure {
 /* harmony default export */ const src_SVGMeasure = (SVGMeasure);
 ;// ./src/TextDecorator.js
 
-const groupDecorations = line => {
+const groupDecorations = (line, pdfDocument) => {
   let groups = [];
   let currentGroup = null;
   for (let i = 0, l = line.inlines.length; i < l; i++) {
@@ -38584,12 +37893,12 @@ const groupDecorations = line => {
     if (!Array.isArray(decoration)) {
       decoration = [decoration];
     }
-    let color = inline.decorationColor || inline.color || 'black';
+    let color = pdfDocument.resolveColor(pdfDocument.resolveColor(inline.decorationColor, inline.color), 'black');
     let style = inline.decorationStyle || 'solid';
     let thickness = isNumber(inline.decorationThickness) ? inline.decorationThickness : null;
     for (let ii = 0, ll = decoration.length; ii < ll; ii++) {
       let decorationItem = decoration[ii];
-      if (!currentGroup || decorationItem !== currentGroup.decoration || style !== currentGroup.decorationStyle || color !== currentGroup.decorationColor) {
+      if (!currentGroup || decorationItem !== currentGroup.decoration || style !== currentGroup.decorationStyle || color !== currentGroup.decorationColor || thickness !== currentGroup.decorationThickness) {
         currentGroup = {
           line: line,
           decoration: decorationItem,
@@ -38614,20 +37923,39 @@ class TextDecorator {
     let height = line.getHeight();
     for (let i = 0, l = line.inlines.length; i < l; i++) {
       let inline = line.inlines[i];
-      if (!inline.background) {
+      let color = this.pdfDocument.resolveColor(inline.background, undefined);
+      if (!color) {
         continue;
       }
-      let color = inline.background;
       let patternColor = this.pdfDocument.providePattern(inline.background);
       if (patternColor !== null) {
         color = patternColor;
       }
+      let top = y;
+      let inlineHeight = height;
+      if (inline.baseline !== undefined) {
+        // lineHeightMode 'css': the background covers the content area of the font, not the whole line box
+        top = y + line.getAscenderHeight() - inline.font.ascender / 1000 * inline.fontSize;
+        inlineHeight = inline.naturalHeight;
+      }
       let justifyShift = inline.justifyShift || 0;
-      this.pdfDocument.fillColor(color).rect(x + inline.x - justifyShift, y, inline.width + justifyShift, height).fill();
+      let rectX = x + inline.x - justifyShift;
+      let rectWidth = inline.width + justifyShift;
+      let lineStart = x + Math.min(0, line.inlines[0].leadingIndent || 0);
+      if (line.leadingCut > 0 && rectX < lineStart) {
+        // Clip the background of trimmed whitespace at the line start,
+        // keeping any negative leading indent used by the visible text.
+        rectWidth = rectX + rectWidth - lineStart;
+        rectX = lineStart;
+        if (rectWidth <= 0) {
+          continue;
+        }
+      }
+      this.pdfDocument.fillColor(color).rect(rectX, top, rectWidth, inlineHeight).fill();
     }
   }
   drawDecorations(line, x, y) {
-    let groups = groupDecorations(line);
+    let groups = groupDecorations(line, this.pdfDocument);
     for (let i = 0, l = groups.length; i < l; i++) {
       this._drawDecoration(groups[i], x, y);
     }
@@ -38637,7 +37965,7 @@ class TextDecorator {
       let max = 0;
       for (let i = 0, l = group.inlines.length; i < l; i++) {
         let inline = group.inlines[i];
-        max = inline.fontSize > max ? i : max;
+        max = inline.fontSize > group.inlines[max].fontSize ? i : max;
       }
       return group.inlines[max];
     };
@@ -38654,7 +37982,7 @@ class TextDecorator {
     let totalWidth = width();
     let lineAscent = group.line.getAscenderHeight();
     let ascent = biggerInline.font.ascender / 1000 * biggerInline.fontSize;
-    let height = biggerInline.height;
+    let height = biggerInline.naturalHeight !== undefined ? biggerInline.naturalHeight : biggerInline.height;
     let descent = height - ascent;
     let lw = isNumber(group.decorationThickness) ? group.decorationThickness : 0.5 + Math.floor(Math.max(biggerInline.fontSize - 8, 0) / 2) * 0.12;
     switch (group.decoration) {
@@ -38703,7 +38031,7 @@ class TextDecorator {
         sv = 1;
       let nbWaves = Math.ceil(totalWidth / (sh * 2)) + 1;
       let rwx = x + firstInline.x - 1;
-      this.pdfDocument.rect(x + firstInline.x, y - sv, totalWidth, y + sv).clip();
+      this.pdfDocument.rect(x + firstInline.x, y - sv, totalWidth, 2 * sv).clip();
       this.pdfDocument.lineWidth(lw / 3);
       this.pdfDocument.moveTo(rwx, y);
       for (let i = 0; i < nbWaves; i++) {
@@ -38718,12 +38046,9 @@ class TextDecorator {
   }
 }
 /* harmony default export */ const src_TextDecorator = (TextDecorator);
-// EXTERNAL MODULE: ./src/3rd-party/svg-to-pdfkit/source.js
-var source = __webpack_require__(4018);
-var source_default = /*#__PURE__*/__webpack_require__.n(source);
-;// ./src/3rd-party/svg-to-pdfkit.js
-
-/* harmony default export */ const svg_to_pdfkit = ((source_default()));
+// EXTERNAL MODULE: ./node_modules/@pdfmake/svg-to-pdfkit/src/index.js
+var src = __webpack_require__(6363);
+var src_default = /*#__PURE__*/__webpack_require__.n(src);
 ;// ./src/Renderer.js
 
 
@@ -38760,10 +38085,17 @@ const offsetText = (y, inline) => {
   }
   return newY;
 };
+
+// PDFKit creates one annotation per text call. Only join rectangles that
+// touch on the same baseline; character spacing and justification can leave gaps.
+const canJoinLinks = (inline, next) => {
+  return next && inline.link === next.link && inline.text && next.text && !inline.linkToPage && !next.linkToPage && !inline.linkToDestination && !next.linkToDestination && !inline.characterSpacing && !next.characterSpacing && !next._pageNodeRef && inline.font === next.font && inline.fontSize === next.fontSize && inline.sup === next.sup && inline.sub === next.sub && Math.abs(inline.x + inline.width - next.x) < 1e-6;
+};
 class Renderer {
   constructor(pdfDocument, progressCallback) {
     this.pdfDocument = pdfDocument;
     this.progressCallback = progressCallback;
+    this.outlineMap = [];
   }
   renderPages(pages) {
     this.pdfDocument._pdfMakePages = pages; // TODO: Why?
@@ -38843,6 +38175,18 @@ class Renderer {
           break;
       }
     }
+    if (line._outline) {
+      let parentOutline = this.pdfDocument.outline;
+      if (line._outline.parentId && this.outlineMap[line._outline.parentId]) {
+        parentOutline = this.outlineMap[line._outline.parentId];
+      }
+      let outline = parentOutline.addItem(line._outline.text, {
+        expanded: line._outline.expanded
+      });
+      if (line._outline.id) {
+        this.outlineMap[line._outline.id] = outline;
+      }
+    }
     if (line._pageNodeRef) {
       preparePageNodeRefLine(line._pageNodeRef, line.inlines[0]);
     }
@@ -38856,6 +38200,7 @@ class Renderer {
 
     //TODO: line.optimizeInlines();
     //TODO: lines without differently styled inlines should be written to pdf as one stream
+    let linkStart = null;
     for (let i = 0, l = line.inlines.length; i < l; i++) {
       let inline = line.inlines[i];
       let shiftToBaseline = lineHeight - inline.font.ascender / 1000 * inline.fontSize - descent;
@@ -38880,11 +38225,20 @@ class Renderer {
       }
       let opacity = isNumber(inline.opacity) ? inline.opacity : 1;
       this.pdfDocument.opacity(opacity);
-      this.pdfDocument.fill(inline.color || 'black');
+      this.pdfDocument.fill(this.pdfDocument.resolveColor(inline.color, 'black'));
       this.pdfDocument._font = inline.font;
       this.pdfDocument.fontSize(inline.fontSize);
       let shiftedY = offsetText(y + shiftToBaseline, inline);
+      const joinsNext = inline.link && isString(inline.link) && !this.pdfDocument.options.tagged && canJoinLinks(inline, line.inlines[i + 1]);
+      if (joinsNext || linkStart !== null) {
+        linkStart = linkStart ?? inline.x;
+        options.link = null;
+      }
       this.pdfDocument.text(inline.text, x + inline.x, shiftedY, options);
+      if (!joinsNext && linkStart !== null) {
+        this.pdfDocument.link(x + linkStart, shiftedY, inline.x + inline.width - linkStart, this.pdfDocument.currentLineHeight(), inline.link);
+        linkStart = null;
+      }
       if (inline.linkToPage) {
         this.pdfDocument.ref({
           Type: 'Action',
@@ -38898,10 +38252,14 @@ class Renderer {
       }
     }
 
-    // Decorations won't draw correctly for superscript
+    // TODO: Decorations won't draw correctly for superscript
     textDecorator.drawDecorations(line, x, y);
   }
   renderVector(vector) {
+    if (vector.type === 'path') {
+      this.pdfDocument.save();
+      this.pdfDocument.translate(vector.x || 0, vector.y || 0);
+    }
     //TODO: pdf optimization (there's no need to write all properties everytime)
     this.pdfDocument.lineWidth(vector.lineWidth || 1);
     if (vector.dash) {
@@ -38973,18 +38331,22 @@ class Renderer {
     let fillOpacity = isNumber(vector.fillOpacity) ? vector.fillOpacity : 1;
     let strokeOpacity = isNumber(vector.strokeOpacity) ? vector.strokeOpacity : 1;
     if (vector.color && vector.lineColor) {
-      this.pdfDocument.fillColor(vector.color, fillOpacity);
-      this.pdfDocument.strokeColor(vector.lineColor, strokeOpacity);
+      this.pdfDocument.fillColor(this.pdfDocument.resolveColor(vector.color, 'black'), fillOpacity);
+      this.pdfDocument.strokeColor(this.pdfDocument.resolveColor(vector.lineColor, 'black'), strokeOpacity);
       this.pdfDocument.fillAndStroke();
     } else if (vector.color) {
-      this.pdfDocument.fillColor(vector.color, fillOpacity);
+      this.pdfDocument.fillColor(this.pdfDocument.resolveColor(vector.color, 'black'), fillOpacity);
       this.pdfDocument.fill();
     } else {
-      this.pdfDocument.strokeColor(vector.lineColor || 'black', strokeOpacity);
+      this.pdfDocument.strokeColor(this.pdfDocument.resolveColor(vector.lineColor, 'black'), strokeOpacity);
       this.pdfDocument.stroke();
+    }
+    if (vector.type === 'path') {
+      this.pdfDocument.restore();
     }
   }
   renderImage(image) {
+    const source = this.pdfDocument.provideImage(image.image);
     let opacity = isNumber(image.opacity) ? image.opacity : 1;
     this.pdfDocument.opacity(opacity);
     if (image.cover) {
@@ -38994,14 +38356,14 @@ class Renderer {
       const height = image.cover.height ? image.cover.height : image.height;
       this.pdfDocument.save();
       this.pdfDocument.rect(image.x, image.y, width, height).clip();
-      this.pdfDocument.image(image.image, image.x, image.y, {
+      this.pdfDocument.image(source, image.x, image.y, {
         cover: [width, height],
         align: align,
         valign: valign
       });
       this.pdfDocument.restore();
     } else {
-      this.pdfDocument.image(image.image, image.x, image.y, {
+      this.pdfDocument.image(source, image.x, image.y, {
         width: image._width,
         height: image._height
       });
@@ -39049,21 +38411,18 @@ class Renderer {
     };
     options.fontCallback = (family, bold, italic) => {
       let fontsFamily = family.split(',').map(f => f.trim().replace(/('|")/g, ''));
-      let font = findFont(this.pdfDocument.fonts, fontsFamily, svg.font || 'Roboto');
-
-      // provideFont reads the font through the virtual file system and the access policy,
-      // the alias lets svg-to-pdfkit select the font which is already loaded
+      let font = findFont(this.pdfDocument.fonts, fontsFamily, svg._font || svg.font || 'Roboto');
       let loadedFont = this.pdfDocument.provideFont(font, bold, italic);
-      let alias = `pdfmake:${font}:${this.pdfDocument.getFontType(bold, italic)}`;
+      let alias = `pdfmake:${JSON.stringify([font, this.pdfDocument.getFontType(bold, italic)])}`;
       this.pdfDocument._fontFamilies[alias] = loadedFont;
       return alias;
     };
     options.imageCallback = link => {
       let src = link.replace(/\s+/g, '');
-      this.pdfDocument.validateImage(src);
+      this.pdfDocument.provideImage(src);
       return src;
     };
-    svg_to_pdfkit(this.pdfDocument, svg.svg, svg.x, svg.y, options);
+    src_default()(this.pdfDocument, svg.svg, svg.x, svg.y, options);
     if (svg.link) {
       this.pdfDocument.link(svg.x, svg.y, svg._width, svg._height, svg.link);
     }
@@ -39098,35 +38457,37 @@ class Renderer {
   endClip() {
     this.pdfDocument.restore();
   }
-  beginVerticalAlignment(item) {
-    if (item.isCellContentMultiPage) {
-      return;
+  getVerticalAlignmentOffset(item) {
+    if (item.isCellContentMultiPage || item.verticalAlignment !== 'middle' && item.verticalAlignment !== 'bottom') {
+      return null;
     }
-    switch (item.verticalAlignment) {
-      case 'middle':
-        this.pdfDocument.save();
-        this.pdfDocument.translate(0, -(item.getNodeHeight() - item.getViewHeight()) / 2);
-        break;
-      case 'bottom':
-        this.pdfDocument.save();
-        this.pdfDocument.translate(0, -(item.getNodeHeight() - item.getViewHeight()));
-        break;
+    const nodeHeight = item.getNodeHeight();
+    const viewHeight = item.getViewHeight();
+    if (!Number.isFinite(nodeHeight) || !Number.isFinite(viewHeight) || nodeHeight < 0 || viewHeight < nodeHeight) {
+      return null;
+    }
+    if (item.verticalAlignment === 'middle') {
+      return (viewHeight - nodeHeight) / 2;
+    }
+
+    // bottom
+    return viewHeight - nodeHeight;
+  }
+  beginVerticalAlignment(item) {
+    const offset = this.getVerticalAlignmentOffset(item);
+    if (offset !== null) {
+      this.pdfDocument.save();
+      this.pdfDocument.translate(0, offset);
     }
   }
   endVerticalAlignment(item) {
-    if (item.isCellContentMultiPage) {
-      return;
-    }
-    switch (item.verticalAlignment) {
-      case 'middle':
-      case 'bottom':
-        this.pdfDocument.restore();
-        break;
+    if (this.getVerticalAlignmentOffset(item) !== null) {
+      this.pdfDocument.restore();
     }
   }
   renderWatermark(page) {
     let watermark = page.watermark;
-    this.pdfDocument.fill(watermark.color);
+    this.pdfDocument.fill(this.pdfDocument.resolveColor(watermark.color, 'black'));
     this.pdfDocument.opacity(watermark.opacity);
     this.pdfDocument.save();
     this.pdfDocument.rotate(watermark.angle, {
@@ -39156,35 +38517,21 @@ class Renderer {
 
 
 
-
-/**
- * Printer which turns document definition into a pdf
- *
- * @example
- * var fontDescriptors = {
- *	Roboto: {
- *		normal: 'fonts/Roboto-Regular.ttf',
- *		bold: 'fonts/Roboto-Medium.ttf',
- *		italics: 'fonts/Roboto-Italic.ttf',
- *		bolditalics: 'fonts/Roboto-MediumItalic.ttf'
- *	}
- * };
- *
- * var printer = new PdfPrinter(fontDescriptors);
- */
 class PdfPrinter {
   /**
    * @param {object} fontDescriptors font definition dictionary
    * @param {object} virtualfs
    * @param {object} urlResolver
-   * @param {?(path: string) => boolean} localAccessPolicy
+   * @param {(path: string) => boolean} localAccessPolicy
+   * @param {boolean} urlResourceCaching
    * @param {?string} arabicFont name of the font for Arabic text without its own font, Cairo by default
    */
-  constructor(fontDescriptors, virtualfs = null, urlResolver = null, localAccessPolicy = null, arabicFont = null) {
+  constructor(fontDescriptors, virtualfs, urlResolver, localAccessPolicy, urlResourceCaching = false, arabicFont = null) {
     this.fontDescriptors = fontDescriptors;
     this.virtualfs = virtualfs;
     this.urlResolver = urlResolver;
     this.localAccessPolicy = localAccessPolicy;
+    this.urlResourceCaching = urlResourceCaching;
     this.arabicFont = arabicFont;
   }
 
@@ -39197,6 +38544,10 @@ class PdfPrinter {
    * @returns {Promise<PDFDocument>} resolved promise return a pdfkit document
    */
   async createPdfKitDocument(docDefinition, options = {}) {
+    const unbreakableOverflow = options.unbreakableOverflow === undefined ? 'allowBreak' : options.unbreakableOverflow;
+    if (unbreakableOverflow !== 'allowBreak' && unbreakableOverflow !== 'error') {
+      throw new Error("Invalid unbreakableOverflow option. Expected 'allowBreak' or 'error'.");
+    }
     await this.resolveUrls(docDefinition);
     docDefinition.version = docDefinition.version || '1.3';
     docDefinition.subset = docDefinition.subset || undefined;
@@ -39234,7 +38585,7 @@ class PdfPrinter {
     this.pdfKitDoc = new src_PDFDocument(this.fontDescriptors, docDefinition.images, docDefinition.patterns, docDefinition.attachments, pdfOptions, this.virtualfs, this.localAccessPolicy);
     this.pdfKitDoc.arabicFont = this.arabicFont;
     embedFiles(docDefinition, this.pdfKitDoc);
-    const builder = new src_LayoutBuilder(pageSize, normalizePageMargin(docDefinition.pageMargins), new src_SVGMeasure());
+    const builder = new src_LayoutBuilder(pageSize, normalizePageMargin(docDefinition.pageMargins), new src_SVGMeasure(), unbreakableOverflow);
     builder.registerTableLayouts(tableLayouts);
     if (options.tableLayouts) {
       builder.registerTableLayouts(options.tableLayouts);
@@ -39256,19 +38607,17 @@ class PdfPrinter {
         rtl: docDefinition.rtl
       };
     }
+    if (docDefinition.mathDirection) {
+      defaultStyle = {
+        ...defaultStyle,
+        mathDirection: docDefinition.mathDirection
+      };
+    }
     let pages = builder.layoutDocument(docDefinition.content, this.pdfKitDoc, docDefinition.styles || {}, defaultStyle, docDefinition.background, docDefinition.header, docDefinition.footer, docDefinition.watermark, docDefinition.pageBreakBefore);
     let maxNumberPages = docDefinition.maxPagesNumber || -1;
     if (isNumber(maxNumberPages) && maxNumberPages > -1) {
       pages = pages.slice(0, maxNumberPages);
     }
-
-    // if pageSize.height is set to Infinity, calculate the actual height of the page that
-    // was laid out using the height of each of the items in the page.
-    pages.forEach(page => {
-      if (page.pageSize.height === Infinity) {
-        page.pageSize.height = calculatePageHeight(page, page.pageMargins);
-      }
-    });
     const renderer = new src_Renderer(this.pdfKitDoc, options.progressCallback);
     renderer.renderPages(pages);
     return this.pdfKitDoc;
@@ -39279,61 +38628,64 @@ class PdfPrinter {
    * @returns {Promise}
    */
   async resolveUrls(docDefinition) {
+    if (!this.urlResolver) {
+      // all files are local
+      return;
+    }
     const getExtendedUrl = url => {
-      if (url !== null && typeof url === 'object' && url.url) {
+      if (typeof url === 'object') {
         return {
           url: url.url,
-          headers: url.headers
+          headers: url.headers,
+          cache: url.cache === undefined ? this.urlResourceCaching : url.cache === true
         };
       }
       return {
         url: url,
-        headers: {}
+        headers: {},
+        cache: this.urlResourceCaching
       };
     };
-    if (this.urlResolver === null) {
-      return;
-    }
     for (let font in this.fontDescriptors) {
       if (this.fontDescriptors.hasOwnProperty(font)) {
         if (this.fontDescriptors[font].normal) {
           if (Array.isArray(this.fontDescriptors[font].normal)) {
             // TrueType Collection
             let url = getExtendedUrl(this.fontDescriptors[font].normal[0]);
-            this.urlResolver.resolve(url.url, url.headers);
+            this.urlResolver.resolve(url.url, url.headers, url.cache);
           } else {
             let url = getExtendedUrl(this.fontDescriptors[font].normal);
-            this.urlResolver.resolve(url.url, url.headers);
+            this.urlResolver.resolve(url.url, url.headers, url.cache);
           }
         }
         if (this.fontDescriptors[font].bold) {
           if (Array.isArray(this.fontDescriptors[font].bold)) {
             // TrueType Collection
             let url = getExtendedUrl(this.fontDescriptors[font].bold[0]);
-            this.urlResolver.resolve(url.url, url.headers);
+            this.urlResolver.resolve(url.url, url.headers, url.cache);
           } else {
             let url = getExtendedUrl(this.fontDescriptors[font].bold);
-            this.urlResolver.resolve(url.url, url.headers);
+            this.urlResolver.resolve(url.url, url.headers, url.cache);
           }
         }
         if (this.fontDescriptors[font].italics) {
           if (Array.isArray(this.fontDescriptors[font].italics)) {
             // TrueType Collection
             let url = getExtendedUrl(this.fontDescriptors[font].italics[0]);
-            this.urlResolver.resolve(url.url, url.headers);
+            this.urlResolver.resolve(url.url, url.headers, url.cache);
           } else {
             let url = getExtendedUrl(this.fontDescriptors[font].italics);
-            this.urlResolver.resolve(url.url, url.headers);
+            this.urlResolver.resolve(url.url, url.headers, url.cache);
           }
         }
         if (this.fontDescriptors[font].bolditalics) {
           if (Array.isArray(this.fontDescriptors[font].bolditalics)) {
             // TrueType Collection
             let url = getExtendedUrl(this.fontDescriptors[font].bolditalics[0]);
-            this.urlResolver.resolve(url.url, url.headers);
+            this.urlResolver.resolve(url.url, url.headers, url.cache);
           } else {
             let url = getExtendedUrl(this.fontDescriptors[font].bolditalics);
-            this.urlResolver.resolve(url.url, url.headers);
+            this.urlResolver.resolve(url.url, url.headers, url.cache);
           }
         }
       }
@@ -39342,7 +38694,7 @@ class PdfPrinter {
       for (let image in docDefinition.images) {
         if (docDefinition.images.hasOwnProperty(image)) {
           let url = getExtendedUrl(docDefinition.images[image]);
-          this.urlResolver.resolve(url.url, url.headers);
+          this.urlResolver.resolve(url.url, url.headers, url.cache);
         }
       }
     }
@@ -39350,7 +38702,7 @@ class PdfPrinter {
       for (let attachment in docDefinition.attachments) {
         if (docDefinition.attachments.hasOwnProperty(attachment) && docDefinition.attachments[attachment].src) {
           let url = getExtendedUrl(docDefinition.attachments[attachment].src);
-          this.urlResolver.resolve(url.url, url.headers);
+          this.urlResolver.resolve(url.url, url.headers, url.cache);
         }
       }
     }
@@ -39358,7 +38710,7 @@ class PdfPrinter {
       for (let file in docDefinition.files) {
         if (docDefinition.files.hasOwnProperty(file) && docDefinition.files[file].src) {
           let url = getExtendedUrl(docDefinition.files[file].src);
-          this.urlResolver.resolve(url.url, url.headers);
+          this.urlResolver.resolve(url.url, url.headers, url.cache);
         }
       }
     }
@@ -39454,7 +38806,7 @@ function embedFiles(docDefinition, pdfKitDoc) {
         ...docDefinition.files[key]
       };
       if (!file.src) return;
-      if (file.src.url) {
+      if (typeof file.src === 'object' && file.src.url) {
         file.src = file.src.url;
       }
       if (pdfKitDoc.virtualfs && pdfKitDoc.virtualfs.existsSync(file.src)) {
@@ -39465,130 +38817,153 @@ function embedFiles(docDefinition, pdfKitDoc) {
     }
   }
 }
-function calculatePageHeight(page, margins) {
-  function getItemHeight(item) {
-    if (typeof item.item.getHeight === 'function') {
-      return item.item.getHeight();
-    } else if (item.item._height) {
-      return item.item._height;
-    } else if (item.type === 'vector') {
-      if (typeof item.item.y1 !== 'undefined') {
-        return item.item.y1 > item.item.y2 ? item.item.y1 : item.item.y2;
-      } else {
-        return item.item.h;
-      }
-    } else {
-      // TODO: add support for next item types
-      return 0;
-    }
-  }
-  function getBottomPosition(item) {
-    let top = item.item.y || 0;
-    let height = getItemHeight(item);
-    return top + height;
-  }
-  let fixedMargins = normalizePageMargin(margins || 40);
-  let height = fixedMargins.top;
-  page.items.forEach(item => {
-    let bottomPosition = getBottomPosition(item);
-    if (bottomPosition > height) {
-      height = bottomPosition;
-    }
-  });
-  height += fixedMargins.bottom;
-  return height;
-}
 /* harmony default export */ const Printer = (PdfPrinter);
 // EXTERNAL MODULE: ./src/virtual-fs.js
 var virtual_fs = __webpack_require__(6811);
 ;// ./src/URLResolver.js
-const MAX_REDIRECTS = 20;
+const MAX_REDIRECTS = 30;
 
 /**
- * Downloads an URL. In Node.js every redirect is followed by hand, so that the access policy is checked
- * before each request and the caller's headers never leave the origin they were meant for.
+ * Downloads a URL. In Node.js every redirect is followed by hand, so that the access policy is checked before each
+ * request and the headers never leave the origin they were meant for.
  *
  * @param {string} url
  * @param {object} headers
  * @param {(url: string) => void} validateUrlAccessPolicy
- * @returns {Promise<ArrayBuffer>}
+ * @returns {Promise<{buffer: ArrayBuffer, url: string}>}
  */
-async function fetchUrl(url, headers, validateUrlAccessPolicy) {
-  const initialOrigin = new URL(url).origin;
-  let currentUrl = url;
+async function fetchUrl(url, headers = {}, validateUrlAccessPolicy) {
+  const initialUrl = url;
   for (let i = 0; i <= MAX_REDIRECTS; i++) {
-    validateUrlAccessPolicy(currentUrl);
+    validateUrlAccessPolicy(url);
     try {
-      const isSameOrigin = new URL(currentUrl).origin === initialOrigin;
-      let response = await fetch(currentUrl, {
+      const isSameOrigin = url === initialUrl || new URL(url).origin === new URL(initialUrl).origin;
+      let response = await fetch(url, {
         headers: isSameOrigin ? headers : {},
         redirect: 'manual'
       });
+
+      // redirect url
       if (response.status >= 300 && response.status < 400) {
-        const location = response.headers.get('location');
+        let location = response.headers.get('location');
         if (!location) {
-          throw new Error('Redirect response is missing the Location header');
+          throw new Error('Redirect response missing Location header');
         }
-        currentUrl = new URL(location, currentUrl).href;
+        url = new URL(location, url).href;
         continue;
       }
 
-      // browsers hide the target of a manual redirect, only the final URL can be checked there
+      // browsers do not support redirect: 'manual'
       if (response.type === 'opaqueredirect') {
-        response = await fetch(currentUrl, {
+        response = await fetch(url, {
           headers
         });
-        validateUrlAccessPolicy(response.url);
       }
       if (!response.ok) {
-        throw new Error(`Failed to fetch (status code: ${response.status}, url: "${currentUrl}")`);
+        throw new Error(`Failed to fetch (status code: ${response.status})`);
       }
-      return await response.arrayBuffer();
+
+      // validate access policy on redirected url (in browsers, only the final URL is validated)
+      const finalUrl = response.redirected ? response.url : url;
+      validateUrlAccessPolicy(finalUrl);
+      return {
+        buffer: await response.arrayBuffer(),
+        url: finalUrl
+      };
     } catch (error) {
-      throw new Error(`Network request failed (url: "${currentUrl}", error: ${error.message})`, {
+      throw new Error(`Network request failed (url: "${url}", error: ${error.message})`, {
         cause: error
       });
     }
   }
   throw new Error(`Network request failed (url: "${url}", error: Too many redirects)`);
 }
+const defaultUrlProtocols = new Map([['http', fetchUrl], ['https', fetchUrl]]);
 class URLResolver {
-  /**
-   * @param {object} fs virtual file system which stores the downloaded files
-   * @param {?(url: string) => boolean} urlAccessPolicy
-   */
-  constructor(fs, urlAccessPolicy = null) {
+  constructor(fs, sharedFs, concurrency, urlProtocols) {
+    if (!Number.isInteger(concurrency) || concurrency < 1) {
+      throw new Error("Parameter 'concurrency' must be a positive integer.");
+    }
     this.fs = fs;
-    this.urlAccessPolicy = urlAccessPolicy;
+    this.sharedFs = sharedFs;
     this.resolving = {};
+    this.urlAccessPolicy = undefined;
+    this.validateUrlAccessPolicy = this.validateUrlAccessPolicy.bind(this);
+    this.urlProtocols = new Map(urlProtocols);
+    this.concurrency = concurrency;
+    this.activeDownloads = 0;
+    this.queue = [];
+  }
+
+  /**
+   * @param {(url: string) => boolean} callback
+   */
+  setUrlAccessPolicy(callback) {
+    this.urlAccessPolicy = callback;
   }
 
   /**
    * @param {string} url
    */
   validateUrlAccessPolicy(url) {
-    if (this.urlAccessPolicy && this.urlAccessPolicy(url) !== true) {
-      throw new Error(`Access to URL denied by URL access policy: ${url}`);
+    if (typeof this.urlAccessPolicy !== 'undefined' && this.urlAccessPolicy(url) !== true) {
+      throw new Error(`Access to URL denied by resource access policy: ${url}`);
     }
   }
-  resolve(url, headers = {}) {
+  resolve(url, headers = {}, cache = false) {
     if (typeof url !== 'string') {
-      return Promise.resolve(); // binary data, there is nothing to download
+      return Promise.resolve();
     }
+    const key = JSON.stringify([url, cache === true]);
     const resolveUrlInternal = async () => {
-      if (url.toLowerCase().startsWith('https://') || url.toLowerCase().startsWith('http://')) {
+      const protocol = /^([a-z][a-z\d+.-]*):/i.exec(url);
+      const handler = protocol && this.urlProtocols.get(protocol[1].toLowerCase());
+      if (handler) {
         if (this.fs.existsSync(url)) {
-          return; // url was downloaded earlier
+          if (cache === true && !this.sharedFs.existsSync(url)) {
+            this.fs.unlinkSync(url);
+          } else {
+            return; // url was downloaded earlier
+          }
         }
-        const buffer = await fetchUrl(url, headers, checkedUrl => this.validateUrlAccessPolicy(checkedUrl));
-        this.fs.writeFileSync(url, buffer);
+        this.validateUrlAccessPolicy(url);
+        const response = await handler(url, headers, this.validateUrlAccessPolicy);
+        if (!response || typeof response !== 'object') {
+          throw new Error(`Invalid protocol handler response (url: "${url}"): Object with buffer and url expected.`);
+        }
+        if (!(response.buffer instanceof ArrayBuffer) && !(response.buffer instanceof Uint8Array)) {
+          throw new Error(`Invalid protocol handler response (url: "${url}"): 'buffer' must be an ArrayBuffer or Uint8Array.`);
+        }
+        if (typeof response.url !== 'string' || response.url.trim().length === 0) {
+          throw new Error(`Invalid protocol handler response (url: "${url}"): 'url' must be a non-empty string.`);
+        }
+        this.validateUrlAccessPolicy(response.url);
+        const target = cache === true ? this.sharedFs : this.fs;
+        target.writeFileSync(url, response.buffer);
       }
       // else cannot be resolved
     };
-    if (!this.resolving[url]) {
-      this.resolving[url] = resolveUrlInternal();
+    if (!this.resolving[key]) {
+      this.resolving[key] = new Promise((resolve, reject) => {
+        this.queue.push({
+          run: resolveUrlInternal,
+          resolve,
+          reject
+        });
+      });
+      this.processQueue();
     }
-    return this.resolving[url];
+    return this.resolving[key];
+  }
+  processQueue() {
+    while (this.activeDownloads < this.concurrency && this.queue.length > 0) {
+      const task = this.queue.shift();
+      this.activeDownloads++;
+      task.run().then(task.resolve, task.reject).finally(() => {
+        this.activeDownloads--;
+        this.processQueue();
+      });
+    }
   }
   resolved() {
     return Promise.all(Object.values(this.resolving));
@@ -39602,13 +38977,6 @@ class URLResolver {
 
 
 
-const isServer = () => typeof process !== 'undefined' && !!(process.versions && process.versions.node);
-const checkPolicyCallback = callback => {
-  if (callback !== null && callback !== undefined && typeof callback !== 'function') {
-    throw new Error("Parameter 'callback' has an invalid type. Function or null expected.");
-  }
-  return callback || null;
-};
 const FONT_STYLES = ['normal', 'bold', 'italics', 'bolditalics'];
 const isBinary = source => source instanceof Uint8Array || source instanceof ArrayBuffer;
 
@@ -39642,12 +39010,24 @@ const createFontDefinition = source => {
 };
 class pdfmake {
   constructor() {
-    this.virtualfs = virtual_fs["default"];
-    this.urlAccessPolicy = null;
-    this.localAccessPolicy = null;
+    this.sharedVirtualfs = virtual_fs["default"];
     this.urlResourceCaching = false;
+    this.urlResourceConcurrency = 5;
+    this.urlAccessPolicy = undefined;
+    this.urlProtocols = new Map(defaultUrlProtocols);
+    this.localAccessPolicy = undefined;
     this.accessPolicyWarned = false;
     this.arabicFont = null;
+  }
+
+  /**
+   * @returns {VirtualFileSystem} files shared by all documents
+   */
+  get virtualfs() {
+    return this.sharedVirtualfs;
+  }
+  set virtualfs(virtualfs) {
+    this.sharedVirtualfs = virtualfs;
   }
 
   /**
@@ -39662,43 +39042,68 @@ class pdfmake {
     if (!variableType_isObject(options)) {
       throw new Error("Parameter 'options' has an invalid type. Object expected.");
     }
-    options.progressCallback = this.progressCallback;
-    options.tableLayouts = this.tableLayouts;
     if (this.arabicFont !== null && !(this.fonts && this.fonts[this.arabicFont])) {
       throw new Error(`Arabic font '${this.arabicFont}' is not defined. Add it with addFont() or addFonts().`);
     }
-    this._warnAboutMissingAccessPolicy();
-
-    // downloaded files are kept per document, otherwise one document could read what another one downloaded
-    const documentVirtualfs = this.urlResourceCaching ? this.virtualfs : new virtual_fs/* VirtualFileSystem */.r(this.virtualfs);
-    const urlResolver = new src_URLResolver(documentVirtualfs, this.urlAccessPolicy);
-    let printer = new Printer(this.fonts, documentVirtualfs, urlResolver, this.localAccessPolicy, this.arabicFont);
+    options.progressCallback = this.progressCallback;
+    options.tableLayouts = this.tableLayouts;
+    const isServer = typeof process !== 'undefined' && process?.versions?.node && !this.accessPolicyWarned;
+    this.accessPolicyWarned = true; // servers create many documents, one warning is enough
+    if (typeof this.urlAccessPolicy === 'undefined' && isServer) {
+      console.warn('No URL access policy defined. Consider using setUrlAccessPolicy() to restrict external resource downloads.');
+    }
+    if (typeof this.localAccessPolicy === 'undefined' && isServer) {
+      console.warn('No local access policy defined. Consider using setLocalAccessPolicy() to restrict local file system access.');
+    }
+    const documentVirtualfs = new virtual_fs/* VirtualFileSystem */.r(this.sharedVirtualfs);
+    let urlResolver = new src_URLResolver(documentVirtualfs, this.sharedVirtualfs, this.urlResourceConcurrency, this.urlProtocols);
+    urlResolver.setUrlAccessPolicy(this.urlAccessPolicy);
+    let printer = new Printer(this.fonts, documentVirtualfs, urlResolver, this.localAccessPolicy, this.urlResourceCaching, this.arabicFont);
     const pdfDocumentPromise = printer.createPdfKitDocument(docDefinition, options);
     return this._transformToDocument(pdfDocumentPromise);
   }
 
   /**
-   * Decides which URLs may be downloaded, it is called before every request (redirects included).
-   *
-   * @param {?(url: string) => boolean} callback returns true for allowed URL
+   * @param {(url: string) => boolean} callback
    */
   setUrlAccessPolicy(callback) {
-    this.urlAccessPolicy = checkPolicyCallback(callback);
+    if (callback !== undefined && callback !== null && typeof callback !== 'function') {
+      throw new Error("Parameter 'callback' has an invalid type. Function or undefined expected.");
+    }
+    this.urlAccessPolicy = callback ?? undefined;
   }
 
   /**
-   * Decides which local files may be read (images, fonts, attachments and embedded files).
-   *
-   * @param {?(path: string) => boolean} callback returns true for allowed path
+   * @param {string} protocol
+   * @param {(url: string, headers: object, validateUrlAccessPolicy: Function) => Promise<{buffer: (ArrayBuffer|Uint8Array), url: string}>} [handler]
    */
-  setLocalAccessPolicy(callback) {
-    this.localAccessPolicy = checkPolicyCallback(callback);
+  registerUrlProtocol(protocol, handler = fetchUrl) {
+    if (typeof protocol !== 'string' || !/^[a-z][a-z\d+.-]*:?$/i.test(protocol)) {
+      throw new Error("Parameter 'protocol' has an invalid value. URL scheme expected.");
+    }
+    if (typeof handler !== 'function') {
+      throw new Error("Parameter 'handler' has an invalid type. Function expected.");
+    }
+    this.urlProtocols.set(protocol.replace(/:$/, '').toLowerCase(), handler);
   }
 
   /**
-   * Shares downloaded files between all documents. Enable it only if every document is trusted, because
-   * the shared files are found by URL alone, without the access policy and the headers.
-   *
+   * @param {string} protocol
+   */
+  unregisterUrlProtocol(protocol) {
+    if (typeof protocol !== 'string' || !/^[a-z][a-z\d+.-]*:?$/i.test(protocol)) {
+      throw new Error("Parameter 'protocol' has an invalid value. URL scheme expected.");
+    }
+    protocol = protocol.replace(/:$/, '').toLowerCase();
+    this.urlProtocols.delete(protocol);
+    for (const filename of this.sharedVirtualfs.storage.keys()) {
+      if (filename.toLowerCase().startsWith(protocol + ':')) {
+        this.sharedVirtualfs.unlinkSync(filename);
+      }
+    }
+  }
+
+  /**
    * @param {boolean} enabled
    */
   setUrlResourceCaching(enabled) {
@@ -39706,6 +39111,24 @@ class pdfmake {
       throw new Error("Parameter 'enabled' has an invalid type. Boolean expected.");
     }
     this.urlResourceCaching = enabled;
+  }
+
+  /**
+   * @param {number} concurrency
+   */
+  setUrlResourceConcurrency(concurrency) {
+    if (!Number.isInteger(concurrency) || concurrency < 1) {
+      throw new Error("Parameter 'concurrency' must be a positive integer.");
+    }
+    this.urlResourceConcurrency = concurrency;
+  }
+  clearUrlResourceCache() {
+    for (const filename of this.sharedVirtualfs.storage.keys()) {
+      const protocol = /^([a-z][a-z\d+.-]*):/i.exec(filename);
+      if (protocol && this.urlProtocols.has(protocol[1].toLowerCase())) {
+        this.sharedVirtualfs.unlinkSync(filename);
+      }
+    }
   }
   setProgressCallback(callback) {
     this.progressCallback = callback;
@@ -39718,6 +39141,9 @@ class pdfmake {
   }
   clearTableLayouts() {
     this.tableLayouts = {};
+  }
+  addFonts(fonts) {
+    this.fonts = pack(this.fonts, fonts);
   }
 
   /**
@@ -39755,21 +39181,11 @@ class pdfmake {
     }
     this.arabicFont = name;
   }
-  addFonts(fonts) {
-    this.fonts = pack(this.fonts, fonts);
-  }
   setFonts(fonts) {
     this.fonts = fonts;
   }
   clearFonts() {
     this.fonts = {};
-  }
-  _warnAboutMissingAccessPolicy() {
-    if (this.accessPolicyWarned || !isServer() || this.urlAccessPolicy && this.localAccessPolicy) {
-      return;
-    }
-    this.accessPolicyWarned = true;
-    console.warn('pdfmake-rtl: no access policy is defined. If document definitions come from users, restrict what they can read with setUrlAccessPolicy() and setLocalAccessPolicy().');
   }
   _transformToDocument(doc) {
     return doc;
@@ -39785,13 +39201,25 @@ class OutputDocument {
   constructor(pdfDocumentPromise) {
     this.pdfDocumentPromise = pdfDocumentPromise;
     this.bufferPromise = null;
+    this.streamEnded = false;
+    this.streamEndListenerAttached = false;
   }
 
   /**
    * @returns {Promise<object>}
    */
-  getStream() {
-    return this.pdfDocumentPromise;
+  async getStream() {
+    const stream = await this.pdfDocumentPromise;
+    if (this.streamEnded) {
+      throw new Error('PDF stream has already been consumed.');
+    }
+    if (!this.streamEndListenerAttached) {
+      stream.once('end', () => {
+        this.streamEnded = true;
+      });
+      this.streamEndListenerAttached = true;
+    }
+    return stream;
   }
 
   /**
@@ -39809,6 +39237,7 @@ class OutputDocument {
         stream.on('end', () => {
           resolve(OutputDocument_Buffer.concat(chunks));
         });
+        stream.on('error', reject);
         stream.end();
       });
     };
@@ -39957,19 +39386,21 @@ class browser_extensions_pdfmake extends base {
     this.addFonts(fontContainer.fonts);
   }
   addVirtualFileSystem(vfs) {
-    for (let key in vfs) {
-      if (vfs.hasOwnProperty(key)) {
-        let data;
-        let encoding;
-        if (typeof vfs[key] === 'object') {
-          data = vfs[key].data;
-          encoding = vfs[key].encoding || 'base64';
-        } else {
-          data = vfs[key];
-          encoding = 'base64';
-        }
-        virtual_fs_cjs_default().writeFileSync(key, data, encoding);
+    if (vfs === null || vfs === undefined) {
+      throw new Error("Parameter 'vfs' is required.");
+    }
+    for (const filename of Object.keys(vfs)) {
+      const file = vfs[filename];
+      let data;
+      let encoding;
+      if (typeof file === 'object') {
+        data = file.data;
+        encoding = file.encoding || 'base64';
+      } else {
+        data = file;
+        encoding = 'base64';
       }
+      virtual_fs_cjs_default().writeFileSync(filename, data, encoding);
     }
   }
   _transformToDocument(doc) {
@@ -39983,7 +39414,7 @@ class browser_extensions_pdfmake extends base {
 /***/ 2736
 (module, __unused_webpack_exports, __webpack_require__) {
 
-module.exports = __webpack_require__(4362)["default"];
+module.exports = __webpack_require__(8436)["default"];
 
 /***/ },
 
@@ -40014,11 +39445,8 @@ const normalizeFilename = filename => {
   return filename;
 };
 class VirtualFileSystem {
-  /**
-   * @param {?VirtualFileSystem} parent file system to read from when a file is not stored in this one
-   */
   constructor(parent = null) {
-    this.storage = {};
+    this.storage = new Map();
     this.parent = parent;
   }
 
@@ -40034,7 +39462,7 @@ class VirtualFileSystem {
       return true;
     }
     const normalizedFilename = normalizeFilename(filename);
-    return Object.prototype.hasOwnProperty.call(this.storage, normalizedFilename);
+    return this.storage.has(normalizedFilename);
   }
 
   /**
@@ -40048,10 +39476,10 @@ class VirtualFileSystem {
     }
     const normalizedFilename = normalizeFilename(filename);
     const encoding = typeof options === 'object' ? options.encoding : options;
-    if (!this.existsSync(normalizedFilename)) {
+    if (!this.storage.has(normalizedFilename)) {
       throw new Error(`File '${normalizedFilename}' not found in virtual file system`);
     }
-    const buffer = this.storage[normalizedFilename];
+    const buffer = this.storage.get(normalizedFilename);
     if (encoding) {
       return buffer.toString(encoding);
     }
@@ -40069,10 +39497,3861 @@ class VirtualFileSystem {
     if (!content && !options) {
       throw new Error('No content');
     }
-    this.storage[normalizedFilename] = encoding || typeof content === 'string' ? Buffer.from(content, encoding) : content;
+    const buffer = encoding || typeof content === 'string' ? Buffer.from(content, encoding) : content;
+    this.storage.set(normalizedFilename, buffer);
+  }
+
+  /**
+   * @param {string} filename
+   */
+  unlinkSync(filename) {
+    const normalizedFilename = normalizeFilename(filename);
+    if (!this.storage.delete(normalizedFilename)) {
+      throw new Error(`File '${normalizedFilename}' not found in virtual file system`);
+    }
   }
 }
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (new VirtualFileSystem());
+
+/***/ },
+
+/***/ 6363
+(module, __unused_webpack_exports, __webpack_require__) {
+
+/* module decorator */ module = __webpack_require__.nmd(module);
+var SVGtoPDF = function (doc, svg, x, y, options) {
+  "use strict";
+
+  const NamedColors = {
+    aliceblue: [240, 248, 255],
+    antiquewhite: [250, 235, 215],
+    aqua: [0, 255, 255],
+    aquamarine: [127, 255, 212],
+    azure: [240, 255, 255],
+    beige: [245, 245, 220],
+    bisque: [255, 228, 196],
+    black: [0, 0, 0],
+    blanchedalmond: [255, 235, 205],
+    blue: [0, 0, 255],
+    blueviolet: [138, 43, 226],
+    brown: [165, 42, 42],
+    burlywood: [222, 184, 135],
+    cadetblue: [95, 158, 160],
+    chartreuse: [127, 255, 0],
+    chocolate: [210, 105, 30],
+    coral: [255, 127, 80],
+    cornflowerblue: [100, 149, 237],
+    cornsilk: [255, 248, 220],
+    crimson: [220, 20, 60],
+    cyan: [0, 255, 255],
+    darkblue: [0, 0, 139],
+    darkcyan: [0, 139, 139],
+    darkgoldenrod: [184, 134, 11],
+    darkgray: [169, 169, 169],
+    darkgrey: [169, 169, 169],
+    darkgreen: [0, 100, 0],
+    darkkhaki: [189, 183, 107],
+    darkmagenta: [139, 0, 139],
+    darkolivegreen: [85, 107, 47],
+    darkorange: [255, 140, 0],
+    darkorchid: [153, 50, 204],
+    darkred: [139, 0, 0],
+    darksalmon: [233, 150, 122],
+    darkseagreen: [143, 188, 143],
+    darkslateblue: [72, 61, 139],
+    darkslategray: [47, 79, 79],
+    darkslategrey: [47, 79, 79],
+    darkturquoise: [0, 206, 209],
+    darkviolet: [148, 0, 211],
+    deeppink: [255, 20, 147],
+    deepskyblue: [0, 191, 255],
+    dimgray: [105, 105, 105],
+    dimgrey: [105, 105, 105],
+    dodgerblue: [30, 144, 255],
+    firebrick: [178, 34, 34],
+    floralwhite: [255, 250, 240],
+    forestgreen: [34, 139, 34],
+    fuchsia: [255, 0, 255],
+    gainsboro: [220, 220, 220],
+    ghostwhite: [248, 248, 255],
+    gold: [255, 215, 0],
+    goldenrod: [218, 165, 32],
+    gray: [128, 128, 128],
+    grey: [128, 128, 128],
+    green: [0, 128, 0],
+    greenyellow: [173, 255, 47],
+    honeydew: [240, 255, 240],
+    hotpink: [255, 105, 180],
+    indianred: [205, 92, 92],
+    indigo: [75, 0, 130],
+    ivory: [255, 255, 240],
+    khaki: [240, 230, 140],
+    lavender: [230, 230, 250],
+    lavenderblush: [255, 240, 245],
+    lawngreen: [124, 252, 0],
+    lemonchiffon: [255, 250, 205],
+    lightblue: [173, 216, 230],
+    lightcoral: [240, 128, 128],
+    lightcyan: [224, 255, 255],
+    lightgoldenrodyellow: [250, 250, 210],
+    lightgray: [211, 211, 211],
+    lightgrey: [211, 211, 211],
+    lightgreen: [144, 238, 144],
+    lightpink: [255, 182, 193],
+    lightsalmon: [255, 160, 122],
+    lightseagreen: [32, 178, 170],
+    lightskyblue: [135, 206, 250],
+    lightslategray: [119, 136, 153],
+    lightslategrey: [119, 136, 153],
+    lightsteelblue: [176, 196, 222],
+    lightyellow: [255, 255, 224],
+    lime: [0, 255, 0],
+    limegreen: [50, 205, 50],
+    linen: [250, 240, 230],
+    magenta: [255, 0, 255],
+    maroon: [128, 0, 0],
+    mediumaquamarine: [102, 205, 170],
+    mediumblue: [0, 0, 205],
+    mediumorchid: [186, 85, 211],
+    mediumpurple: [147, 112, 219],
+    mediumseagreen: [60, 179, 113],
+    mediumslateblue: [123, 104, 238],
+    mediumspringgreen: [0, 250, 154],
+    mediumturquoise: [72, 209, 204],
+    mediumvioletred: [199, 21, 133],
+    midnightblue: [25, 25, 112],
+    mintcream: [245, 255, 250],
+    mistyrose: [255, 228, 225],
+    moccasin: [255, 228, 181],
+    navajowhite: [255, 222, 173],
+    navy: [0, 0, 128],
+    oldlace: [253, 245, 230],
+    olive: [128, 128, 0],
+    olivedrab: [107, 142, 35],
+    orange: [255, 165, 0],
+    orangered: [255, 69, 0],
+    orchid: [218, 112, 214],
+    palegoldenrod: [238, 232, 170],
+    palegreen: [152, 251, 152],
+    paleturquoise: [175, 238, 238],
+    palevioletred: [219, 112, 147],
+    papayawhip: [255, 239, 213],
+    peachpuff: [255, 218, 185],
+    peru: [205, 133, 63],
+    pink: [255, 192, 203],
+    plum: [221, 160, 221],
+    powderblue: [176, 224, 230],
+    purple: [128, 0, 128],
+    rebeccapurple: [102, 51, 153],
+    red: [255, 0, 0],
+    rosybrown: [188, 143, 143],
+    royalblue: [65, 105, 225],
+    saddlebrown: [139, 69, 19],
+    salmon: [250, 128, 114],
+    sandybrown: [244, 164, 96],
+    seagreen: [46, 139, 87],
+    seashell: [255, 245, 238],
+    sienna: [160, 82, 45],
+    silver: [192, 192, 192],
+    skyblue: [135, 206, 235],
+    slateblue: [106, 90, 205],
+    slategray: [112, 128, 144],
+    slategrey: [112, 128, 144],
+    snow: [255, 250, 250],
+    springgreen: [0, 255, 127],
+    steelblue: [70, 130, 180],
+    tan: [210, 180, 140],
+    teal: [0, 128, 128],
+    thistle: [216, 191, 216],
+    tomato: [255, 99, 71],
+    turquoise: [64, 224, 208],
+    violet: [238, 130, 238],
+    wheat: [245, 222, 179],
+    white: [255, 255, 255],
+    whitesmoke: [245, 245, 245],
+    yellow: [255, 255, 0]
+  };
+  const DefaultColors = {
+    black: [NamedColors.black, 1],
+    white: [NamedColors.white, 1],
+    transparent: [NamedColors.black, 0]
+  };
+  const Entities = {
+    quot: 34,
+    amp: 38,
+    lt: 60,
+    gt: 62,
+    apos: 39,
+    OElig: 338,
+    oelig: 339,
+    Scaron: 352,
+    scaron: 353,
+    Yuml: 376,
+    circ: 710,
+    tilde: 732,
+    ensp: 8194,
+    emsp: 8195,
+    thinsp: 8201,
+    zwnj: 8204,
+    zwj: 8205,
+    lrm: 8206,
+    rlm: 8207,
+    ndash: 8211,
+    mdash: 8212,
+    lsquo: 8216,
+    rsquo: 8217,
+    sbquo: 8218,
+    ldquo: 8220,
+    rdquo: 8221,
+    bdquo: 8222,
+    dagger: 8224,
+    Dagger: 8225,
+    permil: 8240,
+    lsaquo: 8249,
+    rsaquo: 8250,
+    euro: 8364,
+    nbsp: 160,
+    iexcl: 161,
+    cent: 162,
+    pound: 163,
+    curren: 164,
+    yen: 165,
+    brvbar: 166,
+    sect: 167,
+    uml: 168,
+    copy: 169,
+    ordf: 170,
+    laquo: 171,
+    not: 172,
+    shy: 173,
+    reg: 174,
+    macr: 175,
+    deg: 176,
+    plusmn: 177,
+    sup2: 178,
+    sup3: 179,
+    acute: 180,
+    micro: 181,
+    para: 182,
+    middot: 183,
+    cedil: 184,
+    sup1: 185,
+    ordm: 186,
+    raquo: 187,
+    frac14: 188,
+    frac12: 189,
+    frac34: 190,
+    iquest: 191,
+    Agrave: 192,
+    Aacute: 193,
+    Acirc: 194,
+    Atilde: 195,
+    Auml: 196,
+    Aring: 197,
+    AElig: 198,
+    Ccedil: 199,
+    Egrave: 200,
+    Eacute: 201,
+    Ecirc: 202,
+    Euml: 203,
+    Igrave: 204,
+    Iacute: 205,
+    Icirc: 206,
+    Iuml: 207,
+    ETH: 208,
+    Ntilde: 209,
+    Ograve: 210,
+    Oacute: 211,
+    Ocirc: 212,
+    Otilde: 213,
+    Ouml: 214,
+    times: 215,
+    Oslash: 216,
+    Ugrave: 217,
+    Uacute: 218,
+    Ucirc: 219,
+    Uuml: 220,
+    Yacute: 221,
+    THORN: 222,
+    szlig: 223,
+    agrave: 224,
+    aacute: 225,
+    acirc: 226,
+    atilde: 227,
+    auml: 228,
+    aring: 229,
+    aelig: 230,
+    ccedil: 231,
+    egrave: 232,
+    eacute: 233,
+    ecirc: 234,
+    euml: 235,
+    igrave: 236,
+    iacute: 237,
+    icirc: 238,
+    iuml: 239,
+    eth: 240,
+    ntilde: 241,
+    ograve: 242,
+    oacute: 243,
+    ocirc: 244,
+    otilde: 245,
+    ouml: 246,
+    divide: 247,
+    oslash: 248,
+    ugrave: 249,
+    uacute: 250,
+    ucirc: 251,
+    uuml: 252,
+    yacute: 253,
+    thorn: 254,
+    yuml: 255,
+    fnof: 402,
+    Alpha: 913,
+    Beta: 914,
+    Gamma: 915,
+    Delta: 916,
+    Epsilon: 917,
+    Zeta: 918,
+    Eta: 919,
+    Theta: 920,
+    Iota: 921,
+    Kappa: 922,
+    Lambda: 923,
+    Mu: 924,
+    Nu: 925,
+    Xi: 926,
+    Omicron: 927,
+    Pi: 928,
+    Rho: 929,
+    Sigma: 931,
+    Tau: 932,
+    Upsilon: 933,
+    Phi: 934,
+    Chi: 935,
+    Psi: 936,
+    Omega: 937,
+    alpha: 945,
+    beta: 946,
+    gamma: 947,
+    delta: 948,
+    epsilon: 949,
+    zeta: 950,
+    eta: 951,
+    theta: 952,
+    iota: 953,
+    kappa: 954,
+    lambda: 955,
+    mu: 956,
+    nu: 957,
+    xi: 958,
+    omicron: 959,
+    pi: 960,
+    rho: 961,
+    sigmaf: 962,
+    sigma: 963,
+    tau: 964,
+    upsilon: 965,
+    phi: 966,
+    chi: 967,
+    psi: 968,
+    omega: 969,
+    thetasym: 977,
+    upsih: 978,
+    piv: 982,
+    bull: 8226,
+    hellip: 8230,
+    prime: 8242,
+    Prime: 8243,
+    oline: 8254,
+    frasl: 8260,
+    weierp: 8472,
+    image: 8465,
+    real: 8476,
+    trade: 8482,
+    alefsym: 8501,
+    larr: 8592,
+    uarr: 8593,
+    rarr: 8594,
+    darr: 8595,
+    harr: 8596,
+    crarr: 8629,
+    lArr: 8656,
+    uArr: 8657,
+    rArr: 8658,
+    dArr: 8659,
+    hArr: 8660,
+    forall: 8704,
+    part: 8706,
+    exist: 8707,
+    empty: 8709,
+    nabla: 8711,
+    isin: 8712,
+    notin: 8713,
+    ni: 8715,
+    prod: 8719,
+    sum: 8721,
+    minus: 8722,
+    lowast: 8727,
+    radic: 8730,
+    prop: 8733,
+    infin: 8734,
+    ang: 8736,
+    and: 8743,
+    or: 8744,
+    cap: 8745,
+    cup: 8746,
+    int: 8747,
+    there4: 8756,
+    sim: 8764,
+    cong: 8773,
+    asymp: 8776,
+    ne: 8800,
+    equiv: 8801,
+    le: 8804,
+    ge: 8805,
+    sub: 8834,
+    sup: 8835,
+    nsub: 8836,
+    sube: 8838,
+    supe: 8839,
+    oplus: 8853,
+    otimes: 8855,
+    perp: 8869,
+    sdot: 8901,
+    lceil: 8968,
+    rceil: 8969,
+    lfloor: 8970,
+    rfloor: 8971,
+    lang: 9001,
+    rang: 9002,
+    loz: 9674,
+    spades: 9824,
+    clubs: 9827,
+    hearts: 9829,
+    diams: 9830
+  };
+  const PathArguments = {
+    A: 7,
+    a: 7,
+    C: 6,
+    c: 6,
+    H: 1,
+    h: 1,
+    L: 2,
+    l: 2,
+    M: 2,
+    m: 2,
+    Q: 4,
+    q: 4,
+    S: 4,
+    s: 4,
+    T: 2,
+    t: 2,
+    V: 1,
+    v: 1,
+    Z: 0,
+    z: 0
+  };
+  const PathFlags = {
+    A3: true,
+    A4: true,
+    a3: true,
+    a4: true
+  };
+  const Properties = {
+    'color': {
+      inherit: true,
+      initial: undefined
+    },
+    'visibility': {
+      inherit: true,
+      initial: 'visible',
+      values: {
+        'hidden': 'hidden',
+        'collapse': 'hidden',
+        'visible': 'visible'
+      }
+    },
+    'fill': {
+      inherit: true,
+      initial: DefaultColors.black
+    },
+    'stroke': {
+      inherit: true,
+      initial: 'none'
+    },
+    'stop-color': {
+      inherit: false,
+      initial: DefaultColors.black
+    },
+    'fill-opacity': {
+      inherit: true,
+      initial: 1
+    },
+    'stroke-opacity': {
+      inherit: true,
+      initial: 1
+    },
+    'stop-opacity': {
+      inherit: false,
+      initial: 1
+    },
+    'fill-rule': {
+      inherit: true,
+      initial: 'nonzero',
+      values: {
+        'nonzero': 'nonzero',
+        'evenodd': 'evenodd'
+      }
+    },
+    'clip-rule': {
+      inherit: true,
+      initial: 'nonzero',
+      values: {
+        'nonzero': 'nonzero',
+        'evenodd': 'evenodd'
+      }
+    },
+    'stroke-width': {
+      inherit: true,
+      initial: 1
+    },
+    'stroke-dasharray': {
+      inherit: true,
+      initial: []
+    },
+    'stroke-dashoffset': {
+      inherit: true,
+      initial: 0
+    },
+    'stroke-miterlimit': {
+      inherit: true,
+      initial: 4
+    },
+    'stroke-linejoin': {
+      inherit: true,
+      initial: 'miter',
+      values: {
+        'miter': 'miter',
+        'round': 'round',
+        'bevel': 'bevel'
+      }
+    },
+    'stroke-linecap': {
+      inherit: true,
+      initial: 'butt',
+      values: {
+        'butt': 'butt',
+        'round': 'round',
+        'square': 'square'
+      }
+    },
+    'font-size': {
+      inherit: true,
+      initial: 16,
+      values: {
+        'xx-small': 9,
+        'x-small': 10,
+        'small': 13,
+        'medium': 16,
+        'large': 18,
+        'x-large': 24,
+        'xx-large': 32
+      }
+    },
+    'font-family': {
+      inherit: true,
+      initial: 'sans-serif'
+    },
+    'font-weight': {
+      inherit: true,
+      initial: 'normal',
+      values: {
+        '600': 'bold',
+        '700': 'bold',
+        '800': 'bold',
+        '900': 'bold',
+        'bold': 'bold',
+        'bolder': 'bold',
+        '500': 'normal',
+        '400': 'normal',
+        '300': 'normal',
+        '200': 'normal',
+        '100': 'normal',
+        'normal': 'normal',
+        'lighter': 'normal'
+      }
+    },
+    'font-style': {
+      inherit: true,
+      initial: 'normal',
+      values: {
+        'italic': 'italic',
+        'oblique': 'italic',
+        'normal': 'normal'
+      }
+    },
+    'text-anchor': {
+      inherit: true,
+      initial: 'start',
+      values: {
+        'start': 'start',
+        'middle': 'middle',
+        'end': 'end'
+      }
+    },
+    'direction': {
+      inherit: true,
+      initial: 'ltr',
+      values: {
+        'ltr': 'ltr',
+        'rtl': 'rtl'
+      }
+    },
+    'dominant-baseline': {
+      inherit: true,
+      initial: 'baseline',
+      values: {
+        'auto': 'baseline',
+        'baseline': 'baseline',
+        'before-edge': 'before-edge',
+        'text-before-edge': 'before-edge',
+        'middle': 'middle',
+        'central': 'central',
+        'after-edge': 'after-edge',
+        'text-after-edge': 'after-edge',
+        'ideographic': 'ideographic',
+        'alphabetic': 'alphabetic',
+        'hanging': 'hanging',
+        'mathematical': 'mathematical'
+      }
+    },
+    'alignment-baseline': {
+      inherit: false,
+      initial: undefined,
+      values: {
+        'auto': 'baseline',
+        'baseline': 'baseline',
+        'before-edge': 'before-edge',
+        'text-before-edge': 'before-edge',
+        'middle': 'middle',
+        'central': 'central',
+        'after-edge': 'after-edge',
+        'text-after-edge': 'after-edge',
+        'ideographic': 'ideographic',
+        'alphabetic': 'alphabetic',
+        'hanging': 'hanging',
+        'mathematical': 'mathematical'
+      }
+    },
+    'baseline-shift': {
+      inherit: true,
+      initial: 'baseline',
+      values: {
+        'baseline': 'baseline',
+        'sub': 'sub',
+        'super': 'super'
+      }
+    },
+    'word-spacing': {
+      inherit: true,
+      initial: 0,
+      values: {
+        normal: 0
+      }
+    },
+    'letter-spacing': {
+      inherit: true,
+      initial: 0,
+      values: {
+        normal: 0
+      }
+    },
+    'text-decoration': {
+      inherit: false,
+      initial: 'none',
+      values: {
+        'none': 'none',
+        'underline': 'underline',
+        'overline': 'overline',
+        'line-through': 'line-through'
+      }
+    },
+    'xml:space': {
+      inherit: true,
+      initial: 'default',
+      css: 'white-space',
+      values: {
+        'preserve': 'preserve',
+        'default': 'default',
+        'pre': 'preserve',
+        'pre-line': 'preserve',
+        'pre-wrap': 'preserve',
+        'nowrap': 'default'
+      }
+    },
+    'marker-start': {
+      inherit: true,
+      initial: 'none'
+    },
+    'marker-mid': {
+      inherit: true,
+      initial: 'none'
+    },
+    'marker-end': {
+      inherit: true,
+      initial: 'none'
+    },
+    'opacity': {
+      inherit: false,
+      initial: 1
+    },
+    'transform': {
+      inherit: false,
+      initial: [1, 0, 0, 1, 0, 0]
+    },
+    'display': {
+      inherit: false,
+      initial: 'inline',
+      values: {
+        'none': 'none',
+        'inline': 'inline',
+        'block': 'inline'
+      }
+    },
+    'clip-path': {
+      inherit: false,
+      initial: 'none'
+    },
+    'mask': {
+      inherit: false,
+      initial: 'none'
+    },
+    'overflow': {
+      inherit: false,
+      initial: 'hidden',
+      values: {
+        'hidden': 'hidden',
+        'scroll': 'hidden',
+        'visible': 'visible'
+      }
+    },
+    'vector-effect': {
+      inherit: true,
+      initial: 'none',
+      values: {
+        'none': 'none',
+        'non-scaling-stroke': 'non-scaling-stroke'
+      }
+    }
+  };
+  function docBeginGroup(bbox) {
+    let group = new function PDFGroup() {}();
+    group.name = 'G' + (doc._groupCount = (doc._groupCount || 0) + 1);
+    group.resources = doc.ref();
+    group.xobj = doc.ref({
+      Type: 'XObject',
+      Subtype: 'Form',
+      FormType: 1,
+      BBox: bbox,
+      Group: {
+        S: 'Transparency',
+        CS: 'DeviceRGB',
+        I: true,
+        K: false
+      },
+      Resources: group.resources
+    });
+    group.xobj.write('');
+    group.savedMatrix = doc._ctm;
+    group.savedPage = doc.page;
+    groupStack.push(group);
+    doc._ctm = [1, 0, 0, 1, 0, 0];
+    doc.page = {
+      width: doc.page.width,
+      height: doc.page.height,
+      write: function (data) {
+        group.xobj.write(data);
+      },
+      fonts: {},
+      xobjects: {},
+      ext_gstates: {},
+      patterns: {}
+    };
+    return group;
+  }
+  function docEndGroup(group) {
+    if (group !== groupStack.pop()) {
+      throw 'Group not matching';
+    }
+    if (Object.keys(doc.page.fonts).length) {
+      group.resources.data.Font = doc.page.fonts;
+    }
+    if (Object.keys(doc.page.xobjects).length) {
+      group.resources.data.XObject = doc.page.xobjects;
+    }
+    if (Object.keys(doc.page.ext_gstates).length) {
+      group.resources.data.ExtGState = doc.page.ext_gstates;
+    }
+    if (Object.keys(doc.page.patterns).length) {
+      group.resources.data.Pattern = doc.page.patterns;
+    }
+    group.resources.end();
+    group.xobj.end();
+    doc._ctm = group.savedMatrix;
+    doc.page = group.savedPage;
+  }
+  function docInsertGroup(group) {
+    doc.page.xobjects[group.name] = group.xobj;
+    doc.addContent('/' + group.name + ' Do');
+  }
+  function docApplyMask(group, clip) {
+    let name = 'M' + (doc._maskCount = (doc._maskCount || 0) + 1);
+    let gstate = doc.ref({
+      Type: 'ExtGState',
+      CA: 1,
+      ca: 1,
+      BM: 'Normal',
+      SMask: {
+        S: 'Luminosity',
+        G: group.xobj,
+        BC: clip ? [0, 0, 0] : [1, 1, 1]
+      }
+    });
+    gstate.end();
+    doc.page.ext_gstates[name] = gstate;
+    doc.addContent('/' + name + ' gs');
+  }
+  function docCreatePattern(group, dx, dy, matrix) {
+    let pattern = {
+      type: 'PDFPattern',
+      group: group,
+      dx: dx,
+      dy: dy,
+      matrix: matrix || [1, 0, 0, 1, 0, 0]
+    };
+    return pattern;
+  }
+  function docUsePattern(pattern, stroke) {
+    let name = 'P' + (doc._patternCount = (doc._patternCount || 0) + 1);
+    let ref = doc.ref({
+      Type: 'Pattern',
+      PatternType: 1,
+      PaintType: 1,
+      TilingType: 2,
+      BBox: [0, 0, pattern.dx, pattern.dy],
+      XStep: pattern.dx,
+      YStep: pattern.dy,
+      Matrix: multiplyMatrix(doc._ctm, pattern.matrix),
+      Resources: {
+        ProcSet: ['PDF', 'Text', 'ImageB', 'ImageC', 'ImageI'],
+        XObject: function () {
+          let temp = {};
+          temp[pattern.group.name] = pattern.group.xobj;
+          return temp;
+        }()
+      }
+    });
+    ref.write('/' + pattern.group.name + ' Do');
+    ref.end();
+    doc.page.patterns[name] = ref;
+    if (stroke) {
+      doc.addContent('/Pattern CS');
+      doc.addContent('/' + name + ' SCN');
+    } else {
+      doc.addContent('/Pattern cs');
+      doc.addContent('/' + name + ' scn');
+    }
+  }
+  function docBeginText(font, size) {
+    if (!doc.page.fonts[font.id]) {
+      doc.page.fonts[font.id] = font.ref();
+    }
+    doc.addContent('BT').addContent('/' + font.id + ' ' + size + ' Tf');
+  }
+  function docSetTextMatrix(a, b, c, d, e, f) {
+    doc.addContent(validateNumber(a) + ' ' + validateNumber(b) + ' ' + validateNumber(-c) + ' ' + validateNumber(-d) + ' ' + validateNumber(e) + ' ' + validateNumber(f) + ' Tm');
+  }
+  function docSetTextMode(fill, stroke) {
+    let mode = fill && stroke ? 2 : stroke ? 1 : fill ? 0 : 3;
+    doc.addContent(mode + ' Tr');
+  }
+  function docWriteGlyphs(positions, font) {
+    let commands = [];
+    let commandStr = '';
+    const skew = font.fauxItalic ? -0.25 : 0;
+
+    // Add the given character to the 'TJ' command string.
+    function addChar(char) {
+      commandStr += char.glyph;
+      if (char.kern === 0) return;
+      commands.push(`<${commandStr}> ${validateNumber(char.kern)}`);
+      commandStr = '';
+    }
+    ;
+
+    // Flush the current TJ command string to the output stream.
+    function flush() {
+      if (commandStr.length) {
+        commands.push(`<${commandStr}> 0`);
+        commandStr = '';
+      }
+      if (commands.length) {
+        doc.addContent(`[${commands.join(' ')}] TJ`);
+        commands = [];
+      }
+    }
+    ;
+    for (let i = 0; i < positions.length; i++) {
+      const pos = positions[i];
+      if (pos.hidden || isEqual(pos.width, 0)) {
+        flush();
+        continue;
+      }
+      if (pos.continuous) {
+        addChar(pos);
+        continue;
+      }
+
+      // If this character is non-continuous, flush the command buffer.
+      flush();
+
+      // Start a new TJ command after writing a Text Matrix (Tm)
+      const cos = Math.cos(pos.rotate);
+      const sin = Math.sin(pos.rotate);
+      docSetTextMatrix(cos * pos.scale, sin * pos.scale, cos * skew - sin, sin * skew + cos, pos.x, pos.y);
+      addChar(pos);
+    }
+    ;
+
+    // Flush any remaining characters in the buffer.
+    flush();
+  }
+  function docEndText() {
+    doc.addContent('ET');
+  }
+  function docFillColor(color) {
+    if (color[0].type === 'PDFPattern') {
+      doc.fillOpacity(color[1]);
+      docUsePattern(color[0], false);
+    } else {
+      doc.fillColor(color[0], color[1]);
+    }
+  }
+  function docStrokeColor(color) {
+    if (color[0].type === 'PDFPattern') {
+      doc.strokeOpacity(color[1]);
+      docUsePattern(color[0], true);
+    } else {
+      doc.strokeColor(color[0], color[1]);
+    }
+  }
+  // PDFKit doesn't accept any 0s in the dash array, but that's perfectly
+  // valid in SVG. So this function applys a dash array and offset, detecting
+  // any 0s in the dash array and updating it and the dash offset as needed to
+  // remove the zeros, but preserve the end result.
+  //
+  // `dashArray` must have an even number of elements
+  function docApplyDash(dashArray, dashOffset) {
+    let index;
+    // Anytime there's a 0 that isn't the first or last element of the array,
+    // we can remove it by combining the previous or next value. If it's a
+    // dash, then it's a zero-length dash between two spaces, so the dash can
+    // be eliminated and spaces combined by summing them, replacing all three
+    // values with the sum of the two spaces. If the 0 value is a space, then
+    // it's a zero-length space between two dashes, and the dashes can be
+    // similarly combined. So first we run that logic iteratively to remove
+    // all the 0s from the dash array that aren't the first or last element.
+    // Note that because we replace 3 values with one value, this doesn't
+    // change the even-ness of the length of dashArray.
+    while ((index = dashArray.slice(1, -1).indexOf(0)) !== -1) {
+      let actualIndex = index + 1;
+      let replacementValue = dashArray[actualIndex - 1] + dashArray[actualIndex + 1];
+      dashArray = dashArray.slice(0, actualIndex - 1).concat([replacementValue]).concat(dashArray.slice(actualIndex + 2));
+    }
+
+    // The stroke array only having two elements (a dash value and space
+    // value) is a special case.
+    if (dashArray.length === 2) {
+      if (dashArray[0] === 0) {
+        // Regardless of the space value, the dash length is zero, so we're
+        // not actually drawing a stroke. We can't describe that in a
+        // doc.dash() call in a way that PDFKit will accept, so we set the
+        // stroke opacity to zero as our best approximation.
+        doc.strokeOpacity(0);
+        return;
+      } else if (dashArray[1] === 0) {
+        // Regardless of the dash value, the space value is zero, meaning
+        // we're actually drawing a solid stroke, not a dashed one. We can
+        // make this happen by just emptying out the dash array.
+        dashArray = [];
+      }
+    } else {
+      if (dashArray[0] === 0) {
+        // The first dash is zero-length. We fix this by combining the first
+        // space (just after the first dash) with the last space and updating
+        // the dash offset accordingly. For example, if we had
+        //
+        // [ 0 4 3 2 5 1 ] (dash offset 0)
+        //
+        // ␣␣␣␣---␣␣-----␣
+        // ⎸
+        //
+        // we'd end up with
+        //
+        // [ 3 2 5 5 ] (dash offset -4)
+        //
+        // ---␣␣-----␣␣␣␣␣
+        //            ⎸
+        //
+        // Another example where the dash array also ends with a 0:
+        //
+        // [ 0 4 3 2 5 0 ] (dash offset 0)
+        //
+        // ␣␣␣␣---␣␣-----
+        // ⎸
+        //
+        // we'd end up with
+        //
+        // [ 3 2 5 4 ] (dash offset -4)
+        //
+        // ---␣␣-----␣␣␣␣
+        //           ⎸
+        dashOffset -= dashArray[1];
+        dashArray[dashArray.length - 1] += dashArray[1];
+        dashArray = dashArray.slice(2);
+      }
+      if (dashArray[dashArray.length - 1] === 0) {
+        // The last space is zero-length. We fix this by combining the last dash
+        // (just before the last space) with the first dash and updating the
+        // dash offset accordingly. For example, if we had
+        //
+        // [ 1 4 3 2 5 0 ] (dash offset 0)
+        //
+        // -␣␣␣␣---␣␣-----
+        // ⎸
+        //
+        // we'd end up with
+        //
+        // [ 6 4 3 2 ] (dash offset 5)
+        //
+        // ------␣␣␣␣---␣␣
+        //      ⎸
+        //
+        dashOffset += dashArray[dashArray.length - 2];
+        dashArray[0] += dashArray[dashArray.length - 2];
+        dashArray = dashArray.slice(0, -2);
+      }
+    }
+
+    // Ensure the dash offset is non-negative (because of crbug.com/660850).
+    // First compute the total length of the dash array so we can add it to
+    // dash offset until dash offset is non-negative.
+    let length = 0;
+    for (let i = 0; i < dashArray.length; i++) {
+      length += dashArray[i];
+    }
+    if (length > 0) {
+      while (dashOffset < 0) {
+        dashOffset += length;
+      }
+    }
+    doc.dash(dashArray, {
+      phase: dashOffset
+    });
+  }
+  function docInsertLink(x, y, w, h, url) {
+    let ref = doc.ref({
+      Type: 'Annot',
+      Subtype: 'Link',
+      Rect: [x, y, w, h],
+      Border: [0, 0, 0],
+      A: {
+        S: 'URI',
+        URI: new String(url)
+      }
+    });
+    ref.end();
+    links.push(ref);
+  }
+  function parseXml(xml) {
+    let SvgNode = function (tag, type, value, error) {
+      this.error = error;
+      this.nodeName = tag;
+      this.nodeValue = value;
+      this.nodeType = type;
+      this.attributes = Object.create(null);
+      this.childNodes = [];
+      this.parentNode = null;
+      this.id = '';
+      this.textContent = '';
+      this.classList = [];
+    };
+    SvgNode.prototype.getAttribute = function (attr) {
+      return this.attributes[attr] != null ? this.attributes[attr] : null;
+    };
+    SvgNode.prototype.getElementById = function (id) {
+      let result = null;
+      (function recursive(node) {
+        if (result) {
+          return;
+        }
+        if (node.nodeType === 1) {
+          if (node.id === id) {
+            result = node;
+          }
+          for (let i = 0; i < node.childNodes.length; i++) {
+            recursive(node.childNodes[i]);
+          }
+        }
+      })(this);
+      return result;
+    };
+    SvgNode.prototype.getElementsByTagName = function (tag) {
+      let result = [];
+      (function recursive(node) {
+        if (node.nodeType === 1) {
+          if (node.nodeName === tag) {
+            result.push(node);
+          }
+          for (let i = 0; i < node.childNodes.length; i++) {
+            recursive(node.childNodes[i]);
+          }
+        }
+      })(this);
+      return result;
+    };
+    let parser = new StringParser(xml.trim()),
+      result,
+      child,
+      error = false;
+    let recursive = function () {
+      let temp, child;
+      if (temp = parser.match(/^<([\w:.-]+)\s*/, true)) {
+        // Opening tag
+        let node = new SvgNode(temp[1], 1, null, error);
+        while (temp = parser.match(/^([\w:.-]+)(?:\s*=\s*"([^"]*)"|\s*=\s*'([^']*)')?\s*/, true)) {
+          // Attribute
+          let attr = temp[1],
+            value = decodeEntities(temp[2] || temp[3] || '');
+          if (!node.attributes[attr]) {
+            node.attributes[attr] = value;
+            if (attr === 'id') {
+              node.id = value;
+            }
+            if (attr === 'class') {
+              node.classList = value.split(' ');
+            }
+          } else {
+            warningCallback('parseXml: duplicate attribute "' + attr + '"');
+            error = true;
+          }
+        }
+        if (parser.match(/^>/)) {
+          // End of opening tag
+          while (child = recursive()) {
+            node.childNodes.push(child);
+            child.parentNode = node;
+            node.textContent += child.nodeType === 3 || child.nodeType === 4 ? child.nodeValue : child.textContent;
+          }
+          if (temp = parser.match(/^<\/([\w:.-]+)\s*>/, true)) {
+            // Closing tag
+            if (temp[1] === node.nodeName) {
+              return node;
+            } else {
+              warningCallback('parseXml: tag not matching, opening "' + node.nodeName + '" & closing "' + temp[1] + '"');
+              error = true;
+              return node;
+            }
+          } else {
+            warningCallback('parseXml: tag not matching, opening "' + node.nodeName + '" & not closing');
+            error = true;
+            return node;
+          }
+        } else if (parser.match(/^\/>/)) {
+          // Self-closing tag
+          return node;
+        } else {
+          warningCallback('parseXml: tag could not be parsed "' + node.nodeName + '"');
+          error = true;
+        }
+      } else if (temp = parser.match(/^<!--[\s\S]*?-->/)) {
+        // Comment
+        return new SvgNode(null, 8, temp, error);
+      } else if (temp = parser.match(/^<\?[\s\S]*?\?>/)) {
+        // Processing instructions
+        return new SvgNode(null, 7, temp, error);
+      } else if (temp = parser.match(/^<!DOCTYPE\s*([\s\S]*?)>/)) {
+        // Doctype
+        return new SvgNode(null, 10, temp, error);
+      } else if (temp = parser.match(/^<!\[CDATA\[([\s\S]*?)\]\]>/, true)) {
+        // Cdata node
+        return new SvgNode('#cdata-section', 4, temp[1], error);
+      } else if (temp = parser.match(/^([^<]+)/, true)) {
+        // Text node
+        return new SvgNode('#text', 3, decodeEntities(temp[1]), error);
+      }
+    };
+    while (child = recursive()) {
+      if (child.nodeType === 1 && !result) {
+        result = child;
+      } else if (child.nodeType === 1 || child.nodeType === 3 && child.nodeValue.trim() !== '') {
+        warningCallback('parseXml: data after document end has been discarded');
+      }
+    }
+    if (parser.matchAll()) {
+      warningCallback('parseXml: parsing error');
+    }
+    return result;
+  }
+  ;
+  function decodeEntities(str) {
+    return str.replace(/&(?:#([0-9]+)|#[xX]([0-9A-Fa-f]+)|([0-9A-Za-z]+));/g, function (mt, m0, m1, m2) {
+      if (m0) {
+        return String.fromCharCode(parseInt(m0, 10));
+      } else if (m1) {
+        return String.fromCharCode(parseInt(m1, 16));
+      } else if (m2 && Entities[m2]) {
+        return String.fromCharCode(Entities[m2]);
+      } else {
+        return mt;
+      }
+    });
+  }
+  function parseColor(raw) {
+    let temp, result;
+    raw = (raw || '').trim();
+    if (temp = NamedColors[raw]) {
+      result = [temp.slice(), 1];
+    } else if (temp = raw.match(/^cmyk\(\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9.]+)\s*\)$/i)) {
+      temp[1] = parseInt(temp[1]);
+      temp[2] = parseInt(temp[2]);
+      temp[3] = parseInt(temp[3]);
+      temp[4] = parseFloat(temp[4]);
+      if (temp[1] <= 100 && temp[2] <= 100 && temp[3] <= 100 && temp[4] <= 100) {
+        result = [temp.slice(1, 5), 1];
+      }
+    } else if (temp = raw.match(/^rgba\(\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9.]+)\s*\)$/i)) {
+      temp[1] = parseInt(temp[1]);
+      temp[2] = parseInt(temp[2]);
+      temp[3] = parseInt(temp[3]);
+      temp[4] = parseFloat(temp[4]);
+      if (temp[1] < 256 && temp[2] < 256 && temp[3] < 256 && temp[4] <= 1) {
+        result = [temp.slice(1, 4), temp[4]];
+      }
+    } else if (temp = raw.match(/^rgb\(\s*([0-9]+)\s*,\s*([0-9]+)\s*,\s*([0-9]+)\s*\)$/i)) {
+      temp[1] = parseInt(temp[1]);
+      temp[2] = parseInt(temp[2]);
+      temp[3] = parseInt(temp[3]);
+      if (temp[1] < 256 && temp[2] < 256 && temp[3] < 256) {
+        result = [temp.slice(1, 4), 1];
+      }
+    } else if (temp = raw.match(/^rgb\(\s*([0-9.]+)%\s*,\s*([0-9.]+)%\s*,\s*([0-9.]+)%\s*\)$/i)) {
+      temp[1] = 2.55 * parseFloat(temp[1]);
+      temp[2] = 2.55 * parseFloat(temp[2]);
+      temp[3] = 2.55 * parseFloat(temp[3]);
+      if (temp[1] < 256 && temp[2] < 256 && temp[3] < 256) {
+        result = [temp.slice(1, 4), 1];
+      }
+    } else if (temp = raw.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i)) {
+      result = [[parseInt(temp[1], 16), parseInt(temp[2], 16), parseInt(temp[3], 16)], 1];
+    } else if (temp = raw.match(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i)) {
+      result = [[0x11 * parseInt(temp[1], 16), 0x11 * parseInt(temp[2], 16), 0x11 * parseInt(temp[3], 16)], 1];
+    }
+    return colorCallback ? colorCallback(result, raw) : result;
+  }
+  function opacityToColor(color, opacity, isMask) {
+    let newColor = color[0].slice(),
+      newOpacity = color[1] * opacity;
+    if (isMask) {
+      for (let i = 0; i < color.length; i++) {
+        newColor[i] *= newOpacity;
+      }
+      return [newColor, 1];
+    } else {
+      return [newColor, newOpacity];
+    }
+  }
+  function multiplyMatrix() {
+    function multiply(a, b) {
+      return [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
+    }
+    let result = arguments[0];
+    for (let i = 1; i < arguments.length; i++) {
+      result = multiply(result, arguments[i]);
+    }
+    return result;
+  }
+  function transformPoint(p, m) {
+    return [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]];
+  }
+  function getGlobalMatrix() {
+    let ctm = doc._ctm;
+    for (let i = groupStack.length - 1; i >= 0; i--) {
+      ctm = multiplyMatrix(groupStack[i].savedMatrix, ctm);
+    }
+    return ctm;
+  }
+  function getPageBBox() {
+    return new SvgShape().M(0, 0).L(doc.page.width, 0).L(doc.page.width, doc.page.height).L(0, doc.page.height).transform(inverseMatrix(getGlobalMatrix())).getBoundingBox();
+  }
+  function getPageScale() {
+    const bbox = getPageBBox();
+    const width = doc.page.width;
+    return width / bbox[2];
+  }
+  function inverseMatrix(m) {
+    let dt = m[0] * m[3] - m[1] * m[2];
+    return [m[3] / dt, -m[1] / dt, -m[2] / dt, m[0] / dt, (m[2] * m[5] - m[3] * m[4]) / dt, (m[1] * m[4] - m[0] * m[5]) / dt];
+  }
+  function validateMatrix(m) {
+    let m0 = validateNumber(m[0]),
+      m1 = validateNumber(m[1]),
+      m2 = validateNumber(m[2]),
+      m3 = validateNumber(m[3]),
+      m4 = validateNumber(m[4]),
+      m5 = validateNumber(m[5]);
+    if (isNotEqual(m0 * m3 - m1 * m2, 0)) {
+      return [m0, m1, m2, m3, m4, m5];
+    }
+  }
+  function solveEquation(curve) {
+    let a = curve[2] || 0,
+      b = curve[1] || 0,
+      c = curve[0] || 0;
+    if (isEqual(a, 0) && isEqual(b, 0)) {
+      return [];
+    } else if (isEqual(a, 0)) {
+      return [-c / b];
+    } else {
+      let d = b * b - 4 * a * c;
+      if (isNotEqual(d, 0) && d > 0) {
+        return [(-b + Math.sqrt(d)) / (2 * a), (-b - Math.sqrt(d)) / (2 * a)];
+      } else if (isEqual(d, 0)) {
+        return [-b / (2 * a)];
+      } else {
+        return [];
+      }
+    }
+  }
+  function getCurveValue(t, curve) {
+    return (curve[0] || 0) + (curve[1] || 0) * t + (curve[2] || 0) * t * t + (curve[3] || 0) * t * t * t;
+  }
+  function isEqual(number, ref) {
+    return Math.abs(number - ref) < 1e-10;
+  }
+  function isNotEqual(number, ref) {
+    return Math.abs(number - ref) >= 1e-10;
+  }
+  function validateNumber(n) {
+    return n > -1e21 && n < 1e21 ? Math.round(n * 1e6) / 1e6 : 0;
+  }
+  function isArrayLike(v) {
+    return typeof v === 'object' && v !== null && typeof v.length === 'number';
+  }
+  function parseTranform(v) {
+    let parser = new StringParser((v || '').trim()),
+      result = [1, 0, 0, 1, 0, 0],
+      temp;
+    while (temp = parser.match(/^([A-Za-z]+)\s*[(]([^(]+)[)]/, true)) {
+      let func = temp[1],
+        nums = [],
+        parser2 = new StringParser(temp[2].trim()),
+        temp2;
+      while (temp2 = parser2.matchNumber()) {
+        nums.push(Number(temp2));
+        parser2.matchSeparator();
+      }
+      if (func === 'matrix' && nums.length === 6) {
+        result = multiplyMatrix(result, [nums[0], nums[1], nums[2], nums[3], nums[4], nums[5]]);
+      } else if (func === 'translate' && nums.length === 2) {
+        result = multiplyMatrix(result, [1, 0, 0, 1, nums[0], nums[1]]);
+      } else if (func === 'translate' && nums.length === 1) {
+        result = multiplyMatrix(result, [1, 0, 0, 1, nums[0], 0]);
+      } else if (func === 'scale' && nums.length === 2) {
+        result = multiplyMatrix(result, [nums[0], 0, 0, nums[1], 0, 0]);
+      } else if (func === 'scale' && nums.length === 1) {
+        result = multiplyMatrix(result, [nums[0], 0, 0, nums[0], 0, 0]);
+      } else if (func === 'rotate' && nums.length === 3) {
+        let a = nums[0] * Math.PI / 180;
+        result = multiplyMatrix(result, [1, 0, 0, 1, nums[1], nums[2]], [Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0], [1, 0, 0, 1, -nums[1], -nums[2]]);
+      } else if (func === 'rotate' && nums.length === 1) {
+        let a = nums[0] * Math.PI / 180;
+        result = multiplyMatrix(result, [Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0]);
+      } else if (func === 'skewX' && nums.length === 1) {
+        let a = nums[0] * Math.PI / 180;
+        result = multiplyMatrix(result, [1, 0, Math.tan(a), 1, 0, 0]);
+      } else if (func === 'skewY' && nums.length === 1) {
+        let a = nums[0] * Math.PI / 180;
+        result = multiplyMatrix(result, [1, Math.tan(a), 0, 1, 0, 0]);
+      } else {
+        return;
+      }
+      parser.matchSeparator();
+    }
+    if (parser.matchAll()) {
+      return;
+    }
+    return result;
+  }
+  function parseAspectRatio(aspectRatio, availWidth, availHeight, elemWidth, elemHeight, initAlign) {
+    let temp = (aspectRatio || '').trim().match(/^(none)$|^x(Min|Mid|Max)Y(Min|Mid|Max)(?:\s+(meet|slice))?$/) || [],
+      ratioType = temp[1] || temp[4] || 'meet',
+      xAlign = temp[2] || 'Mid',
+      yAlign = temp[3] || 'Mid',
+      scaleX = availWidth / elemWidth,
+      scaleY = availHeight / elemHeight,
+      dx = {
+        'Min': 0,
+        'Mid': 0.5,
+        'Max': 1
+      }[xAlign] - (initAlign || 0),
+      dy = {
+        'Min': 0,
+        'Mid': 0.5,
+        'Max': 1
+      }[yAlign] - (initAlign || 0);
+    if (ratioType === 'slice') {
+      scaleY = scaleX = Math.max(scaleX, scaleY);
+    } else if (ratioType === 'meet') {
+      scaleY = scaleX = Math.min(scaleX, scaleY);
+    }
+    return [scaleX, 0, 0, scaleY, dx * (availWidth - elemWidth * scaleX), dy * (availHeight - elemHeight * scaleY)];
+  }
+  function parseStyleAttr(v) {
+    let result = Object.create(null);
+    v = (v || '').trim().split(/;/);
+    for (let i = 0; i < v.length; i++) {
+      let key = (v[i].split(':')[0] || '').trim(),
+        value = (v[i].split(':')[1] || '').trim();
+      if (key) {
+        result[key] = value;
+      }
+    }
+    if (result['marker']) {
+      if (!result['marker-start']) {
+        result['marker-start'] = result['marker'];
+      }
+      if (!result['marker-mid']) {
+        result['marker-mid'] = result['marker'];
+      }
+      if (!result['marker-end']) {
+        result['marker-end'] = result['marker'];
+      }
+    }
+    if (result['font']) {
+      let fontFamily = null,
+        fontSize = null,
+        fontStyle = "normal",
+        fontWeight = "normal",
+        fontVariant = "normal";
+      let parts = result['font'].split(/\s+/);
+      for (let i = 0; i < parts.length; i++) {
+        switch (parts[i]) {
+          case "normal":
+            break;
+          case "italic":
+          case "oblique":
+            fontStyle = parts[i];
+            break;
+          case "small-caps":
+            fontVariant = parts[i];
+            break;
+          case "bold":
+          case "bolder":
+          case "lighter":
+          case "100":
+          case "200":
+          case "300":
+          case "400":
+          case "500":
+          case "600":
+          case "700":
+          case "800":
+          case "900":
+            fontWeight = parts[i];
+            break;
+          default:
+            if (!fontSize) {
+              fontSize = parts[i].split('/')[0];
+            } else {
+              if (!fontFamily) {
+                fontFamily = parts[i];
+              } else {
+                fontFamily += ' ' + parts[i];
+              }
+            }
+            break;
+        }
+      }
+      if (!result['font-style']) {
+        result['font-style'] = fontStyle;
+      }
+      if (!result['font-variant']) {
+        result['font-variant'] = fontVariant;
+      }
+      if (!result['font-weight']) {
+        result['font-weight'] = fontWeight;
+      }
+      if (!result['font-size']) {
+        result['font-size'] = fontSize;
+      }
+      if (!result['font-family']) {
+        result['font-family'] = fontFamily;
+      }
+    }
+    return result;
+  }
+  function parseSelector(v) {
+    let parts = v.split(/(?=[.#])/g),
+      ids = [],
+      classes = [],
+      tags = [],
+      temp;
+    for (let i = 0; i < parts.length; i++) {
+      if (temp = parts[i].match(/^[#]([_A-Za-z0-9-]+)$/)) {
+        ids.push(temp[1]);
+      } else if (temp = parts[i].match(/^[.]([_A-Za-z0-9-]+)$/)) {
+        classes.push(temp[1]);
+      } else if (temp = parts[i].match(/^([_A-Za-z0-9-]+)$/)) {
+        tags.push(temp[1]);
+      } else if (parts[i] !== '*') {
+        return;
+      }
+    }
+    return {
+      tags: tags,
+      ids: ids,
+      classes: classes,
+      specificity: ids.length * 10000 + classes.length * 100 + tags.length
+    };
+  }
+  function parseStyleSheet(v) {
+    let parser = new StringParser(v.trim()),
+      rules = [],
+      rule;
+    while (rule = parser.match(/^\s*([^\{\}]*?)\s*\{([^\{\}]*?)\}/, true)) {
+      let selectors = rule[1].split(/\s*,\s*/g),
+        css = parseStyleAttr(rule[2]);
+      for (let i = 0; i < selectors.length; i++) {
+        let selector = parseSelector(selectors[i]);
+        if (selector) {
+          rules.push({
+            selector: selector,
+            css: css
+          });
+        }
+      }
+    }
+    return rules;
+  }
+  function matchesSelector(elem, selector) {
+    if (elem.nodeType !== 1) {
+      return false;
+    }
+    for (let i = 0; i < selector.tags.length; i++) {
+      if (selector.tags[i] !== elem.nodeName) {
+        return false;
+      }
+    }
+    for (let i = 0; i < selector.ids.length; i++) {
+      if (selector.ids[i] !== elem.id) {
+        return false;
+      }
+    }
+    for (let i = 0; i < selector.classes.length; i++) {
+      const contains = typeof elem.classList.contains === 'function' ? 'contains' : 'includes';
+      if (!elem.classList[contains](selector.classes[i])) {
+        return false;
+      }
+    }
+    return true;
+  }
+  function getStyle(elem) {
+    let result = Object.create(null);
+    let specificities = Object.create(null);
+    for (let i = 0; i < styleRules.length; i++) {
+      let rule = styleRules[i];
+      if (matchesSelector(elem, rule.selector)) {
+        for (let key in rule.css) {
+          if (!(specificities[key] > rule.selector.specificity)) {
+            result[key] = rule.css[key];
+            specificities[key] = rule.selector.specificity;
+          }
+        }
+      }
+    }
+    return result;
+  }
+  function combineArrays(array1, array2) {
+    return array1.concat(array2.slice(array1.length));
+  }
+  function getAscent(font, size) {
+    return Math.max(font.ascender, (font.bbox[3] || font.bbox.maxY) * (font.scale || 1)) * size / 1000;
+  }
+  function getDescent(font, size) {
+    return Math.min(font.descender, (font.bbox[1] || font.bbox.minY) * (font.scale || 1)) * size / 1000;
+  }
+  function getXHeight(font, size) {
+    return (font.xHeight || 0.5 * (font.ascender - font.descender)) * size / 1000;
+  }
+  function getBaseline(font, size, baseline, shift) {
+    let dy1, dy2;
+    switch (baseline) {
+      case 'middle':
+        dy1 = 0.5 * getXHeight(font, size);
+        break;
+      case 'central':
+        dy1 = 0.5 * (getDescent(font, size) + getAscent(font, size));
+        break;
+      case 'after-edge':
+      case 'text-after-edge':
+        dy1 = getDescent(font, size);
+        break;
+      case 'alphabetic':
+      case 'auto':
+      case 'baseline':
+        dy1 = 0;
+        break;
+      case 'mathematical':
+        dy1 = 0.5 * getAscent(font, size);
+        break;
+      case 'hanging':
+        dy1 = 0.8 * getAscent(font, size);
+        break;
+      case 'before-edge':
+      case 'text-before-edge':
+        dy1 = getAscent(font, size);
+        break;
+      default:
+        dy1 = 0;
+        break;
+    }
+    switch (shift) {
+      case 'baseline':
+        dy2 = 0;
+        break;
+      case 'super':
+        dy2 = 0.6 * size;
+        break;
+      case 'sub':
+        dy2 = -0.6 * size;
+        break;
+      default:
+        dy2 = shift;
+        break;
+    }
+    return dy1 - dy2;
+  }
+  function getTextPos(font, size, text) {
+    let encoded = font.encode('' + text),
+      hex = encoded[0],
+      pos = encoded[1],
+      data = [];
+    for (let i = 0; i < hex.length; i++) {
+      let unicode = font.unicode ? font.unicode[parseInt(hex[i], 16)] : [text.charCodeAt(i)];
+      data.push({
+        glyph: hex[i],
+        unicode: unicode,
+        kern: pos[i].advanceWidth - pos[i].xAdvance,
+        width: pos[i].advanceWidth * size / 1000,
+        xOffset: pos[i].xOffset * size / 1000,
+        yOffset: pos[i].yOffset * size / 1000,
+        xAdvance: pos[i].xAdvance * size / 1000,
+        yAdvance: pos[i].yAdvance * size / 1000
+      });
+    }
+    return data;
+  }
+  function createSVGElement(obj, inherits) {
+    switch (obj.nodeName) {
+      case 'use':
+        return new SvgElemUse(obj, inherits);
+      case 'symbol':
+        return new SvgElemSymbol(obj, inherits);
+      case 'g':
+        return new SvgElemGroup(obj, inherits);
+      case 'a':
+        return new SvgElemLink(obj, inherits);
+      case 'svg':
+        return new SvgElemSvg(obj, inherits);
+      case 'image':
+        return new SVGElemImage(obj, inherits);
+      case 'rect':
+        return new SvgElemRect(obj, inherits);
+      case 'circle':
+        return new SvgElemCircle(obj, inherits);
+      case 'ellipse':
+        return new SvgElemEllipse(obj, inherits);
+      case 'line':
+        return new SvgElemLine(obj, inherits);
+      case 'polyline':
+        return new SvgElemPolyline(obj, inherits);
+      case 'polygon':
+        return new SvgElemPolygon(obj, inherits);
+      case 'path':
+        return new SvgElemPath(obj, inherits);
+      case 'text':
+        return new SvgElemText(obj, inherits);
+      case 'tspan':
+        return new SvgElemTspan(obj, inherits);
+      case 'textPath':
+        return new SvgElemTextPath(obj, inherits);
+      case '#text':
+      case '#cdata-section':
+        return new SvgElemTextNode(obj, inherits);
+      default:
+        return new SvgElem(obj, inherits);
+    }
+  }
+  var StringParser = function (str) {
+    this.match = function (exp, all) {
+      let temp = str.match(exp);
+      if (!temp || temp.index !== 0) {
+        return;
+      }
+      str = str.substring(temp[0].length);
+      return all ? temp : temp[0];
+    };
+    this.matchSeparator = function () {
+      return this.match(/^(?:\s*,\s*|\s*|)/);
+    };
+    this.matchSpace = function () {
+      return this.match(/^(?:\s*)/);
+    };
+    this.matchLengthUnit = function () {
+      return this.match(/^(?:px|pt|cm|mm|in|pc|em|ex|%|)/);
+    };
+    this.matchNumber = function () {
+      return this.match(/^(?:[-+]?(?:[0-9]+[.][0-9]+|[0-9]+[.]|[.][0-9]+|[0-9]+)(?:[eE][-+]?[0-9]+)?)/);
+    };
+    this.matchAll = function () {
+      return this.match(/^[\s\S]+/);
+    };
+  };
+  var BezierSegment = function (p1x, p1y, c1x, c1y, c2x, c2y, p2x, p2y) {
+    let divisions = 6 * precision;
+    let equationX = [p1x, -3 * p1x + 3 * c1x, 3 * p1x - 6 * c1x + 3 * c2x, -p1x + 3 * c1x - 3 * c2x + p2x];
+    let equationY = [p1y, -3 * p1y + 3 * c1y, 3 * p1y - 6 * c1y + 3 * c2y, -p1y + 3 * c1y - 3 * c2y + p2y];
+    let derivativeX = [-3 * p1x + 3 * c1x, 6 * p1x - 12 * c1x + 6 * c2x, -3 * p1x + 9 * c1x - 9 * c2x + 3 * p2x];
+    let derivativeY = [-3 * p1y + 3 * c1y, 6 * p1y - 12 * c1y + 6 * c2y, -3 * p1y + 9 * c1y - 9 * c2y + 3 * p2y];
+    let lengthMap = [0];
+    for (let i = 1; i <= divisions; i++) {
+      let t = (i - 0.5) / divisions;
+      let dx = getCurveValue(t, derivativeX) / divisions,
+        dy = getCurveValue(t, derivativeY) / divisions,
+        l = Math.sqrt(dx * dx + dy * dy);
+      lengthMap[i] = lengthMap[i - 1] + l;
+    }
+    this.totalLength = lengthMap[divisions];
+    this.startPoint = [p1x, p1y, isEqual(p1x, c1x) && isEqual(p1y, c1y) ? Math.atan2(c2y - c1y, c2x - c1x) : Math.atan2(c1y - p1y, c1x - p1x)];
+    this.endPoint = [p2x, p2y, isEqual(c2x, p2x) && isEqual(c2y, p2y) ? Math.atan2(c2y - c1y, c2x - c1x) : Math.atan2(p2y - c2y, p2x - c2x)];
+    this.getBoundingBox = function () {
+      let temp;
+      let minX = getCurveValue(0, equationX),
+        minY = getCurveValue(0, equationY),
+        maxX = getCurveValue(1, equationX),
+        maxY = getCurveValue(1, equationY);
+      if (minX > maxX) {
+        temp = maxX;
+        maxX = minX;
+        minX = temp;
+      }
+      if (minY > maxY) {
+        temp = maxY;
+        maxY = minY;
+        minY = temp;
+      }
+      let rootsX = solveEquation(derivativeX);
+      for (let i = 0; i < rootsX.length; i++) {
+        if (rootsX[i] >= 0 && rootsX[i] <= 1) {
+          let x = getCurveValue(rootsX[i], equationX);
+          if (x < minX) {
+            minX = x;
+          }
+          if (x > maxX) {
+            maxX = x;
+          }
+        }
+      }
+      let rootsY = solveEquation(derivativeY);
+      for (let i = 0; i < rootsY.length; i++) {
+        if (rootsY[i] >= 0 && rootsY[i] <= 1) {
+          let y = getCurveValue(rootsY[i], equationY);
+          if (y < minY) {
+            minY = y;
+          }
+          if (y > maxY) {
+            maxY = y;
+          }
+        }
+      }
+      return [minX, minY, maxX, maxY];
+    };
+    this.getPointAtLength = function (l) {
+      if (isEqual(l, 0)) {
+        return this.startPoint;
+      }
+      if (isEqual(l, this.totalLength)) {
+        return this.endPoint;
+      }
+      if (l < 0 || l > this.totalLength) {
+        return;
+      }
+      for (let i = 1; i <= divisions; i++) {
+        let l1 = lengthMap[i - 1],
+          l2 = lengthMap[i];
+        if (l1 <= l && l <= l2) {
+          let t = (i - (l2 - l) / (l2 - l1)) / divisions,
+            x = getCurveValue(t, equationX),
+            y = getCurveValue(t, equationY),
+            dx = getCurveValue(t, derivativeX),
+            dy = getCurveValue(t, derivativeY);
+          return [x, y, Math.atan2(dy, dx)];
+        }
+      }
+    };
+  };
+  var LineSegment = function (p1x, p1y, p2x, p2y) {
+    this.totalLength = Math.sqrt((p2x - p1x) * (p2x - p1x) + (p2y - p1y) * (p2y - p1y));
+    this.startPoint = [p1x, p1y, Math.atan2(p2y - p1y, p2x - p1x)];
+    this.endPoint = [p2x, p2y, Math.atan2(p2y - p1y, p2x - p1x)];
+    this.getBoundingBox = function () {
+      return [Math.min(this.startPoint[0], this.endPoint[0]), Math.min(this.startPoint[1], this.endPoint[1]), Math.max(this.startPoint[0], this.endPoint[0]), Math.max(this.startPoint[1], this.endPoint[1])];
+    };
+    this.getPointAtLength = function (l) {
+      if (l >= 0 && l <= this.totalLength) {
+        let r = l / this.totalLength || 0,
+          x = this.startPoint[0] + r * (this.endPoint[0] - this.startPoint[0]),
+          y = this.startPoint[1] + r * (this.endPoint[1] - this.startPoint[1]);
+        return [x, y, this.startPoint[2]];
+      }
+    };
+  };
+  var SvgShape = function () {
+    this.pathCommands = [];
+    this.pathSegments = [];
+    this.startPoint = null;
+    this.endPoint = null;
+    this.totalLength = 0;
+    let startX = 0,
+      startY = 0,
+      currX = 0,
+      currY = 0,
+      lastCom,
+      lastCtrlX,
+      lastCtrlY;
+    this.move = function (x, y) {
+      startX = currX = x;
+      startY = currY = y;
+      return null;
+    };
+    this.line = function (x, y) {
+      let segment = new LineSegment(currX, currY, x, y);
+      currX = x;
+      currY = y;
+      return segment;
+    };
+    this.curve = function (c1x, c1y, c2x, c2y, x, y) {
+      let segment = new BezierSegment(currX, currY, c1x, c1y, c2x, c2y, x, y);
+      currX = x;
+      currY = y;
+      return segment;
+    };
+    this.close = function () {
+      let segment = new LineSegment(currX, currY, startX, startY);
+      currX = startX;
+      currY = startY;
+      return segment;
+    };
+    this.addCommand = function (data) {
+      this.pathCommands.push(data);
+      let segment = this[data[0]].apply(this, data.slice(3));
+      if (segment) {
+        segment.hasStart = data[1];
+        segment.hasEnd = data[2];
+        this.startPoint = this.startPoint || segment.startPoint;
+        this.endPoint = segment.endPoint;
+        this.pathSegments.push(segment);
+        this.totalLength += segment.totalLength;
+      }
+    };
+    this.M = function (x, y) {
+      this.addCommand(['move', true, true, x, y]);
+      lastCom = 'M';
+      return this;
+    };
+    this.m = function (x, y) {
+      return this.M(currX + x, currY + y);
+    };
+    this.Z = this.z = function () {
+      this.addCommand(['close', true, true]);
+      lastCom = 'Z';
+      return this;
+    };
+    this.L = function (x, y) {
+      this.addCommand(['line', true, true, x, y]);
+      lastCom = 'L';
+      return this;
+    };
+    this.l = function (x, y) {
+      return this.L(currX + x, currY + y);
+    };
+    this.H = function (x) {
+      return this.L(x, currY);
+    };
+    this.h = function (x) {
+      return this.L(currX + x, currY);
+    };
+    this.V = function (y) {
+      return this.L(currX, y);
+    };
+    this.v = function (y) {
+      return this.L(currX, currY + y);
+    };
+    this.C = function (c1x, c1y, c2x, c2y, x, y) {
+      this.addCommand(['curve', true, true, c1x, c1y, c2x, c2y, x, y]);
+      lastCom = 'C';
+      lastCtrlX = c2x;
+      lastCtrlY = c2y;
+      return this;
+    };
+    this.c = function (c1x, c1y, c2x, c2y, x, y) {
+      return this.C(currX + c1x, currY + c1y, currX + c2x, currY + c2y, currX + x, currY + y);
+    };
+    this.S = function (c1x, c1y, x, y) {
+      return this.C(currX + (lastCom === 'C' ? currX - lastCtrlX : 0), currY + (lastCom === 'C' ? currY - lastCtrlY : 0), c1x, c1y, x, y);
+    };
+    this.s = function (c1x, c1y, x, y) {
+      return this.C(currX + (lastCom === 'C' ? currX - lastCtrlX : 0), currY + (lastCom === 'C' ? currY - lastCtrlY : 0), currX + c1x, currY + c1y, currX + x, currY + y);
+    };
+    this.Q = function (cx, cy, x, y) {
+      let c1x = currX + 2 / 3 * (cx - currX),
+        c1y = currY + 2 / 3 * (cy - currY),
+        c2x = x + 2 / 3 * (cx - x),
+        c2y = y + 2 / 3 * (cy - y);
+      this.addCommand(['curve', true, true, c1x, c1y, c2x, c2y, x, y]);
+      lastCom = 'Q';
+      lastCtrlX = cx;
+      lastCtrlY = cy;
+      return this;
+    };
+    this.q = function (c1x, c1y, x, y) {
+      return this.Q(currX + c1x, currY + c1y, currX + x, currY + y);
+    };
+    this.T = function (x, y) {
+      return this.Q(currX + (lastCom === 'Q' ? currX - lastCtrlX : 0), currY + (lastCom === 'Q' ? currY - lastCtrlY : 0), x, y);
+    };
+    this.t = function (x, y) {
+      return this.Q(currX + (lastCom === 'Q' ? currX - lastCtrlX : 0), currY + (lastCom === 'Q' ? currY - lastCtrlY : 0), currX + x, currY + y);
+    };
+    this.A = function (rx, ry, fi, fa, fs, x, y) {
+      if (isEqual(rx, 0) || isEqual(ry, 0)) {
+        this.addCommand(['line', true, true, x, y]);
+      } else {
+        fi = fi * (Math.PI / 180);
+        rx = Math.abs(rx);
+        ry = Math.abs(ry);
+        fa = 1 * !!fa;
+        fs = 1 * !!fs;
+        let x1 = Math.cos(fi) * (currX - x) / 2 + Math.sin(fi) * (currY - y) / 2,
+          y1 = Math.cos(fi) * (currY - y) / 2 - Math.sin(fi) * (currX - x) / 2,
+          lambda = x1 * x1 / (rx * rx) + y1 * y1 / (ry * ry);
+        if (lambda > 1) {
+          rx *= Math.sqrt(lambda);
+          ry *= Math.sqrt(lambda);
+        }
+        let r = Math.sqrt(Math.max(0, rx * rx * ry * ry - rx * rx * y1 * y1 - ry * ry * x1 * x1) / (rx * rx * y1 * y1 + ry * ry * x1 * x1)),
+          x2 = (fa === fs ? -1 : 1) * r * rx * y1 / ry,
+          y2 = (fa === fs ? 1 : -1) * r * ry * x1 / rx;
+        let cx = Math.cos(fi) * x2 - Math.sin(fi) * y2 + (currX + x) / 2,
+          cy = Math.sin(fi) * x2 + Math.cos(fi) * y2 + (currY + y) / 2,
+          th1 = Math.atan2((y1 - y2) / ry, (x1 - x2) / rx),
+          th2 = Math.atan2((-y1 - y2) / ry, (-x1 - x2) / rx);
+        if (fs === 0 && th2 - th1 > 0) {
+          th2 -= 2 * Math.PI;
+        } else if (fs === 1 && th2 - th1 < 0) {
+          th2 += 2 * Math.PI;
+        }
+        let segms = Math.ceil(Math.abs(th2 - th1) / (Math.PI / precision));
+        for (let i = 0; i < segms; i++) {
+          let th3 = th1 + i * (th2 - th1) / segms,
+            th4 = th1 + (i + 1) * (th2 - th1) / segms,
+            t = 4 / 3 * Math.tan((th4 - th3) / 4);
+          let c1x = cx + Math.cos(fi) * rx * (Math.cos(th3) - t * Math.sin(th3)) - Math.sin(fi) * ry * (Math.sin(th3) + t * Math.cos(th3)),
+            c1y = cy + Math.sin(fi) * rx * (Math.cos(th3) - t * Math.sin(th3)) + Math.cos(fi) * ry * (Math.sin(th3) + t * Math.cos(th3)),
+            c2x = cx + Math.cos(fi) * rx * (Math.cos(th4) + t * Math.sin(th4)) - Math.sin(fi) * ry * (Math.sin(th4) - t * Math.cos(th4)),
+            c2y = cy + Math.sin(fi) * rx * (Math.cos(th4) + t * Math.sin(th4)) + Math.cos(fi) * ry * (Math.sin(th4) - t * Math.cos(th4)),
+            endX = cx + Math.cos(fi) * rx * Math.cos(th4) - Math.sin(fi) * ry * Math.sin(th4),
+            endY = cy + Math.sin(fi) * rx * Math.cos(th4) + Math.cos(fi) * ry * Math.sin(th4);
+          this.addCommand(['curve', i === 0, i === segms - 1, c1x, c1y, c2x, c2y, endX, endY]);
+        }
+      }
+      lastCom = 'A';
+      return this;
+    };
+    this.a = function (rx, ry, fi, fa, fs, x, y) {
+      return this.A(rx, ry, fi, fa, fs, currX + x, currY + y);
+    };
+    this.path = function (d) {
+      let command,
+        value,
+        temp,
+        parser = new StringParser((d || '').trim());
+      while (command = parser.match(/^[astvzqmhlcASTVZQMHLC]/)) {
+        parser.matchSeparator();
+        let values = [];
+        while (value = PathFlags[command + values.length] ? parser.match(/^[01]/) : parser.matchNumber()) {
+          parser.matchSeparator();
+          if (values.length === PathArguments[command]) {
+            this[command].apply(this, values);
+            values = [];
+            if (command === 'M') {
+              command = 'L';
+            } else if (command === 'm') {
+              command = 'l';
+            }
+          }
+          values.push(Number(value));
+        }
+        if (values.length === PathArguments[command]) {
+          this[command].apply(this, values);
+        } else {
+          warningCallback('SvgPath: command ' + command + ' with ' + values.length + ' numbers');
+          return;
+        }
+      }
+      if (temp = parser.matchAll()) {
+        warningCallback('SvgPath: unexpected string ' + temp);
+      }
+      return this;
+    };
+    this.getBoundingBox = function () {
+      let bbox = [Infinity, Infinity, -Infinity, -Infinity];
+      function addBounds(bbox1) {
+        if (bbox1[0] < bbox[0]) {
+          bbox[0] = bbox1[0];
+        }
+        if (bbox1[2] > bbox[2]) {
+          bbox[2] = bbox1[2];
+        }
+        if (bbox1[1] < bbox[1]) {
+          bbox[1] = bbox1[1];
+        }
+        if (bbox1[3] > bbox[3]) {
+          bbox[3] = bbox1[3];
+        }
+      }
+      for (let i = 0; i < this.pathSegments.length; i++) {
+        addBounds(this.pathSegments[i].getBoundingBox());
+      }
+      if (bbox[0] === Infinity) {
+        bbox[0] = 0;
+      }
+      if (bbox[1] === Infinity) {
+        bbox[1] = 0;
+      }
+      if (bbox[2] === -Infinity) {
+        bbox[2] = 0;
+      }
+      if (bbox[3] === -Infinity) {
+        bbox[3] = 0;
+      }
+      return bbox;
+    };
+    this.getPointAtLength = function (l) {
+      if (l >= 0 && l <= this.totalLength) {
+        let temp;
+        for (let i = 0; i < this.pathSegments.length; i++) {
+          if (temp = this.pathSegments[i].getPointAtLength(l)) {
+            return temp;
+          }
+          l -= this.pathSegments[i].totalLength;
+        }
+        return this.endPoint;
+      }
+    };
+    this.transform = function (m) {
+      this.pathSegments = [];
+      this.startPoint = null;
+      this.endPoint = null;
+      this.totalLength = 0;
+      for (let i = 0; i < this.pathCommands.length; i++) {
+        let data = this.pathCommands.shift();
+        for (let j = 3; j < data.length; j += 2) {
+          let p = transformPoint([data[j], data[j + 1]], m);
+          data[j] = p[0];
+          data[j + 1] = p[1];
+        }
+        this.addCommand(data);
+      }
+      return this;
+    };
+    this.mergeShape = function (shape) {
+      for (let i = 0; i < shape.pathCommands.length; i++) {
+        this.addCommand(shape.pathCommands[i].slice());
+      }
+      return this;
+    };
+    this.clone = function () {
+      return new SvgShape().mergeShape(this);
+    };
+    this.insertInDocument = function () {
+      for (let i = 0; i < this.pathCommands.length; i++) {
+        let command = this.pathCommands[i][0],
+          values = this.pathCommands[i].slice(3);
+        switch (command) {
+          case 'move':
+            doc.moveTo(values[0], values[1]);
+            break;
+          case 'line':
+            doc.lineTo(values[0], values[1]);
+            break;
+          case 'curve':
+            doc.bezierCurveTo(values[0], values[1], values[2], values[3], values[4], values[5]);
+            break;
+          case 'close':
+            doc.closePath();
+            break;
+        }
+      }
+    };
+    this.getSubPaths = function () {
+      let subPaths = [],
+        shape = new SvgShape();
+      for (let i = 0; i < this.pathCommands.length; i++) {
+        let data = this.pathCommands[i],
+          command = this.pathCommands[i][0];
+        if (command === 'move' && i !== 0) {
+          subPaths.push(shape);
+          shape = new SvgShape();
+        }
+        shape.addCommand(data);
+      }
+      subPaths.push(shape);
+      return subPaths;
+    };
+    this.getMarkers = function () {
+      let markers = [],
+        subPaths = this.getSubPaths();
+      for (let i = 0; i < subPaths.length; i++) {
+        let subPath = subPaths[i],
+          subPathMarkers = [];
+        for (let j = 0; j < subPath.pathSegments.length; j++) {
+          let segment = subPath.pathSegments[j];
+          if (isNotEqual(segment.totalLength, 0) || j === 0 || j === subPath.pathSegments.length - 1) {
+            if (segment.hasStart) {
+              let startMarker = segment.getPointAtLength(0),
+                prevEndMarker = subPathMarkers.pop();
+              if (prevEndMarker) {
+                startMarker[2] = 0.5 * (prevEndMarker[2] + startMarker[2]);
+              }
+              subPathMarkers.push(startMarker);
+            }
+            if (segment.hasEnd) {
+              let endMarker = segment.getPointAtLength(segment.totalLength);
+              subPathMarkers.push(endMarker);
+            }
+          }
+        }
+        markers = markers.concat(subPathMarkers);
+      }
+      return markers;
+    };
+  };
+  var SvgElem = function (obj, inherits) {
+    // Bound both the size and depth of trees expanded through <use> references.
+    this.useDepth = inherits ? inherits.useDepth + (inherits instanceof SvgElemUse ? 1 : 0) : 0;
+    if (this.useDepth > MAX_USE_DEPTH) {
+      throw new Error('SVGtoPDF: <use> reference depth limit exceeded (' + MAX_USE_DEPTH + ')');
+    }
+    if (this.useDepth && ++useExpansionElements > MAX_USE_EXPANSION_ELEMENTS) {
+      throw new Error('SVGtoPDF: <use> expansion limit exceeded (' + MAX_USE_EXPANSION_ELEMENTS + ' elements)');
+    }
+    let styleCache = Object.create(null);
+    let childrenCache = null;
+    this.name = obj.nodeName;
+    this.isOuterElement = obj === svg || !obj.parentNode;
+    this.inherits = inherits || (!this.isOuterElement ? createSVGElement(obj.parentNode, null) : null);
+    this.stack = this.inherits ? this.inherits.stack.concat(obj) : [obj];
+    this.style = parseStyleAttr(typeof obj.getAttribute === 'function' && obj.getAttribute('style'));
+    this.css = useCSS ? getComputedStyle(obj) : getStyle(obj);
+    this.allowedChildren = [];
+    this.attr = function (key) {
+      if (typeof obj.getAttribute === 'function') {
+        return obj.getAttribute(key);
+      }
+    };
+    this.resolveUrl = function (value) {
+      let temp = (value || '').match(/^\s*(?:url\("(.*)#(.*)"\)|url\('(.*)#(.*)'\)|url\((.*)#(.*)\)|(.*)#(.*))\s*$/) || [];
+      let file = temp[1] || temp[3] || temp[5] || temp[7],
+        id = temp[2] || temp[4] || temp[6] || temp[8];
+      if (id) {
+        if (!file) {
+          let svgObj = svg.getElementById(id);
+          if (svgObj) {
+            if (this.stack.indexOf(svgObj) === -1) {
+              return svgObj;
+            } else {
+              warningCallback('SVGtoPDF: loop of circular references for id "' + id + '"');
+              return;
+            }
+          }
+        }
+        if (documentCallback) {
+          let svgs = documentCache[file];
+          if (!svgs) {
+            svgs = documentCallback(file);
+            if (!isArrayLike(svgs)) {
+              svgs = [svgs];
+            }
+            for (let i = 0; i < svgs.length; i++) {
+              if (typeof svgs[i] === 'string') {
+                svgs[i] = parseXml(svgs[i]);
+              }
+            }
+            documentCache[file] = svgs;
+          }
+          for (let i = 0; i < svgs.length; i++) {
+            let svgObj = svgs[i].getElementById(id);
+            if (svgObj) {
+              if (this.stack.indexOf(svgObj) === -1) {
+                return svgObj;
+              } else {
+                warningCallback('SVGtoPDF: loop of circular references for id "' + file + '#' + id + '"');
+                return;
+              }
+            }
+          }
+        }
+      }
+    };
+    this.computeUnits = function (value, unit, percent, isFontSize) {
+      if (unit === '%') {
+        return parseFloat(value) / 100 * (isFontSize || percent != null ? percent : this.getViewport());
+      } else if (unit === 'ex' || unit === 'em') {
+        return value * {
+          'em': 1,
+          'ex': 0.5
+        }[unit] * (isFontSize ? percent : this.get('font-size'));
+      } else {
+        return value * {
+          '': 1,
+          'px': 1,
+          'pt': 96 / 72,
+          'cm': 96 / 2.54,
+          'mm': 96 / 25.4,
+          'in': 96,
+          'pc': 96 / 6
+        }[unit];
+      }
+    };
+    this.computeLength = function (value, percent, initial, isFontSize) {
+      let parser = new StringParser((value || '').trim()),
+        temp1,
+        temp2;
+      if (typeof (temp1 = parser.matchNumber()) === 'string' && typeof (temp2 = parser.matchLengthUnit()) === 'string' && !parser.matchAll()) {
+        return this.computeUnits(temp1, temp2, percent, isFontSize);
+      }
+      return initial;
+    };
+    this.computeLengthList = function (value, percent, strict) {
+      let parser = new StringParser((value || '').trim()),
+        result = [],
+        temp1,
+        temp2;
+      while (typeof (temp1 = parser.matchNumber()) === 'string' && typeof (temp2 = parser.matchLengthUnit()) === 'string') {
+        result.push(this.computeUnits(temp1, temp2, percent));
+        parser.matchSeparator();
+      }
+      if (strict && parser.matchAll()) {
+        return;
+      }
+      return result;
+    };
+    this.getLength = function (key, percent, initial) {
+      return this.computeLength(this.attr(key), percent, initial);
+    };
+    this.getLengthList = function (key, percent) {
+      return this.computeLengthList(this.attr(key), percent);
+    };
+    this.getUrl = function (key) {
+      return this.resolveUrl(this.attr(key));
+    };
+    this.getNumberList = function (key) {
+      let parser = new StringParser((this.attr(key) || '').trim()),
+        result = [],
+        temp;
+      while (temp = parser.matchNumber()) {
+        result.push(Number(temp));
+        parser.matchSeparator();
+      }
+      result.error = parser.matchAll();
+      return result;
+    };
+    this.getViewbox = function (key, initial) {
+      let viewBox = this.getNumberList(key);
+      if (viewBox.length === 4 && viewBox[2] >= 0 && viewBox[3] >= 0) {
+        return viewBox;
+      }
+      return initial;
+    };
+    this.getPercent = function (key, initial) {
+      let value = this.attr(key);
+      let parser = new StringParser((value || '').trim()),
+        temp1,
+        temp2;
+      let number = parser.matchNumber();
+      if (!number) {
+        return initial;
+      }
+      if (parser.match('%')) {
+        number *= 0.01;
+      }
+      if (parser.matchAll()) {
+        return initial;
+      }
+      return Math.max(0, Math.min(1, number));
+    };
+    this.chooseValue = function (args) {
+      for (let i = 0; i < arguments.length; i++) {
+        if (arguments[i] != null && arguments[i] === arguments[i]) {
+          return arguments[i];
+        }
+      }
+      return arguments[arguments.length - 1];
+    };
+    this.get = function (key) {
+      if (styleCache[key] !== undefined) {
+        return styleCache[key];
+      }
+      let keyInfo = Properties[key] || {},
+        value,
+        result;
+      for (let i = 0; i < 3; i++) {
+        switch (i) {
+          case 0:
+            if (key !== 'transform') {
+              // the CSS transform behaves strangely
+              value = this.css[keyInfo.css || key];
+            }
+            break;
+          case 1:
+            value = this.style[key];
+            break;
+          case 2:
+            value = this.attr(key);
+            break;
+        }
+        if (value === 'inherit') {
+          result = this.inherits ? this.inherits.get(key) : keyInfo.initial;
+          if (result != null) {
+            return styleCache[key] = result;
+          }
+        }
+        if (keyInfo.values != null) {
+          result = keyInfo.values[value];
+          if (result != null) {
+            return styleCache[key] = result;
+          }
+        }
+        if (value != null) {
+          let parsed;
+          switch (key) {
+            case 'font-size':
+              result = this.computeLength(value, this.inherits ? this.inherits.get(key) : keyInfo.initial, undefined, true);
+              break;
+            case 'baseline-shift':
+              result = this.computeLength(value, this.get('font-size'));
+              break;
+            case 'font-family':
+              result = value || undefined;
+              break;
+            case 'opacity':
+            case 'stroke-opacity':
+            case 'fill-opacity':
+            case 'stop-opacity':
+              parsed = parseFloat(value);
+              if (!isNaN(parsed)) {
+                result = Math.max(0, Math.min(1, parsed));
+              }
+              break;
+            case 'transform':
+              result = parseTranform(value);
+              break;
+            case 'stroke-dasharray':
+              if (value === 'none') {
+                result = [];
+              } else if (parsed = this.computeLengthList(value, this.getViewport(), true)) {
+                let sum = 0,
+                  error = false;
+                for (let j = 0; j < parsed.length; j++) {
+                  if (parsed[j] < 0) {
+                    error = true;
+                  }
+                  sum += parsed[j];
+                }
+                if (!error) {
+                  if (parsed.length % 2 === 1) {
+                    parsed = parsed.concat(parsed);
+                  }
+                  result = sum === 0 ? [] : parsed;
+                }
+              }
+              break;
+            case 'color':
+              if (value === 'none' || value === 'transparent') {
+                result = 'none';
+              } else {
+                result = parseColor(value);
+              }
+              break;
+            case 'fill':
+            case 'stroke':
+              if (value === 'none' || value === 'transparent') {
+                result = 'none';
+              } else if (value === 'currentColor') {
+                result = this.get('color');
+              } else if (parsed = parseColor(value)) {
+                return parsed;
+              } else if (parsed = (value || '').split(' ')) {
+                let object = this.resolveUrl(parsed[0]),
+                  fallbackColor = parseColor(parsed[1]);
+                if (object == null) {
+                  result = fallbackColor;
+                } else if (object.nodeName === 'linearGradient' || object.nodeName === 'radialGradient') {
+                  result = new SvgElemGradient(object, null, fallbackColor);
+                } else if (object.nodeName === 'pattern') {
+                  result = new SvgElemPattern(object, null, fallbackColor);
+                } else {
+                  result = fallbackColor;
+                }
+              }
+              break;
+            case 'stop-color':
+              if (value === 'none' || value === 'transparent') {
+                result = 'none';
+              } else if (value === 'currentColor') {
+                result = this.get('color');
+              } else {
+                result = parseColor(value);
+              }
+              break;
+            case 'marker-start':
+            case 'marker-mid':
+            case 'marker-end':
+            case 'clip-path':
+            case 'mask':
+              if (value === 'none') {
+                result = 'none';
+              } else {
+                result = this.resolveUrl(value);
+              }
+              break;
+            case 'stroke-width':
+              parsed = this.computeLength(value, this.getViewport());
+              if (parsed != null && parsed >= 0) {
+                result = parsed;
+              }
+              break;
+            case 'stroke-miterlimit':
+              parsed = parseFloat(value);
+              if (parsed != null && parsed >= 1) {
+                result = parsed;
+              }
+              break;
+            case 'word-spacing':
+            case 'letter-spacing':
+              result = this.computeLength(value, this.getViewport());
+              break;
+            case 'stroke-dashoffset':
+              result = this.computeLength(value, this.getViewport());
+              break;
+          }
+          if (result != null) {
+            return styleCache[key] = result;
+          }
+        }
+      }
+      return styleCache[key] = keyInfo.inherit && this.inherits ? this.inherits.get(key) : keyInfo.initial;
+    };
+    this.getChildren = function () {
+      if (childrenCache != null) {
+        return childrenCache;
+      }
+      let children = [];
+      for (let i = 0; i < obj.childNodes.length; i++) {
+        let child = obj.childNodes[i];
+        if (!child.error && this.allowedChildren.indexOf(child.nodeName) !== -1) {
+          children.push(createSVGElement(child, this));
+        }
+      }
+      return childrenCache = children;
+    };
+    this.getParentVWidth = function () {
+      return this.inherits ? this.inherits.getVWidth() : viewportWidth;
+    };
+    this.getParentVHeight = function () {
+      return this.inherits ? this.inherits.getVHeight() : viewportHeight;
+    };
+    this.getParentViewport = function () {
+      return Math.sqrt(0.5 * this.getParentVWidth() * this.getParentVWidth() + 0.5 * this.getParentVHeight() * this.getParentVHeight());
+    };
+    this.getVWidth = function () {
+      return this.getParentVWidth();
+    };
+    this.getVHeight = function () {
+      return this.getParentVHeight();
+    };
+    this.getViewport = function () {
+      return Math.sqrt(0.5 * this.getVWidth() * this.getVWidth() + 0.5 * this.getVHeight() * this.getVHeight());
+    };
+    this.getBoundingBox = function () {
+      let shape = this.getBoundingShape();
+      return shape.getBoundingBox();
+    };
+  };
+  var SvgElemStylable = function (obj, inherits) {
+    SvgElem.call(this, obj, inherits);
+    this.transform = function () {
+      doc.transform.apply(doc, this.getTransformation());
+    };
+    this.clip = function () {
+      if (this.get('clip-path') !== 'none') {
+        let clipPath = new SvgElemClipPath(this.get('clip-path'), null);
+        clipPath.useMask(clipPath.attr('clipPathUnits') === 'objectBoundingBox' ? this.getBoundingBox() : null);
+        return true;
+      }
+    };
+    this.mask = function () {
+      if (this.get('mask') !== 'none') {
+        let mask = new SvgElemMask(this.get('mask'), null);
+        mask.useMask(this.getBoundingBox());
+        return true;
+      }
+    };
+    this.getFill = function (isClip, isMask) {
+      let opacity = this.get('opacity'),
+        fill = this.get('fill'),
+        fillOpacity = this.get('fill-opacity');
+      if (isClip) {
+        return DefaultColors.white;
+      }
+      if (fill !== 'none' && opacity && fillOpacity) {
+        if (fill instanceof SvgElemGradient || fill instanceof SvgElemPattern) {
+          return fill.getPaint(this.getBoundingBox(), fillOpacity * opacity, isClip, isMask);
+        }
+        return opacityToColor(fill, fillOpacity * opacity, isMask);
+      }
+    };
+    this.getStroke = function (isClip, isMask) {
+      let opacity = this.get('opacity'),
+        stroke = this.get('stroke'),
+        strokeOpacity = this.get('stroke-opacity');
+      if (isClip || isEqual(this.get('stroke-width'), 0)) {
+        return;
+      }
+      if (stroke !== 'none' && opacity && strokeOpacity) {
+        if (stroke instanceof SvgElemGradient || stroke instanceof SvgElemPattern) {
+          return stroke.getPaint(this.getBoundingBox(), strokeOpacity * opacity, isClip, isMask);
+        }
+        return opacityToColor(stroke, strokeOpacity * opacity, isMask);
+      }
+    };
+  };
+  var SvgElemHasChildren = function (obj, inherits) {
+    SvgElemStylable.call(this, obj, inherits);
+    this.allowedChildren = ['use', 'g', 'a', 'svg', 'image', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'path', 'text'];
+    this.getBoundingShape = function () {
+      let shape = new SvgShape(),
+        children = this.getChildren();
+      for (let i = 0; i < children.length; i++) {
+        if (children[i].get('display') !== 'none') {
+          if (typeof children[i].getBoundingShape === 'function') {
+            let childShape = children[i].getBoundingShape().clone();
+            if (typeof children[i].getTransformation === 'function') {
+              childShape.transform(children[i].getTransformation());
+            }
+            shape.mergeShape(childShape);
+          }
+        }
+      }
+      return shape;
+    };
+    this.drawChildren = function (isClip, isMask) {
+      let children = this.getChildren();
+      for (let i = 0; i < children.length; i++) {
+        if (children[i].get('display') !== 'none') {
+          if (typeof children[i].drawInDocument === 'function') {
+            children[i].drawInDocument(isClip, isMask);
+          }
+        }
+      }
+    };
+  };
+  var SvgElemContainer = function (obj, inherits) {
+    SvgElemHasChildren.call(this, obj, inherits);
+    this.drawContent = function (isClip, isMask) {
+      this.transform();
+      let clipped = this.clip(),
+        masked = this.mask(),
+        group;
+      if ((this.get('opacity') < 1 || clipped || masked) && !isClip) {
+        group = docBeginGroup(getPageBBox());
+      }
+      this.drawChildren(isClip, isMask);
+      if (group) {
+        docEndGroup(group);
+        doc.fillOpacity(this.get('opacity'));
+        docInsertGroup(group);
+      }
+    };
+  };
+  var SvgElemUse = function (obj, inherits) {
+    SvgElemContainer.call(this, obj, inherits);
+    let x = this.getLength('x', this.getVWidth(), 0),
+      y = this.getLength('y', this.getVHeight(), 0),
+      child = this.getUrl('href') || this.getUrl('xlink:href');
+    if (child) {
+      child = createSVGElement(child, this);
+    }
+    this.getChildren = function () {
+      return child ? [child] : [];
+    };
+    this.drawInDocument = function (isClip, isMask) {
+      doc.save();
+      this.drawContent(isClip, isMask);
+      doc.restore();
+    };
+    this.getTransformation = function () {
+      return multiplyMatrix(this.get('transform'), [1, 0, 0, 1, x, y]);
+    };
+  };
+  var SvgElemSymbol = function (obj, inherits) {
+    SvgElemContainer.call(this, obj, inherits);
+    let width = this.getLength('width', this.getParentVWidth(), this.getParentVWidth()),
+      height = this.getLength('height', this.getParentVHeight(), this.getParentVHeight());
+    if (inherits instanceof SvgElemUse) {
+      width = inherits.getLength('width', inherits.getParentVWidth(), width);
+      height = inherits.getLength('height', inherits.getParentVHeight(), height);
+    }
+    let aspectRatio = (this.attr('preserveAspectRatio') || '').trim(),
+      viewBox = this.getViewbox('viewBox', [0, 0, width, height]);
+    this.getVWidth = function () {
+      return viewBox[2];
+    };
+    this.getVHeight = function () {
+      return viewBox[3];
+    };
+    this.drawInDocument = function (isClip, isMask) {
+      doc.save();
+      this.drawContent(isClip, isMask);
+      doc.restore();
+    };
+    this.getTransformation = function () {
+      return multiplyMatrix(parseAspectRatio(aspectRatio, width, height, viewBox[2], viewBox[3]), [1, 0, 0, 1, -viewBox[0], -viewBox[1]]);
+    };
+  };
+  var SvgElemGroup = function (obj, inherits) {
+    SvgElemContainer.call(this, obj, inherits);
+    this.drawInDocument = function (isClip, isMask) {
+      doc.save();
+      if (this.link && !isClip && !isMask) {
+        this.addLink();
+      }
+      this.drawContent(isClip, isMask);
+      doc.restore();
+    };
+    this.getTransformation = function () {
+      return this.get('transform');
+    };
+  };
+  var SvgElemLink = function (obj, inherits) {
+    if (inherits && inherits.isText) {
+      SvgElemTspan.call(this, obj, inherits);
+      this.allowedChildren = ['textPath', 'tspan', '#text', '#cdata-section', 'a'];
+    } else {
+      SvgElemGroup.call(this, obj, inherits);
+    }
+    this.link = this.attr('href') || this.attr('xlink:href');
+    this.addLink = function () {
+      if (this.link.match(/^(?:[a-z][a-z0-9+.-]*:|\/\/)?/i) && this.getChildren().length) {
+        let bbox = this.getBoundingShape().transform(getGlobalMatrix()).getBoundingBox();
+        docInsertLink(bbox[0], bbox[1], bbox[2], bbox[3], this.link);
+      }
+    };
+  };
+  var SvgElemSvg = function (obj, inherits) {
+    SvgElemContainer.call(this, obj, inherits);
+    let width = this.getLength('width', this.getParentVWidth(), this.getParentVWidth()),
+      height = this.getLength('height', this.getParentVHeight(), this.getParentVHeight()),
+      x = this.getLength('x', this.getParentVWidth(), 0),
+      y = this.getLength('y', this.getParentVHeight(), 0);
+    if (inherits instanceof SvgElemUse) {
+      width = inherits.getLength('width', inherits.getParentVWidth(), width);
+      height = inherits.getLength('height', inherits.getParentVHeight(), height);
+    }
+    let aspectRatio = this.attr('preserveAspectRatio'),
+      viewBox = this.getViewbox('viewBox', [0, 0, width, height]);
+    if (this.isOuterElement && preserveAspectRatio) {
+      x = y = 0;
+      width = viewportWidth;
+      height = viewportHeight;
+      aspectRatio = preserveAspectRatio;
+    }
+    this.getVWidth = function () {
+      return viewBox[2];
+    };
+    this.getVHeight = function () {
+      return viewBox[3];
+    };
+    this.drawInDocument = function (isClip, isMask) {
+      doc.save();
+      if (this.get('overflow') === 'hidden') {
+        new SvgShape().M(x, y).L(x + width, y).L(x + width, y + height).L(x, y + height).Z().transform(this.get('transform')).insertInDocument();
+        doc.clip();
+      }
+      this.drawContent(isClip, isMask);
+      doc.restore();
+    };
+    this.getTransformation = function () {
+      return multiplyMatrix(this.get('transform'), [1, 0, 0, 1, x, y], parseAspectRatio(aspectRatio, width, height, viewBox[2], viewBox[3]), [1, 0, 0, 1, -viewBox[0], -viewBox[1]]);
+    };
+  };
+  var SVGElemImage = function (obj, inherits) {
+    SvgElemStylable.call(this, obj, inherits);
+    let link = imageCallback(this.attr('href') || this.attr('xlink:href') || ''),
+      x = this.getLength('x', this.getVWidth(), 0),
+      y = this.getLength('y', this.getVHeight(), 0),
+      width = this.getLength('width', this.getVWidth(), 'auto'),
+      height = this.getLength('height', this.getVHeight(), 'auto'),
+      image;
+    try {
+      image = doc.openImage(link);
+    } catch (e) {
+      warningCallback('SVGElemImage: failed to open image "' + link + '" in PDFKit');
+    }
+    if (image) {
+      if (width === 'auto' && height !== 'auto') {
+        width = height * image.width / image.height;
+      } else if (height === 'auto' && width !== 'auto') {
+        height = width * image.height / image.width;
+      } else if (width === 'auto' && height === 'auto') {
+        width = image.width;
+        height = image.height;
+      }
+    }
+    if (width === 'auto' || width < 0) {
+      width = 0;
+    }
+    if (height === 'auto' || height < 0) {
+      height = 0;
+    }
+    this.getTransformation = function () {
+      return this.get('transform');
+    };
+    this.getBoundingShape = function () {
+      return new SvgShape().M(x, y).L(x + width, y).M(x + width, y + height).L(x, y + height);
+    };
+    this.drawInDocument = function (isClip, isMask) {
+      if (this.get('visibility') === 'hidden' || !image) {
+        return;
+      }
+      doc.save();
+      this.transform();
+      if (this.get('overflow') === 'hidden') {
+        doc.rect(x, y, width, height).clip();
+      }
+      this.clip();
+      this.mask();
+      doc.translate(x, y);
+      doc.transform.apply(doc, parseAspectRatio(this.attr('preserveAspectRatio'), width, height, image ? image.width : width, image ? image.height : height));
+      if (!isClip) {
+        doc.fillOpacity(this.get('opacity'));
+        doc.image(image, 0, 0);
+      } else {
+        doc.rect(0, 0, image.width, image.height);
+        docFillColor(DefaultColors.white).fill();
+      }
+      doc.restore();
+    };
+  };
+  var SvgElemPattern = function (obj, inherits, fallback) {
+    SvgElemHasChildren.call(this, obj, inherits);
+    this.ref = function () {
+      let ref = this.getUrl('href') || this.getUrl('xlink:href');
+      if (ref && ref.nodeName === obj.nodeName) {
+        return new SvgElemPattern(ref, inherits, fallback);
+      }
+    }.call(this);
+    let _attr = this.attr;
+    this.attr = function (key) {
+      let attr = _attr.call(this, key);
+      if (attr != null || key === 'href' || key === 'xlink:href') {
+        return attr;
+      }
+      return this.ref ? this.ref.attr(key) : null;
+    };
+    let _getChildren = this.getChildren;
+    this.getChildren = function () {
+      let children = _getChildren.call(this);
+      if (children.length > 0) {
+        return children;
+      }
+      return this.ref ? this.ref.getChildren() : [];
+    };
+    this.getPaint = function (bBox, gOpacity, isClip, isMask) {
+      let bBoxUnitsPattern = this.attr('patternUnits') !== 'userSpaceOnUse',
+        bBoxUnitsContent = this.attr('patternContentUnits') === 'objectBoundingBox',
+        x = this.getLength('x', bBoxUnitsPattern ? 1 : this.getParentVWidth(), 0),
+        y = this.getLength('y', bBoxUnitsPattern ? 1 : this.getParentVHeight(), 0),
+        width = this.getLength('width', bBoxUnitsPattern ? 1 : this.getParentVWidth(), 0),
+        height = this.getLength('height', bBoxUnitsPattern ? 1 : this.getParentVHeight(), 0);
+      if (bBoxUnitsContent && !bBoxUnitsPattern) {
+        // Use the same units for pattern & pattern content
+        x = (x - bBox[0]) / (bBox[2] - bBox[0]) || 0;
+        y = (y - bBox[1]) / (bBox[3] - bBox[1]) || 0;
+        width = width / (bBox[2] - bBox[0]) || 0;
+        height = height / (bBox[3] - bBox[1]) || 0;
+      } else if (!bBoxUnitsContent && bBoxUnitsPattern) {
+        x = bBox[0] + x * (bBox[2] - bBox[0]);
+        y = bBox[1] + y * (bBox[3] - bBox[1]);
+        width = width * (bBox[2] - bBox[0]);
+        height = height * (bBox[3] - bBox[1]);
+      }
+      let viewBox = this.getViewbox('viewBox', [0, 0, width, height]),
+        aspectRatio = (this.attr('preserveAspectRatio') || '').trim(),
+        aspectRatioMatrix = multiplyMatrix(parseAspectRatio(aspectRatio, width, height, viewBox[2], viewBox[3], 0), [1, 0, 0, 1, -viewBox[0], -viewBox[1]]),
+        matrix = parseTranform(this.attr('patternTransform'));
+      if (bBoxUnitsContent) {
+        matrix = multiplyMatrix([bBox[2] - bBox[0], 0, 0, bBox[3] - bBox[1], bBox[0], bBox[1]], matrix);
+      }
+      matrix = multiplyMatrix(matrix, [1, 0, 0, 1, x, y]);
+      if ((matrix = validateMatrix(matrix)) && (aspectRatioMatrix = validateMatrix(aspectRatioMatrix)) && (width = validateNumber(width)) && (height = validateNumber(height))) {
+        let group = docBeginGroup([0, 0, width, height]);
+        doc.transform.apply(doc, aspectRatioMatrix);
+        this.drawChildren(isClip, isMask);
+        docEndGroup(group);
+        return [docCreatePattern(group, width, height, matrix), gOpacity];
+      } else {
+        return fallback ? [fallback[0], fallback[1] * gOpacity] : undefined;
+      }
+    };
+    this.getVWidth = function () {
+      let bBoxUnitsPattern = this.attr('patternUnits') !== 'userSpaceOnUse',
+        width = this.getLength('width', bBoxUnitsPattern ? 1 : this.getParentVWidth(), 0);
+      return this.getViewbox('viewBox', [0, 0, width, 0])[2];
+    };
+    this.getVHeight = function () {
+      let bBoxUnitsPattern = this.attr('patternUnits') !== 'userSpaceOnUse',
+        height = this.getLength('height', bBoxUnitsPattern ? 1 : this.getParentVHeight(), 0);
+      return this.getViewbox('viewBox', [0, 0, 0, height])[3];
+    };
+  };
+  var SvgElemGradient = function (obj, inherits, fallback) {
+    SvgElem.call(this, obj, inherits);
+    this.allowedChildren = ['stop'];
+    this.ref = function () {
+      let ref = this.getUrl('href') || this.getUrl('xlink:href');
+      if (ref && ref.nodeName === obj.nodeName) {
+        return new SvgElemGradient(ref, inherits, fallback);
+      }
+    }.call(this);
+    let _attr = this.attr;
+    this.attr = function (key) {
+      let attr = _attr.call(this, key);
+      if (attr != null || key === 'href' || key === 'xlink:href') {
+        return attr;
+      }
+      return this.ref ? this.ref.attr(key) : null;
+    };
+    let _getChildren = this.getChildren;
+    this.getChildren = function () {
+      let children = _getChildren.call(this);
+      if (children.length > 0) {
+        return children;
+      }
+      return this.ref ? this.ref.getChildren() : [];
+    };
+    this.getPaint = function (bBox, gOpacity, isClip, isMask) {
+      let children = this.getChildren();
+      if (children.length === 0) {
+        return;
+      }
+      if (children.length === 1) {
+        let child = children[0],
+          stopColor = child.get('stop-color');
+        if (stopColor === 'none') {
+          return;
+        }
+        return opacityToColor(stopColor, child.get('stop-opacity') * gOpacity, isMask);
+      }
+      let bBoxUnits = this.attr('gradientUnits') !== 'userSpaceOnUse',
+        matrix = parseTranform(this.attr('gradientTransform')),
+        spread = this.attr('spreadMethod'),
+        grad,
+        x1,
+        x2,
+        y1,
+        y2,
+        r2,
+        nAfter = 0,
+        nBefore = 0,
+        nTotal = 1;
+      if (bBoxUnits) {
+        matrix = multiplyMatrix([bBox[2] - bBox[0], 0, 0, bBox[3] - bBox[1], bBox[0], bBox[1]], matrix);
+      }
+      if (matrix = validateMatrix(matrix)) {
+        if (this.name === 'linearGradient') {
+          x1 = this.getLength('x1', bBoxUnits ? 1 : this.getVWidth(), 0);
+          x2 = this.getLength('x2', bBoxUnits ? 1 : this.getVWidth(), bBoxUnits ? 1 : this.getVWidth());
+          y1 = this.getLength('y1', bBoxUnits ? 1 : this.getVHeight(), 0);
+          y2 = this.getLength('y2', bBoxUnits ? 1 : this.getVHeight(), 0);
+        } else {
+          x2 = this.getLength('cx', bBoxUnits ? 1 : this.getVWidth(), bBoxUnits ? 0.5 : 0.5 * this.getVWidth());
+          y2 = this.getLength('cy', bBoxUnits ? 1 : this.getVHeight(), bBoxUnits ? 0.5 : 0.5 * this.getVHeight());
+          r2 = this.getLength('r', bBoxUnits ? 1 : this.getViewport(), bBoxUnits ? 0.5 : 0.5 * this.getViewport());
+          x1 = this.getLength('fx', bBoxUnits ? 1 : this.getVWidth(), x2);
+          y1 = this.getLength('fy', bBoxUnits ? 1 : this.getVHeight(), y2);
+          if (r2 < 0) {
+            warningCallback('SvgElemGradient: negative r value');
+          }
+          let d = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2)),
+            multiplier = 1;
+          if (d > r2) {
+            // according to specification
+            multiplier = r2 / d;
+            x1 = x2 + (x1 - x2) * multiplier;
+            y1 = y2 + (y1 - y2) * multiplier;
+          }
+          r2 = Math.max(r2, d * multiplier * (1 + 1e-6)); // fix for edge-case gradients see issue #84
+        }
+        if (spread === 'reflect' || spread === 'repeat') {
+          let inv = inverseMatrix(matrix),
+            corner1 = transformPoint([bBox[0], bBox[1]], inv),
+            corner2 = transformPoint([bBox[2], bBox[1]], inv),
+            corner3 = transformPoint([bBox[2], bBox[3]], inv),
+            corner4 = transformPoint([bBox[0], bBox[3]], inv);
+          if (this.name === 'linearGradient') {
+            // See file 'gradient-repeat-maths.png'
+            nAfter = Math.max((corner1[0] - x2) * (x2 - x1) + (corner1[1] - y2) * (y2 - y1), (corner2[0] - x2) * (x2 - x1) + (corner2[1] - y2) * (y2 - y1), (corner3[0] - x2) * (x2 - x1) + (corner3[1] - y2) * (y2 - y1), (corner4[0] - x2) * (x2 - x1) + (corner4[1] - y2) * (y2 - y1)) / (Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+            nBefore = Math.max((corner1[0] - x1) * (x1 - x2) + (corner1[1] - y1) * (y1 - y2), (corner2[0] - x1) * (x1 - x2) + (corner2[1] - y1) * (y1 - y2), (corner3[0] - x1) * (x1 - x2) + (corner3[1] - y1) * (y1 - y2), (corner4[0] - x1) * (x1 - x2) + (corner4[1] - y1) * (y1 - y2)) / (Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+          } else {
+            nAfter = Math.sqrt(Math.max(Math.pow(corner1[0] - x2, 2) + Math.pow(corner1[1] - y2, 2), Math.pow(corner2[0] - x2, 2) + Math.pow(corner2[1] - y2, 2), Math.pow(corner3[0] - x2, 2) + Math.pow(corner3[1] - y2, 2), Math.pow(corner4[0] - x2, 2) + Math.pow(corner4[1] - y2, 2))) / r2 - 1;
+          }
+          nAfter = Math.ceil(nAfter + 0.5); // Add a little more because the stroke can extend outside of the bounding box
+          nBefore = Math.ceil(nBefore + 0.5);
+          nTotal = nBefore + 1 + nAfter; // How many times the gradient needs to be repeated to fill the object bounding box
+        }
+        if (this.name === 'linearGradient') {
+          grad = doc.linearGradient(x1 - nBefore * (x2 - x1), y1 - nBefore * (y2 - y1), x2 + nAfter * (x2 - x1), y2 + nAfter * (y2 - y1));
+        } else {
+          grad = doc.radialGradient(x1, y1, 0, x2, y2, r2 + nAfter * r2);
+        }
+        for (let n = 0; n < nTotal; n++) {
+          let offset = 0,
+            inOrder = spread !== 'reflect' || (n - nBefore) % 2 === 0;
+          for (let i = 0; i < children.length; i++) {
+            let child = children[inOrder ? i : children.length - 1 - i],
+              stopColor = child.get('stop-color');
+            if (stopColor === 'none') {
+              stopColor = DefaultColors.transparent;
+            }
+            stopColor = opacityToColor(stopColor, child.get('stop-opacity') * gOpacity, isMask);
+            offset = Math.max(offset, inOrder ? child.getPercent('offset', 0) : 1 - child.getPercent('offset', 0));
+            if (i === 0 && stopColor[0].length === 4) {
+              grad._colorSpace = 'DeviceCMYK';
+            } // Fix until PR #763 is merged into PDFKit
+            if (i === 0 && offset > 0) {
+              grad.stop((n + 0) / nTotal, stopColor[0], stopColor[1]);
+            }
+            grad.stop((n + offset) / (nAfter + nBefore + 1), stopColor[0], stopColor[1]);
+            if (i === children.length - 1 && offset < 1) {
+              grad.stop((n + 1) / nTotal, stopColor[0], stopColor[1]);
+            }
+          }
+        }
+        grad.setTransform.apply(grad, matrix);
+        return [grad, 1];
+      } else {
+        return fallback ? [fallback[0], fallback[1] * gOpacity] : undefined;
+      }
+    };
+  };
+  var SvgElemBasicShape = function (obj, inherits) {
+    SvgElemStylable.call(this, obj, inherits);
+    this.dashScale = 1;
+    this.getBoundingShape = function () {
+      return this.shape;
+    };
+    this.getTransformation = function () {
+      return this.get('transform');
+    };
+    this.drawInDocument = function (isClip, isMask) {
+      if (this.get('visibility') === 'hidden' || !this.shape) {
+        return;
+      }
+      doc.save();
+      if (this.get('vector-effect') === 'non-scaling-stroke') {
+        this.shape.transform(this.getTransformation());
+      } else {
+        this.transform();
+      }
+      this.clip();
+      if (!isClip) {
+        let masked = this.mask(),
+          group;
+        if (masked) {
+          group = docBeginGroup(getPageBBox());
+        }
+        let subPaths = this.shape.getSubPaths(),
+          fill = this.getFill(isClip, isMask),
+          stroke = this.getStroke(isClip, isMask),
+          lineWidth = this.get('stroke-width'),
+          lineCap = this.get('stroke-linecap');
+        if (this.get('vector-effect') === 'non-scaling-stroke') {
+          lineWidth = lineWidth / getPageScale();
+        }
+        if (fill || stroke) {
+          if (fill) {
+            docFillColor(fill);
+          }
+          if (stroke) {
+            for (let j = 0; j < subPaths.length; j++) {
+              if (isEqual(subPaths[j].totalLength, 0)) {
+                if ((lineCap === 'square' || lineCap === 'round') && lineWidth > 0) {
+                  if (subPaths[j].startPoint && subPaths[j].startPoint.length > 1) {
+                    let x = subPaths[j].startPoint[0],
+                      y = subPaths[j].startPoint[1];
+                    docFillColor(stroke);
+                    if (lineCap === 'square') {
+                      doc.rect(x - 0.5 * lineWidth, y - 0.5 * lineWidth, lineWidth, lineWidth);
+                    } else if (lineCap === 'round') {
+                      doc.circle(x, y, 0.5 * lineWidth);
+                    }
+                    doc.fill();
+                  }
+                }
+              }
+            }
+            let dashArray = this.get('stroke-dasharray'),
+              dashOffset = this.get('stroke-dashoffset');
+            if (isNotEqual(this.dashScale, 1)) {
+              for (let j = 0; j < dashArray.length; j++) {
+                dashArray[j] *= this.dashScale;
+              }
+              dashOffset *= this.dashScale;
+            }
+            docStrokeColor(stroke);
+            doc.lineWidth(lineWidth).miterLimit(this.get('stroke-miterlimit')).lineJoin(this.get('stroke-linejoin')).lineCap(lineCap);
+            docApplyDash(dashArray, dashOffset);
+          }
+          for (let j = 0; j < subPaths.length; j++) {
+            if (subPaths[j].totalLength > 0) {
+              subPaths[j].insertInDocument();
+            }
+          }
+          if (fill && stroke) {
+            doc.fillAndStroke(this.get('fill-rule'));
+          } else if (fill) {
+            doc.fill(this.get('fill-rule'));
+          } else if (stroke) {
+            doc.stroke();
+          }
+        }
+        let markerStart = this.get('marker-start'),
+          markerMid = this.get('marker-mid'),
+          markerEnd = this.get('marker-end');
+        if (markerStart !== 'none' || markerMid !== 'none' || markerEnd !== 'none') {
+          let markersPos = this.shape.getMarkers();
+          if (markerStart !== 'none' && markersPos.length > 0) {
+            let marker = new SvgElemMarker(markerStart, null);
+            marker.drawMarker(false, isMask, markersPos[0], lineWidth);
+          }
+          if (markerMid !== 'none') {
+            for (let i = 1; i < markersPos.length - 1; i++) {
+              let marker = new SvgElemMarker(markerMid, null);
+              marker.drawMarker(false, isMask, markersPos[i], lineWidth);
+            }
+          }
+          if (markerEnd !== 'none' && markersPos.length > 0) {
+            let marker = new SvgElemMarker(markerEnd, null);
+            marker.drawMarker(false, isMask, markersPos[markersPos.length - 1], lineWidth);
+          }
+        }
+        if (group) {
+          docEndGroup(group);
+          docInsertGroup(group);
+        }
+      } else {
+        this.shape.insertInDocument();
+        docFillColor(DefaultColors.white);
+        doc.fill(this.get('clip-rule'));
+      }
+      doc.restore();
+    };
+  };
+  var SvgElemRect = function (obj, inherits) {
+    SvgElemBasicShape.call(this, obj, inherits);
+    let x = this.getLength('x', this.getVWidth(), 0),
+      y = this.getLength('y', this.getVHeight(), 0),
+      w = this.getLength('width', this.getVWidth(), 0),
+      h = this.getLength('height', this.getVHeight(), 0),
+      rx = this.getLength('rx', this.getVWidth()),
+      ry = this.getLength('ry', this.getVHeight());
+    if (rx === undefined && ry === undefined) {
+      rx = ry = 0;
+    } else if (rx === undefined && ry !== undefined) {
+      rx = ry;
+    } else if (rx !== undefined && ry === undefined) {
+      ry = rx;
+    }
+    if (w > 0 && h > 0) {
+      if (rx && ry) {
+        rx = Math.min(rx, 0.5 * w);
+        ry = Math.min(ry, 0.5 * h);
+        this.shape = new SvgShape().M(x + rx, y).L(x + w - rx, y).A(rx, ry, 0, 0, 1, x + w, y + ry).L(x + w, y + h - ry).A(rx, ry, 0, 0, 1, x + w - rx, y + h).L(x + rx, y + h).A(rx, ry, 0, 0, 1, x, y + h - ry).L(x, y + ry).A(rx, ry, 0, 0, 1, x + rx, y).Z();
+      } else {
+        this.shape = new SvgShape().M(x, y).L(x + w, y).L(x + w, y + h).L(x, y + h).Z();
+      }
+    } else {
+      this.shape = new SvgShape();
+    }
+  };
+  var SvgElemCircle = function (obj, inherits) {
+    SvgElemBasicShape.call(this, obj, inherits);
+    let cx = this.getLength('cx', this.getVWidth(), 0),
+      cy = this.getLength('cy', this.getVHeight(), 0),
+      r = this.getLength('r', this.getViewport(), 0);
+    if (r > 0) {
+      this.shape = new SvgShape().M(cx + r, cy).A(r, r, 0, 0, 1, cx - r, cy).A(r, r, 0, 0, 1, cx + r, cy).Z();
+    } else {
+      this.shape = new SvgShape();
+    }
+  };
+  var SvgElemEllipse = function (obj, inherits) {
+    SvgElemBasicShape.call(this, obj, inherits);
+    let cx = this.getLength('cx', this.getVWidth(), 0),
+      cy = this.getLength('cy', this.getVHeight(), 0),
+      rx = this.getLength('rx', this.getVWidth(), 0),
+      ry = this.getLength('ry', this.getVHeight(), 0);
+    if (rx > 0 && ry > 0) {
+      this.shape = new SvgShape().M(cx + rx, cy).A(rx, ry, 0, 0, 1, cx - rx, cy).A(rx, ry, 0, 0, 1, cx + rx, cy).Z();
+    } else {
+      this.shape = new SvgShape();
+    }
+  };
+  var SvgElemLine = function (obj, inherits) {
+    SvgElemBasicShape.call(this, obj, inherits);
+    let x1 = this.getLength('x1', this.getVWidth(), 0),
+      y1 = this.getLength('y1', this.getVHeight(), 0),
+      x2 = this.getLength('x2', this.getVWidth(), 0),
+      y2 = this.getLength('y2', this.getVHeight(), 0);
+    this.shape = new SvgShape().M(x1, y1).L(x2, y2);
+  };
+  var SvgElemPolyline = function (obj, inherits) {
+    SvgElemBasicShape.call(this, obj, inherits);
+    let points = this.getNumberList('points');
+    this.shape = new SvgShape();
+    for (let i = 0; i < points.length - 1; i += 2) {
+      if (i === 0) {
+        this.shape.M(points[i], points[i + 1]);
+      } else {
+        this.shape.L(points[i], points[i + 1]);
+      }
+    }
+    if (points.error) {
+      warningCallback('SvgElemPolygon: unexpected string ' + points.error);
+    }
+    if (points.length % 2 === 1) {
+      warningCallback('SvgElemPolyline: uneven number of coordinates');
+    }
+  };
+  var SvgElemPolygon = function (obj, inherits) {
+    SvgElemBasicShape.call(this, obj, inherits);
+    let points = this.getNumberList('points');
+    this.shape = new SvgShape();
+    for (let i = 0; i < points.length - 1; i += 2) {
+      if (i === 0) {
+        this.shape.M(points[i], points[i + 1]);
+      } else {
+        this.shape.L(points[i], points[i + 1]);
+      }
+    }
+    this.shape.Z();
+    if (points.error) {
+      warningCallback('SvgElemPolygon: unexpected string ' + points.error);
+    }
+    if (points.length % 2 === 1) {
+      warningCallback('SvgElemPolygon: uneven number of coordinates');
+    }
+  };
+  var SvgElemPath = function (obj, inherits) {
+    SvgElemBasicShape.call(this, obj, inherits);
+    this.shape = new SvgShape().path(this.attr('d'));
+    let pathLength = this.getLength('pathLength', this.getViewport());
+    this.pathLength = pathLength > 0 ? pathLength : undefined;
+    this.dashScale = this.pathLength !== undefined ? this.shape.totalLength / this.pathLength : 1;
+  };
+  var SvgElemMarker = function (obj, inherits) {
+    SvgElemHasChildren.call(this, obj, inherits);
+    let width = this.getLength('markerWidth', this.getParentVWidth(), 3),
+      height = this.getLength('markerHeight', this.getParentVHeight(), 3),
+      viewBox = this.getViewbox('viewBox', [0, 0, width, height]);
+    this.getVWidth = function () {
+      return viewBox[2];
+    };
+    this.getVHeight = function () {
+      return viewBox[3];
+    };
+    this.drawMarker = function (isClip, isMask, posArray, strokeWidth) {
+      doc.save();
+      let orient = this.attr('orient'),
+        units = this.attr('markerUnits'),
+        rotate = orient === 'auto' ? posArray[2] : (parseFloat(orient) || 0) * Math.PI / 180,
+        scale = units === 'userSpaceOnUse' ? 1 : strokeWidth;
+      doc.transform(Math.cos(rotate) * scale, Math.sin(rotate) * scale, -Math.sin(rotate) * scale, Math.cos(rotate) * scale, posArray[0], posArray[1]);
+      let refX = this.getLength('refX', this.getVWidth(), 0),
+        refY = this.getLength('refY', this.getVHeight(), 0),
+        aspectRatioMatrix = parseAspectRatio(this.attr('preserveAspectRatio'), width, height, viewBox[2], viewBox[3], 0.5);
+      if (this.get('overflow') === 'hidden') {
+        doc.rect(aspectRatioMatrix[0] * (viewBox[0] + viewBox[2] / 2 - refX) - width / 2, aspectRatioMatrix[3] * (viewBox[1] + viewBox[3] / 2 - refY) - height / 2, width, height).clip();
+      }
+      doc.transform.apply(doc, aspectRatioMatrix);
+      doc.translate(-refX, -refY);
+      let group;
+      if (this.get('opacity') < 1 && !isClip) {
+        group = docBeginGroup(getPageBBox());
+      }
+      this.drawChildren(isClip, isMask);
+      if (group) {
+        docEndGroup(group);
+        doc.fillOpacity(this.get('opacity'));
+        docInsertGroup(group);
+      }
+      doc.restore();
+    };
+  };
+  var SvgElemClipPath = function (obj, inherits) {
+    SvgElemHasChildren.call(this, obj, inherits);
+    this.useMask = function (bBox) {
+      let group = docBeginGroup(getPageBBox());
+      doc.save();
+      doc.transform.apply(doc, this.get('transform'));
+      if (this.attr('clipPathUnits') === 'objectBoundingBox') {
+        doc.transform(bBox[2] - bBox[0], 0, 0, bBox[3] - bBox[1], bBox[0], bBox[1]);
+      }
+      this.clip();
+      this.drawChildren(true, false);
+      doc.restore();
+      docEndGroup(group);
+      docApplyMask(group, true);
+    };
+  };
+  var SvgElemMask = function (obj, inherits) {
+    SvgElemHasChildren.call(this, obj, inherits);
+    this.useMask = function (bBox) {
+      let group = docBeginGroup(getPageBBox());
+      doc.save();
+      let x, y, w, h;
+      if (this.attr('maskUnits') === 'userSpaceOnUse') {
+        x = this.getLength('x', this.getVWidth(), -0.1 * (bBox[2] - bBox[0]) + bBox[0]);
+        y = this.getLength('y', this.getVHeight(), -0.1 * (bBox[3] - bBox[1]) + bBox[1]);
+        w = this.getLength('width', this.getVWidth(), 1.2 * (bBox[2] - bBox[0]));
+        h = this.getLength('height', this.getVHeight(), 1.2 * (bBox[3] - bBox[1]));
+      } else {
+        x = this.getLength('x', this.getVWidth(), -0.1) * (bBox[2] - bBox[0]) + bBox[0];
+        y = this.getLength('y', this.getVHeight(), -0.1) * (bBox[3] - bBox[1]) + bBox[1];
+        w = this.getLength('width', this.getVWidth(), 1.2) * (bBox[2] - bBox[0]);
+        h = this.getLength('height', this.getVHeight(), 1.2) * (bBox[3] - bBox[1]);
+      }
+      if (this.attr('maskContentUnits') === 'objectBoundingBox') {
+        doc.transform(bBox[2] - bBox[0], 0, 0, bBox[3] - bBox[1], bBox[0], bBox[1]);
+      }
+      this.clip();
+      this.drawChildren(false, true);
+      doc.restore();
+      docEndGroup(group);
+      docApplyMask(group, true);
+    };
+  };
+  var SvgElemTextContainer = function (obj, inherits) {
+    SvgElemStylable.call(this, obj, inherits);
+    this.allowedChildren = ['tspan', '#text', '#cdata-section', 'a'];
+    this.isText = true;
+    this.getBoundingShape = function () {
+      let shape = new SvgShape();
+      for (let i = 0; i < this._pos.length; i++) {
+        let pos = this._pos[i];
+        if (!pos.hidden) {
+          let dx0 = pos.ascent * Math.sin(pos.rotate),
+            dy0 = -pos.ascent * Math.cos(pos.rotate),
+            dx1 = pos.descent * Math.sin(pos.rotate),
+            dy1 = -pos.descent * Math.cos(pos.rotate),
+            dx2 = pos.width * Math.cos(pos.rotate),
+            dy2 = pos.width * Math.sin(pos.rotate);
+          shape.M(pos.x + dx0, pos.y + dy0).L(pos.x + dx0 + dx2, pos.y + dy0 + dy2).M(pos.x + dx1 + dx2, pos.y + dy1 + dy2).L(pos.x + dx1, pos.y + dy1);
+        }
+      }
+      return shape;
+    };
+    this.drawTextInDocument = function (isClip, isMask) {
+      if (this.link && !isClip && !isMask) {
+        this.addLink();
+      }
+      if (this.get('text-decoration') === 'underline') {
+        this.decorate(0.05 * this._font.size, -0.075 * this._font.size, isClip, isMask);
+      }
+      if (this.get('text-decoration') === 'overline') {
+        this.decorate(0.05 * this._font.size, getAscent(this._font.font, this._font.size) + 0.075 * this._font.size, isClip, isMask);
+      }
+      let fill = this.getFill(isClip, isMask),
+        stroke = this.getStroke(isClip, isMask),
+        strokeWidth = this.get('stroke-width');
+      if (this._font.fauxBold) {
+        if (!stroke) {
+          stroke = fill;
+          strokeWidth = this._font.size * 0.03;
+        } else {
+          strokeWidth += this._font.size * 0.03;
+        }
+      }
+      let children = this.getChildren();
+      for (let i = 0; i < children.length; i++) {
+        let childElem = children[i];
+        switch (childElem.name) {
+          case 'tspan':
+          case 'textPath':
+          case 'a':
+            if (childElem.get('display') !== 'none') {
+              childElem.drawTextInDocument(isClip, isMask);
+            }
+            break;
+          case '#text':
+          case '#cdata-section':
+            if (this.get('visibility') === 'hidden') {
+              continue;
+            }
+            if (fill || stroke || isClip) {
+              if (fill) {
+                docFillColor(fill);
+              }
+              if (stroke && strokeWidth) {
+                docStrokeColor(stroke);
+                doc.lineWidth(strokeWidth).miterLimit(this.get('stroke-miterlimit')).lineJoin(this.get('stroke-linejoin')).lineCap(this.get('stroke-linecap'));
+                docApplyDash(this.get('stroke-dasharray'), this.get('stroke-dashoffset'));
+              }
+              docBeginText(this._font.font, this._font.size);
+              docSetTextMode(!!fill, !!stroke);
+              docWriteGlyphs(childElem._pos, this._font);
+              docEndText();
+            }
+            break;
+        }
+      }
+      if (this.get('text-decoration') === 'line-through') {
+        this.decorate(0.05 * this._font.size, 0.5 * (getAscent(this._font.font, this._font.size) + getDescent(this._font.font, this._font.size)), isClip, isMask);
+      }
+    };
+    this.decorate = function (lineWidth, linePosition, isClip, isMask) {
+      let fill = this.getFill(isClip, isMask),
+        stroke = this.getStroke(isClip, isMask);
+      if (fill) {
+        docFillColor(fill);
+      }
+      if (stroke) {
+        docStrokeColor(stroke);
+        doc.lineWidth(this.get('stroke-width')).miterLimit(this.get('stroke-miterlimit')).lineJoin(this.get('stroke-linejoin')).lineCap(this.get('stroke-linecap'));
+        docApplyDash(this.get('stroke-dasharray'), this.get('stroke-dashoffset'));
+      }
+      for (let j = 0, pos = this._pos; j < pos.length; j++) {
+        if (!pos[j].hidden && isNotEqual(pos[j].width, 0)) {
+          let dx0 = (linePosition + lineWidth / 2) * Math.sin(pos[j].rotate),
+            dy0 = -(linePosition + lineWidth / 2) * Math.cos(pos[j].rotate),
+            dx1 = (linePosition - lineWidth / 2) * Math.sin(pos[j].rotate),
+            dy1 = -(linePosition - lineWidth / 2) * Math.cos(pos[j].rotate),
+            dx2 = pos[j].width * Math.cos(pos[j].rotate),
+            dy2 = pos[j].width * Math.sin(pos[j].rotate);
+          new SvgShape().M(pos[j].x + dx0, pos[j].y + dy0).L(pos[j].x + dx0 + dx2, pos[j].y + dy0 + dy2).L(pos[j].x + dx1 + dx2, pos[j].y + dy1 + dy2).L(pos[j].x + dx1, pos[j].y + dy1).Z().insertInDocument();
+          if (fill && stroke) {
+            doc.fillAndStroke();
+          } else if (fill) {
+            doc.fill();
+          } else if (stroke) {
+            doc.stroke();
+          }
+        }
+      }
+    };
+  };
+  var SvgElemTextNode = function (obj, inherits) {
+    this.name = obj.nodeName;
+    this.textContent = obj.nodeValue;
+  };
+  var SvgElemTspan = function (obj, inherits) {
+    SvgElemTextContainer.call(this, obj, inherits);
+  };
+  var SvgElemTextPath = function (obj, inherits) {
+    SvgElemTextContainer.call(this, obj, inherits);
+    let pathObject, pathLength, temp;
+    if ((temp = this.attr('path')) && temp.trim() !== '') {
+      let pathLength = this.getLength('pathLength', this.getViewport());
+      this.pathObject = new SvgShape().path(temp);
+      this.pathLength = pathLength > 0 ? pathLength : this.pathObject.totalLength;
+      this.pathScale = this.pathObject.totalLength / this.pathLength;
+    } else if ((temp = this.getUrl('href') || this.getUrl('xlink:href')) && temp.nodeName === 'path') {
+      let pathElem = new SvgElemPath(temp, this);
+      this.pathObject = pathElem.shape.clone().transform(pathElem.get('transform'));
+      this.pathLength = this.chooseValue(pathElem.pathLength, this.pathObject.totalLength);
+      this.pathScale = this.pathObject.totalLength / this.pathLength;
+    }
+  };
+  var SvgElemText = function (obj, inherits) {
+    SvgElemTextContainer.call(this, obj, inherits);
+    this.allowedChildren = ['textPath', 'tspan', '#text', '#cdata-section', 'a'];
+    (function (textParentElem) {
+      let processedText = '',
+        remainingText = obj.textContent,
+        textPaths = [],
+        currentChunk = [],
+        currentAnchor,
+        currentDirection,
+        currentX = 0,
+        currentY = 0;
+      function doAnchoring() {
+        if (currentChunk.length) {
+          let last = currentChunk[currentChunk.length - 1];
+          let first = currentChunk[0];
+          let width = last.x + last.width - first.x;
+          let anchordx = {
+            'startltr': 0,
+            'middleltr': 0.5,
+            'endltr': 1,
+            'startrtl': 1,
+            'middlertl': 0.5,
+            'endrtl': 0
+          }[currentAnchor + currentDirection] * width || 0;
+          for (let i = 0; i < currentChunk.length; i++) {
+            currentChunk[i].x -= anchordx;
+          }
+        }
+        currentChunk = [];
+      }
+      function adjustLength(pos, length, spacingAndGlyphs) {
+        let firstChar = pos[0],
+          lastChar = pos[pos.length - 1],
+          startX = firstChar.x,
+          endX = lastChar.x + lastChar.width;
+        if (spacingAndGlyphs) {
+          let textScale = length / (endX - startX);
+          if (textScale > 0 && textScale < Infinity) {
+            for (let j = 0; j < pos.length; j++) {
+              pos[j].continuous = false;
+              pos[j].x = startX + textScale * (pos[j].x - startX);
+              pos[j].scale *= textScale;
+              pos[j].width *= textScale;
+            }
+          }
+        } else {
+          if (pos.length >= 2) {
+            let spaceDiff = (length - (endX - startX)) / (pos.length - 1);
+            for (let j = 0; j < pos.length; j++) {
+              pos[j].continuous = false;
+              pos[j].x += j * spaceDiff;
+            }
+          }
+        }
+        currentX += length - (endX - startX);
+      }
+      function recursive(currentElem, parentElem) {
+        currentElem._x = combineArrays(currentElem.getLengthList('x', currentElem.getVWidth()), parentElem ? parentElem._x.slice(parentElem._pos.length) : []);
+        currentElem._y = combineArrays(currentElem.getLengthList('y', currentElem.getVHeight()), parentElem ? parentElem._y.slice(parentElem._pos.length) : []);
+        currentElem._dx = combineArrays(currentElem.getLengthList('dx', currentElem.getVWidth()), parentElem ? parentElem._dx.slice(parentElem._pos.length) : []);
+        currentElem._dy = combineArrays(currentElem.getLengthList('dy', currentElem.getVHeight()), parentElem ? parentElem._dy.slice(parentElem._pos.length) : []);
+        currentElem._rot = combineArrays(currentElem.getNumberList('rotate'), parentElem ? parentElem._rot.slice(parentElem._pos.length) : []);
+        currentElem._defRot = currentElem.chooseValue(currentElem._rot[currentElem._rot.length - 1], parentElem && parentElem._defRot, 0);
+        if (currentElem.name === 'textPath') {
+          currentElem._y = [];
+        }
+        let fontOptions = {
+            fauxItalic: false,
+            fauxBold: false
+          },
+          fontNameorLink = fontCallback(currentElem.get('font-family'), currentElem.get('font-weight') === 'bold', currentElem.get('font-style') === 'italic', fontOptions);
+        try {
+          doc.font(fontNameorLink);
+        } catch (e) {
+          warningCallback('SVGElemText: failed to open font "' + fontNameorLink + '" in PDFKit: ' + e.message);
+        }
+        currentElem._pos = [];
+        currentElem._index = 0;
+        currentElem._font = {
+          font: doc._font,
+          size: currentElem.get('font-size'),
+          fauxItalic: fontOptions.fauxItalic,
+          fauxBold: fontOptions.fauxBold
+        };
+        let textLength = currentElem.getLength('textLength', currentElem.getVWidth(), undefined),
+          spacingAndGlyphs = currentElem.attr('lengthAdjust') === 'spacingAndGlyphs',
+          wordSpacing = currentElem.get('word-spacing'),
+          letterSpacing = currentElem.get('letter-spacing'),
+          textAnchor = currentElem.get('text-anchor'),
+          textDirection = currentElem.get('direction'),
+          // `alignment-baseline` and `baseline-shift` have no effect on
+          // `<text>` elements according to the SVG spec. So, detect when
+          // we're styling a `<text>` element and ignore
+          // `alignment-baseline` (only factoring in `dominant-baseline`)
+          // and `baseline-shift` (which can only have the default value of
+          // `baseline`).
+          //
+          // Note that Chrome (as of v99) incorrectly factors in
+          // `alignment-baseline` on `<text>` elements, while Firefox
+          // correctly follows the spec and ignores it. This means that our
+          // output will differ from Chrome's in these cases, but conform to
+          // SVG specification.
+          isTextElem = currentElem.name === 'text',
+          baselineAttr = isTextElem ? currentElem.get('dominant-baseline') : currentElem.get('alignment-baseline') || currentElem.get('dominant-baseline'),
+          baselineShiftAttr = isTextElem ? 'baseline' : currentElem.get('baseline-shift'),
+          baseline = getBaseline(currentElem._font.font, currentElem._font.size, baselineAttr, baselineShiftAttr);
+        if (currentElem.name === 'textPath') {
+          doAnchoring();
+          currentX = currentY = 0;
+        }
+        let children = currentElem.getChildren();
+        for (let i = 0; i < children.length; i++) {
+          let childElem = children[i];
+          switch (childElem.name) {
+            case 'tspan':
+            case 'textPath':
+            case 'a':
+              recursive(childElem, currentElem);
+              break;
+            case '#text':
+            case '#cdata-section':
+              let rawText = childElem.textContent,
+                renderedText = rawText,
+                words;
+              childElem._font = currentElem._font;
+              childElem._pos = [];
+              remainingText = remainingText.substring(rawText.length);
+              if (currentElem.get('xml:space') === 'preserve') {
+                renderedText = renderedText.replace(/[\s]/g, ' ');
+              } else {
+                renderedText = renderedText.replace(/[\s]+/g, ' ');
+                if (processedText.match(/[\s]$|^$/)) {
+                  renderedText = renderedText.replace(/^[\s]/, '');
+                }
+                if (remainingText.match(/^[\s]*$/)) {
+                  renderedText = renderedText.replace(/[\s]$/, '');
+                }
+              }
+              processedText += rawText;
+              if (wordSpacing === 0) {
+                words = [renderedText];
+              } else {
+                words = renderedText.split(/(\s)/);
+              }
+              for (let w = 0; w < words.length; w++) {
+                let pos = getTextPos(currentElem._font.font, currentElem._font.size, words[w]);
+                for (let j = 0; j < pos.length; j++) {
+                  let index = currentElem._index,
+                    xAttr = currentElem._x[index],
+                    yAttr = currentElem._y[index],
+                    dxAttr = currentElem._dx[index],
+                    dyAttr = currentElem._dy[index],
+                    rotAttr = currentElem._rot[index],
+                    continuous = !(w === 0 && j === 0);
+                  if (letterSpacing !== 0) {
+                    continuous = false;
+                  }
+                  if (wordSpacing !== 0) {
+                    continuous = false;
+                  }
+                  if (xAttr !== undefined) {
+                    continuous = false;
+                    doAnchoring();
+                    currentX = xAttr;
+                  }
+                  if (yAttr !== undefined) {
+                    continuous = false;
+                    doAnchoring();
+                    currentY = yAttr;
+                  }
+                  if (dxAttr !== undefined) {
+                    continuous = false;
+                    currentX += dxAttr;
+                  }
+                  if (dyAttr !== undefined) {
+                    continuous = false;
+                    currentY += dyAttr;
+                  }
+                  if (rotAttr !== undefined || currentElem._defRot !== 0) {
+                    continuous = false;
+                  }
+                  let position = {
+                    glyph: pos[j].glyph,
+                    rotate: Math.PI / 180 * currentElem.chooseValue(rotAttr, currentElem._defRot),
+                    x: currentX + pos[j].xOffset,
+                    kern: pos[j].kern,
+                    y: currentY + baseline + pos[j].yOffset,
+                    width: pos[j].width,
+                    ascent: getAscent(currentElem._font.font, currentElem._font.size),
+                    descent: getDescent(currentElem._font.font, currentElem._font.size),
+                    scale: 1,
+                    hidden: false,
+                    continuous: continuous
+                  };
+                  currentChunk.push(position);
+                  childElem._pos.push(position);
+                  currentElem._pos.push(position);
+                  currentElem._index += pos[j].unicode.length;
+                  if (currentChunk.length === 1) {
+                    currentAnchor = textAnchor;
+                    currentDirection = textDirection;
+                  }
+                  currentX += pos[j].xAdvance + letterSpacing;
+                  currentY += pos[j].yAdvance;
+                }
+                if (words[w] === ' ') {
+                  currentX += wordSpacing;
+                }
+              }
+              break;
+            default:
+              remainingText = remainingText.substring(childElem.textContent.length);
+          }
+        }
+        if (textLength && currentElem._pos.length) {
+          adjustLength(currentElem._pos, textLength, spacingAndGlyphs);
+        }
+        if (currentElem.name === 'textPath' || currentElem.name === 'text') {
+          doAnchoring();
+        }
+        if (currentElem.name === 'textPath') {
+          textPaths.push(currentElem);
+          let pathObject = currentElem.pathObject;
+          if (pathObject) {
+            currentX = pathObject.endPoint[0];
+            currentY = pathObject.endPoint[1];
+          }
+        }
+        if (parentElem) {
+          parentElem._pos = parentElem._pos.concat(currentElem._pos);
+          parentElem._index += currentElem._index;
+        }
+      }
+      function textOnPath(currentElem) {
+        let pathObject = currentElem.pathObject,
+          pathLength = currentElem.pathLength,
+          pathScale = currentElem.pathScale;
+        if (pathObject) {
+          let textOffset = currentElem.getLength('startOffset', pathLength, 0);
+          for (let j = 0; j < currentElem._pos.length; j++) {
+            let charMidX = textOffset + currentElem._pos[j].x + 0.5 * currentElem._pos[j].width;
+            if (charMidX > pathLength || charMidX < 0) {
+              currentElem._pos[j].hidden = true;
+            } else {
+              let pointOnPath = pathObject.getPointAtLength(charMidX * pathScale);
+              if (isNotEqual(pathScale, 1)) {
+                currentElem._pos[j].scale *= pathScale;
+                currentElem._pos[j].width *= pathScale;
+              }
+              currentElem._pos[j].x = pointOnPath[0] - 0.5 * currentElem._pos[j].width * Math.cos(pointOnPath[2]) - currentElem._pos[j].y * Math.sin(pointOnPath[2]);
+              currentElem._pos[j].y = pointOnPath[1] - 0.5 * currentElem._pos[j].width * Math.sin(pointOnPath[2]) + currentElem._pos[j].y * Math.cos(pointOnPath[2]);
+              currentElem._pos[j].rotate = pointOnPath[2] + currentElem._pos[j].rotate;
+              currentElem._pos[j].continuous = false;
+            }
+          }
+        } else {
+          for (let j = 0; j < currentElem._pos.length; j++) {
+            currentElem._pos[j].hidden = true;
+          }
+        }
+      }
+      recursive(textParentElem, null);
+      for (let i = 0; i < textPaths.length; i++) {
+        textOnPath(textPaths[i]);
+      }
+    })(this);
+    this.getTransformation = function () {
+      return this.get('transform');
+    };
+    this.drawInDocument = function (isClip, isMask) {
+      doc.save();
+      this.transform();
+      this.clip();
+      let masked = this.mask(),
+        group;
+      if (masked) {
+        group = docBeginGroup(getPageBBox());
+      }
+      this.drawTextInDocument(isClip, isMask);
+      if (group) {
+        docEndGroup(group);
+        docInsertGroup(group);
+      }
+      doc.restore();
+    };
+  };
+  options = options || {};
+  var pxToPt = options.assumePt ? 1 : 72 / 96,
+    // 1px = 72/96pt, but only if assumePt is false
+    viewportWidth = (options.width || doc.page.width) / pxToPt,
+    viewportHeight = (options.height || doc.page.height) / pxToPt,
+    preserveAspectRatio = options.preserveAspectRatio || null,
+    // default to null so that the attr can override if not passed
+    useCSS = options.useCSS && typeof SVGElement !== 'undefined' && svg instanceof SVGElement && typeof getComputedStyle === 'function',
+    warningCallback = options.warningCallback,
+    fontCallback = options.fontCallback,
+    imageCallback = options.imageCallback,
+    colorCallback = options.colorCallback,
+    documentCallback = options.documentCallback,
+    precision = Math.ceil(Math.max(1, options.precision)) || 3,
+    groupStack = [],
+    documentCache = {},
+    links = [],
+    styleRules = [],
+    useExpansionElements = 0;
+  const MAX_USE_EXPANSION_ELEMENTS = 20000,
+    MAX_USE_DEPTH = 64;
+  if (typeof warningCallback !== 'function') {
+    warningCallback = function (str) {
+      if (typeof console !== undefined && typeof console.warn === 'function') {
+        console.warn(str);
+      }
+    };
+  }
+  if (typeof fontCallback !== 'function') {
+    fontCallback = function (family, bold, italic, fontOptions) {
+      // Check if the font is already registered in the document
+      if (bold && italic) {
+        if (doc._registeredFonts.hasOwnProperty(family + '-BoldItalic')) {
+          return family + '-BoldItalic';
+        } else if (doc._registeredFonts.hasOwnProperty(family + '-Italic')) {
+          fontOptions.fauxBold = true;
+          return family + '-Italic';
+        } else if (doc._registeredFonts.hasOwnProperty(family + '-Bold')) {
+          fontOptions.fauxItalic = true;
+          return family + '-Bold';
+        } else if (doc._registeredFonts.hasOwnProperty(family)) {
+          fontOptions.fauxBold = true;
+          fontOptions.fauxItalic = true;
+          return family;
+        }
+      }
+      if (bold && !italic) {
+        if (doc._registeredFonts.hasOwnProperty(family + '-Bold')) {
+          return family + '-Bold';
+        } else if (doc._registeredFonts.hasOwnProperty(family)) {
+          fontOptions.fauxBold = true;
+          return family;
+        }
+      }
+      if (!bold && italic) {
+        if (doc._registeredFonts.hasOwnProperty(family + '-Italic')) {
+          return family + '-Italic';
+        } else if (doc._registeredFonts.hasOwnProperty(family)) {
+          fontOptions.fauxItalic = true;
+          return family;
+        }
+      }
+      if (!bold && !italic) {
+        if (doc._registeredFonts.hasOwnProperty(family)) {
+          return family;
+        }
+      }
+      // Use standard fonts as fallback
+      if (family.match(/(?:^|,)\s*serif\s*$/)) {
+        if (bold && italic) {
+          return 'Times-BoldItalic';
+        }
+        if (bold && !italic) {
+          return 'Times-Bold';
+        }
+        if (!bold && italic) {
+          return 'Times-Italic';
+        }
+        if (!bold && !italic) {
+          return 'Times-Roman';
+        }
+      } else if (family.match(/(?:^|,)\s*monospace\s*$/)) {
+        if (bold && italic) {
+          return 'Courier-BoldOblique';
+        }
+        if (bold && !italic) {
+          return 'Courier-Bold';
+        }
+        if (!bold && italic) {
+          return 'Courier-Oblique';
+        }
+        if (!bold && !italic) {
+          return 'Courier';
+        }
+      } else if (family.match(/(?:^|,)\s*sans-serif\s*$/) || true) {
+        if (bold && italic) {
+          return 'Helvetica-BoldOblique';
+        }
+        if (bold && !italic) {
+          return 'Helvetica-Bold';
+        }
+        if (!bold && italic) {
+          return 'Helvetica-Oblique';
+        }
+        if (!bold && !italic) {
+          return 'Helvetica';
+        }
+      }
+    };
+  }
+  if (typeof imageCallback !== 'function') {
+    imageCallback = function (link) {
+      return link.replace(/\s+/g, '');
+    };
+  }
+  if (typeof colorCallback !== 'function') {
+    colorCallback = null;
+  } else {
+    for (let color in DefaultColors) {
+      let newColor = colorCallback(DefaultColors[color]);
+      DefaultColors[color][0] = newColor[0];
+      DefaultColors[color][1] = newColor[1];
+    }
+  }
+  if (typeof documentCallback !== 'function') {
+    documentCallback = null;
+  }
+  if (typeof svg === 'string') {
+    svg = parseXml(svg);
+  }
+  if (svg) {
+    let styles = svg.getElementsByTagName('style');
+    for (let i = 0; i < styles.length; i++) {
+      styleRules = styleRules.concat(parseStyleSheet(styles[i].textContent));
+    }
+    let elem = createSVGElement(svg, null);
+    if (typeof elem.drawInDocument === 'function') {
+      if (options.useCSS && !useCSS) {
+        warningCallback('SVGtoPDF: useCSS option can only be used for SVG *elements* in compatible browsers');
+      }
+      let savedFillColor = doc._fillColor;
+      doc.save().translate(x || 0, y || 0).scale(pxToPt);
+      elem.drawInDocument();
+      for (let i = 0; i < links.length; i++) {
+        doc.page.annotations.push(links[i]);
+      }
+      doc.restore();
+      doc._fillColor = savedFillColor;
+    } else {
+      warningCallback('SVGtoPDF: this element can\'t be rendered directly: ' + svg.nodeName);
+    }
+  } else {
+    warningCallback('SVGtoPDF: the input does not look like a valid SVG');
+  }
+};
+if ( true && module && typeof module.exports !== 'undefined') {
+  module.exports = SVGtoPDF;
+}
 
 /***/ },
 
