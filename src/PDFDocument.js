@@ -1,4 +1,5 @@
 import PDFKit from 'pdfkit';
+import { isString } from './helpers/variableType';
 
 const typeName = (bold, italics) => {
 	let type = 'normal';
@@ -13,7 +14,7 @@ const typeName = (bold, italics) => {
 };
 
 class PDFDocument extends PDFKit {
-	constructor(fonts = {}, images = {}, patterns = {}, attachments = {}, options = {}, virtualfs = null) {
+	constructor(fonts = {}, images = {}, patterns = {}, attachments = {}, options = {}, virtualfs = null, localAccessPolicy = null) {
 		super(options);
 
 		this.fonts = {};
@@ -43,6 +44,7 @@ class PDFDocument extends PDFKit {
 		this.images = images;
 		this.attachments = attachments;
 		this.virtualfs = virtualfs;
+		this.localAccessPolicy = localAccessPolicy;
 	}
 
 	getFontType(bold, italics) {
@@ -70,11 +72,11 @@ class PDFDocument extends PDFKit {
 			let def = this.fonts[familyName][type];
 			if (!Array.isArray(def)) {
 				def = [def];
+			} else {
+				def = def.slice(); // do not change the font definition shared by all documents
 			}
 
-			if (this.virtualfs && this.virtualfs.existsSync(def[0])) {
-				def[0] = this.virtualfs.readFileSync(def[0]);
-			}
+			def[0] = this.resolveFile(def[0]);
 
 			this.fontCache[familyName][type] = this.font(...def)._font;
 		}
@@ -84,22 +86,16 @@ class PDFDocument extends PDFKit {
 
 	provideImage(src) {
 		const realImageSrc = src => {
-			let image = this.images[src];
+			let image = this.images[src] || src;
 
-			if (!image) {
-				return src;
+			if (isString(image) && image.startsWith('data:')) {
+				let index = image.indexOf('base64,');
+				if (index > -1) {
+					return Buffer.from(image.substring(index + 7), 'base64');
+				}
 			}
 
-			if (this.virtualfs && this.virtualfs.existsSync(image)) {
-				return this.virtualfs.readFileSync(image);
-			}
-
-			let index = image.indexOf('base64,');
-			if (index < 0) {
-				return this.images[src];
-			}
-
-			return Buffer.from(image.substring(index + 7), 'base64');
+			return this.resolveFile(image);
 		};
 
 		if (this._imageRegistry[src]) {
@@ -107,9 +103,10 @@ class PDFDocument extends PDFKit {
 		}
 
 		let image;
+		let imageSrc = realImageSrc(src);
 
 		try {
-			image = this.openImage(realImageSrc(src));
+			image = this.openImage(imageSrc);
 			if (!image) {
 				throw new Error('No image');
 			}
@@ -147,17 +144,59 @@ class PDFDocument extends PDFKit {
 			return obj;
 		};
 
-		if (typeof src === 'object') {
-			return checkRequired(src);
+		let attachment = checkRequired(typeof src === 'object' ? src : this.attachments[src]);
+
+		return { ...attachment, src: this.resolveFile(attachment.src) };
+	}
+
+	file(src, options = {}) {
+		this.validateLocalFile(src);
+
+		return super.file(src, options);
+	}
+
+	/**
+	 * Returns content of file from the virtual file system, or the path if it may be read from the disk
+	 *
+	 * @param {any} src path, URL, { url, headers } object or binary data
+	 * @returns {any}
+	 */
+	resolveFile(src) {
+		if (src && src.url) {
+			src = src.url;
 		}
 
-		let attachment = checkRequired(this.attachments[src]);
-
-		if (this.virtualfs && this.virtualfs.existsSync(attachment.src)) {
-			return this.virtualfs.readFileSync(attachment.src);
+		if (this.virtualfs && this.virtualfs.existsSync(src)) {
+			return this.virtualfs.readFileSync(src);
 		}
 
-		return attachment;
+		this.validateLocalFile(src);
+
+		return src;
+	}
+
+	/**
+	 * Checks access to an image which is opened by svg-to-pdfkit
+	 *
+	 * @param {string} src
+	 */
+	validateImage(src) {
+		if (!this._imageRegistry[src]) {
+			this.validateLocalFile(src);
+		}
+	}
+
+	/**
+	 * @param {any} path
+	 */
+	validateLocalFile(path) {
+		if (!this.localAccessPolicy || !isString(path) || path.startsWith('data:')) {
+			return;
+		}
+
+		if (this.localAccessPolicy(path) !== true) {
+			throw new Error(`Access to local file denied by local access policy: ${path}`);
+		}
 	}
 
 	setOpenActionAsPrint() {

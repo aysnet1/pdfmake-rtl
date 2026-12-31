@@ -346,13 +346,19 @@ class Renderer {
 			let fontsFamily = family.split(',').map(f => f.trim().replace(/('|")/g, ''));
 			let font = findFont(this.pdfDocument.fonts, fontsFamily, svg.font || 'Roboto');
 
-			let fontFile = this.pdfDocument.getFontFile(font, bold, italic);
-			if (fontFile === null) {
-				let type = this.pdfDocument.getFontType(bold, italic);
-				throw new Error(`Font '${font}' in style '${type}' is not defined in the font section of the document definition.`);
-			}
+			// provideFont reads the font through the virtual file system and the access policy,
+			// the alias lets svg-to-pdfkit select the font which is already loaded
+			let loadedFont = this.pdfDocument.provideFont(font, bold, italic);
+			let alias = `pdfmake:${font}:${this.pdfDocument.getFontType(bold, italic)}`;
+			this.pdfDocument._fontFamilies[alias] = loadedFont;
 
-			return fontFile;
+			return alias;
+		};
+		options.imageCallback = link => {
+			let src = link.replace(/\s+/g, '');
+			this.pdfDocument.validateImage(src);
+
+			return src;
 		};
 
 		SVGtoPDF(this.pdfDocument, svg.svg, svg.x, svg.y, options);
