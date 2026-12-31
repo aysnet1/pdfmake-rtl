@@ -23,12 +23,14 @@ const ARABIC_NUMBER = new RegExp(`${ARABIC_DIGIT}(?:[^\\s\\p{L}]*${ARABIC_DIGIT}
 
 // Parts which people read from left to right also inside of Arabic text, but the algorithm would order them from
 // right to left, because it knows only separate numbers: +216 20 123 456, 1 250 000, -5, 50%, (5 + 3) × 2 = 16
+// Lengths are limited to keep the search fast in any text.
 const PHONE_NUMBER = /\+\p{Nd}+(?:[ \u00A0.-]?\(?\p{Nd}+\)?)+/gu;
-const GROUPED_NUMBER = /(?<![\p{Nd}.,])[+\-\u2212]?\p{Nd}{1,3}(?:[ \u00A0\u202F]\p{Nd}{3})+(?:[.,]\p{Nd}+)?(?!\p{Nd})/gu;
-const NUMBER_WITH_SIGN = /(?<![\p{L}\p{Nd})%])(?:[+\-\u2212\u00B1$\u20AC\u00A3]\d(?:[\d.,]*\d)?[%\u2030]?|\d(?:[\d.,]*\d)?[%\u2030$\u20AC\u00A3])/gu;
-const OPERAND = '\\(*[+\\-\\u2212\\u221A]?\\(*(?:\\d+(?:[.,]\\d+)*%?|[?\u061F\u2026\u25A1]|_{2,}|\\.{2,})\\)*[\u00B2\u00B3]?';
-const OPERATOR = '\\s*[+\\-\\u2212\u00B1\u00D7*\u00F7/=<>\u2264\u2265\u2260\u2248^]\\s*';
-const MATH_EXPRESSION = new RegExp(`(?<![\\p{L}\\p{Nd}])${OPERAND}(?:${OPERATOR}${OPERAND})+(?![\\p{L}\\p{Nd}])`, 'gu');
+const GROUPED_NUMBER = /[+\-\u2212]?\p{Nd}{1,3}(?:[ \u00A0\u202F]\p{Nd}{3})+(?:[.,]\p{Nd}+)?(?!\p{Nd})/gu;
+const NUMBER_WITH_SIGN = /[+\-\u2212\u00B1$\u20AC\u00A3]\d(?:[\d.,]*\d)?[%\u2030]?/gu;
+const NUMBER_WITH_UNIT = /\d(?:[\d.,]{0,30}\d)?[%\u2030$\u20AC\u00A3]/gu;
+const OPERAND = '\\({0,9}[+\\-\\u2212\\u221A]?\\({0,9}(?:\\d{1,30}(?:[.,]\\d{1,30}){0,9}%?|[?\u061F\u2026\u25A1]|_{2,30}|\\.{2,30})\\){0,9}[\u00B2\u00B3]?';
+const OPERATOR = '\\s{0,9}[+\\-\\u2212\u00B1\u00D7*\u00F7/=<>\u2264\u2265\u2260\u2248^]\\s{0,9}';
+const MATH_EXPRESSION = new RegExp(`${OPERAND}(?:${OPERATOR}${OPERAND})+(?![\\p{L}\\p{Nd}])`, 'gu');
 
 const isWhitespace = text => /^\s+$/.test(text);
 
@@ -105,13 +107,28 @@ const trimUnpairedBrackets = (text, begin, end) => {
  */
 const findNumericParts = text => {
 	const parts = [];
+	const isUsed = new Uint8Array(text.length);
 
-	[MATH_EXPRESSION, PHONE_NUMBER, GROUPED_NUMBER, NUMBER_WITH_SIGN].forEach(pattern => {
+	const isAfterLatin = []; // numbers after a Latin letter are already left-to-right
+	let isLatin = false;
+	for (let i = 0; i < text.length; i++) {
+		isAfterLatin.push(isLatin);
+		if (/\p{L}/u.test(text[i])) {
+			isLatin = !containsRTL(text[i]);
+		}
+	}
+
+	[MATH_EXPRESSION, PHONE_NUMBER, GROUPED_NUMBER, NUMBER_WITH_SIGN, NUMBER_WITH_UNIT].forEach(pattern => {
 		for (const match of text.matchAll(pattern)) {
+			// negative lookbehind in regular expressions is not supported by older browsers
+			const previous = text.slice(Math.max(0, match.index - 1), match.index);
+			if (/[\p{Nd}.,]$/u.test(previous) || (pattern === NUMBER_WITH_SIGN && /[\p{L})%]$/u.test(previous))) {
+				continue;
+			}
+
 			const [begin, end] = trimUnpairedBrackets(text, match.index, match.index + match[0].length);
-			const previousLetters = text.slice(0, begin).match(/\p{L}/gu);
-			const isAfterLatin = !!previousLetters && !containsRTL(previousLetters[previousLetters.length - 1]); // already left-to-right
-			if (!isAfterLatin && !parts.some(part => begin < part.end && end > part.begin)) {
+			if (!isAfterLatin[begin] && !isUsed.subarray(begin, end).includes(1)) {
+				isUsed.fill(1, begin, end);
 				parts.push({ begin: begin, end: end, direction: 'ltr' });
 			}
 		}
@@ -129,14 +146,15 @@ const findNumericParts = text => {
 const getLevels = (text, direction, isolates) => {
 	let isolatedText = '';
 	const positions = [];
+	const begins = new Map(isolates.map(isolate => [isolate.begin, isolate.direction]));
+	const ends = new Set(isolates.map(isolate => isolate.end));
 
 	for (let i = 0; i < text.length; i++) {
-		if (isolates.some(isolate => isolate.end === i)) {
+		if (ends.has(i)) {
 			isolatedText += POP_DIRECTIONAL_ISOLATE;
 		}
-		const isolate = isolates.find(isolate => isolate.begin === i);
-		if (isolate) {
-			isolatedText += isolate.direction === 'rtl' ? RIGHT_TO_LEFT_ISOLATE : LEFT_TO_RIGHT_ISOLATE;
+		if (begins.has(i)) {
+			isolatedText += begins.get(i) === 'rtl' ? RIGHT_TO_LEFT_ISOLATE : LEFT_TO_RIGHT_ISOLATE;
 		}
 		positions.push(isolatedText.length);
 		isolatedText += text[i];

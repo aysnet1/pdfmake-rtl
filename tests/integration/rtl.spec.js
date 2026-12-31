@@ -77,11 +77,13 @@ describe('Integration test: right-to-left', function () {
 			assert.strictEqual(await text('الهاتف +216 20 123 456'), visual('+216 20 123 456', 'الهاتف '));
 			assert.strictEqual(await text('المبلغ 1 250 000 دينار'), visual('دينار', ' ', '1 250 000', 'المبلغ '));
 			assert.strictEqual(await text('الحرارة -5'), visual('-5', 'الحرارة '));
+			assert.strictEqual(await text('بنسبة بـ50%'), visual('50%', 'بـ', 'بنسبة '));
 			assert.strictEqual(await text('النسبة 50%'), visual('50%', 'النسبة '));
 		});
 
 		it('should write maths from left to right', async function () {
 			assert.strictEqual(await text('ناتج (5 + 3) × 2 = 16'), visual('(5 + 3) × 2 = 16', 'ناتج '));
+			assert.strictEqual(await text('بـ5 + 3 = 8'), visual('5 + 3 = 8', 'بـ'));
 			assert.strictEqual(await text('(راجع 5 + 3 = 8)'), visual('(', '5 + 3 = 8', 'راجع ', ')'));
 			assert.strictEqual(await text('فاتورة Invoice #2026-001'), visual('Invoice #2026-001', 'فاتورة '));
 			assert.strictEqual(await text('احسب 5 + 3 = ؟'), visual('5 + 3 = ؟', 'احسب '));
