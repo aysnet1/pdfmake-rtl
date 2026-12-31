@@ -9,7 +9,7 @@ import { isString, isValue, isNumber } from './helpers/variableType';
 import { stringifyNode, getNodeId } from './helpers/node';
 import { pack, offsetVector, convertToDynamicContent } from './helpers/tools';
 import { containsArabic } from './rtlUtils';
-import { getVisualText } from './bidi';
+import { getVisualParts } from './bidi';
 import TextInlines from './TextInlines';
 import StyleContextStack from './StyleContextStack';
 
@@ -329,7 +329,8 @@ class LayoutBuilder {
 
 			const font = pdfDocument.provideFont(watermark.font, watermark.bold, watermark.italics);
 			let watermarkObject = {
-				text: getVisualText(watermark.text, font),
+				text: watermark.text,
+				parts: getVisualParts(String(watermark.text), font),
 				font: font,
 				fontSize: watermark.fontSize,
 				color: watermark.color,

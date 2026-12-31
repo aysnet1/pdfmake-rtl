@@ -362,20 +362,20 @@ export function reorderLine(line, justifiedSpace, widthOfText) {
 }
 
 /**
- * Text in visual order, for texts which are written without lines and inlines
+ * Parts of the text in visual order, for texts which are written without lines and inlines.
+ * Every part must be written separately, because the font engine finds the direction of each written text again.
  *
  * @param {string} text
  * @param {?object} font
  * @param {?string} direction 'rtl' or 'ltr', direction of the text if it is not defined
- * @returns {string}
+ * @returns {Array}
  */
-export function getVisualText(text, font = null, direction = null) {
+export function getVisualParts(text, font = null, direction = null) {
 	const items = splitByDirection([{ text: text, direction: direction }], null);
 	if (!items[0]._bidi) {
-		return text;
+		return [text];
 	}
 
 	return sortVisually(items.map(item => ({ item: item, level: item._bidi.level })))
-		.map(({ item, level }) => getDrawnText({ text: item.text, font: font }, level))
-		.join('');
+		.map(({ item, level }) => getDrawnText({ text: item.text, font: font }, level));
 }

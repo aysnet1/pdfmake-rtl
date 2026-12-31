@@ -441,7 +441,10 @@ class Renderer {
 
 		this.pdfDocument._font = watermark.font;
 		this.pdfDocument.fontSize(watermark.fontSize);
-		this.pdfDocument.text(watermark.text, x, y, { lineBreak: false });
+		watermark.parts.forEach(part => {
+			this.pdfDocument.text(part, x, y, { lineBreak: false });
+			x += this.pdfDocument.widthOfString(part);
+		});
 
 		this.pdfDocument.restore();
 	}

@@ -7,7 +7,7 @@ import { stringifyNode, getNodeId, getNodeMargin } from './helpers/node.js';
 import { pack } from './helpers/tools.js';
 import qrEncoder from './qrEnc.js';
 import { isListRTL } from './rtlUtils.js';
-import { getVisualText } from './bidi.js';
+import { getVisualParts } from './bidi.js';
 
 class DocMeasure {
 	constructor(
@@ -415,7 +415,7 @@ class DocMeasure {
 		}
 
 		if (isRTL) { // marker is only one inline, so its text is directly in visual order
-			counterText = getVisualText(counterText, null, 'rtl');
+			counterText = getVisualParts(counterText, null, 'rtl').join('');
 		}
 
 		let markerColor = StyleContextStack.getStyleProperty(item, styleStack, 'markerColor', undefined) || styleStack.getProperty('color') || 'black';
