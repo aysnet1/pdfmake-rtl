@@ -29075,6 +29075,10 @@ class DocPreprocessor {
     for (let i = 0, l = columns.length; i < l; i++) {
       columns[i] = this.preprocessNode(columns[i]);
     }
+    if (node.snakingColumns && columns.length > 0) {
+      // all content is in the first column
+      node._snakingRTL = this.rtl ?? isListRTL(columns[0].stack || [columns[0]]);
+    }
     return node;
   }
   preprocessVerticalContainer(node, isSectionAllowed) {
@@ -33300,7 +33304,18 @@ class DocumentContext extends events.EventEmitter {
     this.snapshots = [];
     this.backgroundLength = [];
   }
-  beginColumnGroup(marginXTopParent, bottomByPage = {}, snakingColumns = false, columnGap = 0, columnWidths = null) {
+  beginColumnGroup(marginXTopParent, bottomByPage = {}, snakingColumns = false, columnGap = 0, columnWidths = null, snakingRTL = false) {
+    // Snaking columns of a right-to-left group start on the right side.
+    // Columns which do not fit on the page are not used, the same as in a left-to-right group.
+    let firstColumnOffset = 0;
+    let rtlColumnCount = 0;
+    if (snakingRTL && columnWidths && columnWidths.length > 0) {
+      rtlColumnCount = 1;
+      while (rtlColumnCount < columnWidths.length && columnWidths[0] + firstColumnOffset + columnGap + columnWidths[rtlColumnCount] <= this.availableWidth + 1) {
+        firstColumnOffset += columnGap + columnWidths[rtlColumnCount];
+        rtlColumnCount++;
+      }
+    }
     this.snapshots.push({
       x: this.x,
       y: this.y,
@@ -33321,8 +33336,12 @@ class DocumentContext extends events.EventEmitter {
       activeMarginRight: this.activeMarginRight,
       columnOffset: this.pageMargins ? this.x - this.pageMargins.left : 0,
       gap: columnGap,
-      columnWidths: columnWidths
+      columnWidths: columnWidths,
+      snakingRTL: snakingRTL,
+      firstColumnOffset: firstColumnOffset,
+      rtlColumnCount: rtlColumnCount
     });
+    this.x += firstColumnOffset;
     this.lastColumnWidth = 0;
     if (marginXTopParent) {
       this.marginXTopParent = marginXTopParent;
@@ -33524,7 +33543,8 @@ class DocumentContext extends events.EventEmitter {
     // This captures where content reached in the current column (overflow point).
     this.calculateBottomMost(snakingSnapshot, null);
 
-    // Calculate new X position: move right by current column width + gap
+    // Calculate new X position: move right by current column width + gap,
+    // or left by next column width + gap in a right-to-left group
     let overflowCount = 0;
     for (let i = this.snapshots.length - 1; i >= 0; i--) {
       if (this.snapshots[i].overflowed) {
@@ -33537,7 +33557,8 @@ class DocumentContext extends events.EventEmitter {
     let nextColumnWidth = snakingSnapshot.columnWidths && snakingSnapshot.columnWidths[overflowCount + 1] || currentColumnWidth;
     let marginWidth = this.activeMarginLeft - (snakingSnapshot.activeMarginLeft || 0) + this.activeMarginRight - (snakingSnapshot.activeMarginRight || 0);
     this.lastColumnWidth = nextColumnWidth;
-    let newX = this.x + (currentColumnWidth || 0) + (snakingSnapshot.gap || 0);
+    let gap = snakingSnapshot.gap || 0;
+    let newX = snakingSnapshot.snakingRTL ? this.x - (nextColumnWidth || 0) - gap : this.x + (currentColumnWidth || 0) + gap;
     let newY = snakingSnapshot.y;
     this.snapshots.push({
       x: newX,
@@ -33559,7 +33580,10 @@ class DocumentContext extends events.EventEmitter {
       activeMarginRight: snakingSnapshot.activeMarginRight,
       columnOffset: snakingSnapshot.columnOffset,
       gap: snakingSnapshot.gap,
-      columnWidths: snakingSnapshot.columnWidths
+      columnWidths: snakingSnapshot.columnWidths,
+      snakingRTL: snakingSnapshot.snakingRTL,
+      firstColumnOffset: snakingSnapshot.firstColumnOffset,
+      rtlColumnCount: snakingSnapshot.rtlColumnCount
     });
     this.x = newX;
     this.y = newY;
@@ -33617,7 +33641,8 @@ class DocumentContext extends events.EventEmitter {
     let columnX = this.pageMargins.left + (snakingSnapshot.columnOffset ?? (this.marginXTopParent ? this.marginXTopParent[0] : 0));
     let marginLeft = this.activeMarginLeft - (snakingSnapshot.activeMarginLeft || 0);
     let marginRight = this.activeMarginRight - (snakingSnapshot.activeMarginRight || 0);
-    this.x = columnX + marginLeft;
+    let firstColumnOffset = snakingSnapshot.firstColumnOffset || 0;
+    this.x = columnX + firstColumnOffset + marginLeft;
     this.availableWidth = firstColumnWidth - marginLeft - marginRight;
     this.lastColumnWidth = firstColumnWidth;
 
@@ -33625,13 +33650,15 @@ class DocumentContext extends events.EventEmitter {
     // Inner non-snaking groups also need the new page coordinates.
     // This ensures nested structures (like inner product/price columns)
     // don't retain stale values that would cause layout corruption.
+    let snakingIndex = this.snapshots.indexOf(this.getSnakingSnapshot()); // without the overflowed ones
     for (let i = this.snapshots.length - 1; i >= 0; i--) {
       let snapshot = this.snapshots[i];
       if (snapshot.isDetachedBlock) {
         break;
       }
       let isSnakingSnapshot = !!snapshot.snakingColumns;
-      snapshot.x = columnX + (snapshot.activeMarginLeft || 0) - (snakingSnapshot.activeMarginLeft || 0);
+      let isInsideColumn = i > snakingIndex;
+      snapshot.x = columnX + (isInsideColumn ? firstColumnOffset : 0) + (snapshot.activeMarginLeft || 0) - (snakingSnapshot.activeMarginLeft || 0);
       snapshot.y = isSnakingSnapshot ? pageTopY : this.y;
       snapshot.availableHeight = isSnakingSnapshot ? pageInnerHeight : this.availableHeight;
       snapshot.page = this.page;
@@ -34762,6 +34789,10 @@ class PageElementWriter extends src_ElementWriter {
       }
       let currentColumnWidth = ctx.availableWidth || ctx.lastColumnWidth || 0;
       let nextColumnWidth = snakingSnapshot.columnWidths ? snakingSnapshot.columnWidths[overflowCount + 1] : currentColumnWidth;
+      if (snakingSnapshot.snakingRTL) {
+        // next column is on the left
+        return overflowCount + 1 < snakingSnapshot.rtlColumnCount;
+      }
       let nextX = ctx.x + currentColumnWidth + (snakingSnapshot.gap || 0);
       let page = ctx.getCurrentPage();
       let pageWidth = page.pageSize.width;
@@ -36401,7 +36432,8 @@ class LayoutBuilder {
       cells: columns,
       widths: columns,
       gaps,
-      snakingColumns: columnNode.snakingColumns
+      snakingColumns: columnNode.snakingColumns,
+      snakingRTL: columnNode._snakingRTL
     });
     addAll(columnNode.positions, result.positions);
     this.nestedLevel--;
@@ -36642,7 +36674,8 @@ class LayoutBuilder {
     tableBody,
     rowIndex,
     height,
-    snakingColumns = false
+    snakingColumns = false,
+    snakingRTL = false
   }) {
     const isUnbreakableRow = dontBreakRows || rowIndex <= rowsWithoutPageBreak - 1;
     const rowContext = this.writer.context();
@@ -36668,7 +36701,7 @@ class LayoutBuilder {
     // to advance correctly and reset to first-column width on new pages.
     const columnGapForGroup = gaps && gaps.length > 1 ? gaps[1] : 0;
     const columnWidthsForContext = widths.map(w => w._calcWidth);
-    this.writer.context().beginColumnGroup(marginXParent, _bottomByPage, snakingColumns, columnGapForGroup, columnWidthsForContext);
+    this.writer.context().beginColumnGroup(marginXParent, _bottomByPage, snakingColumns, columnGapForGroup, columnWidthsForContext, snakingRTL);
 
     // IMPORTANT: We iterate ALL columns even when snakingColumns is enabled.
     // This is intentional — beginColumn() must be called for each column to set up
