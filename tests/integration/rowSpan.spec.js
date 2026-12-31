@@ -339,4 +339,139 @@ describe('Integration test: oversized row spans', function () {
 		assert.deepEqual(allTexts.filter(text => text.startsWith('right-')), ['right-0', 'right-1']);
 		assert.equal(allTexts.filter(text => text === 'end').length, 1);
 	});
+
+	describe('with an explicit page break in a spanned row', function () {
+		function positions(rows, headerRows, startOnSecondPage, dontBreakRows) {
+			var header = [['header-left', 'header-right']].slice(0, headerRows);
+			return testHelper.renderPages('A6', {
+				content: [
+					{ text: 'intro', pageBreak: startOnSecondPage ? 'after' : undefined },
+					{ table: { headerRows, dontBreakRows, widths: ['*', '*'], body: [...header, ['before', 'before'], ...rows(), ['next', 'next']] } },
+					'end'
+				]
+			}).map(page => page.items.filter(item => item.type === 'line').map(line => ({
+				text: line.item.inlines.map(inline => inline.text).join(''),
+				x: Math.round(line.item.x * 1000) / 1000,
+				y: Math.round(line.item.y * 1000) / 1000
+			})));
+		}
+
+		var tables = {
+			'before the whole row': () => [
+				[{ rowSpan: 2, text: 'span', pageBreak: 'before' }, { text: 'first', pageBreak: 'before' }],
+				['', 'last']
+			],
+			'before the spanning cell': () => [
+				[{ rowSpan: 2, text: 'span', pageBreak: 'before' }, 'first'],
+				['', 'last']
+			],
+			'before a span taller than its rows': () => [
+				[{ text: 'first', pageBreak: 'before' }, { rowSpan: 3, stack: lines(8, 'span-'), pageBreak: 'before' }],
+				['middle', ''],
+				['last', '']
+			],
+			'before the cell next to a span': () => [
+				[{ rowSpan: 2, text: 'span' }, { text: 'first', pageBreak: 'before' }],
+				['', 'last']
+			],
+			'after the cell next to a span': () => [
+				[{ rowSpan: 2, text: 'span' }, { text: 'first', pageBreak: 'after' }],
+				['', 'last']
+			]
+		};
+
+		Object.keys(tables).forEach(function (name) {
+			[0, 1].forEach(function (headerRows) {
+				[false, true].forEach(function (startOnSecondPage) {
+					it('lays out dontBreakRows like breakable rows when they fit: ' + name + ', headerRows=' + headerRows + ', second page=' + startOnSecondPage, function () {
+						var expected = positions(tables[name], headerRows, startOnSecondPage, false);
+
+						assert.deepEqual(positions(tables[name], headerRows, startOnSecondPage, true), expected);
+						assert.equal(expected.length, startOnSecondPage ? 3 : 2);
+					});
+				});
+			});
+		});
+
+		it('keeps the last row of the span together', function () {
+			var pages = testHelper.renderPages('A6', {
+				content: [{ table: {
+					dontBreakRows: true,
+					body: [
+						['before', 'before'],
+						[{ rowSpan: 2, text: 'span', pageBreak: 'before' }, { stack: lines(18, 'first-'), pageBreak: 'before' }],
+						['', { stack: lines(10, 'last-') }]
+					]
+				} }]
+			});
+
+			assert.equal(pages.length, 3);
+			assert.deepEqual(texts(pages[2]), lines(10, 'last-').map(node => node.text));
+		});
+	});
+});
+
+describe('Integration test: row spans continuing below the rows kept with the header', function () {
+	var testHelper = new IntegrationTestHelper();
+
+	function render(keepWithHeaderRows, { before = 0, rowSpan = 2, spanLines = 3, column = 0 } = {}) {
+		function row(cell, index) {
+			var cells = ['row-' + index, 'row-' + index];
+			cells[column] = cell;
+			return cells;
+		}
+
+		return testHelper.renderPages('A6', {
+			content: [
+				{ stack: Array.from({ length: before }, (_, index) => ({ text: 'before-' + index })) },
+				{ table: {
+					headerRows: 1,
+					keepWithHeaderRows,
+					widths: ['*', '*'],
+					body: [
+						['header', 'header'],
+						row({ rowSpan, stack: Array.from({ length: spanLines }, (_, index) => ({ text: 'span-' + index })) }, 0),
+						...Array.from({ length: rowSpan - 1 }, (_, index) => row('', index + 1)),
+						['next', 'next']
+					]
+				} },
+				'after'
+			]
+		}).map(page => page.items.map(({ type, item }) => type === 'line' ?
+			{ text: item.inlines.map(inline => inline.text).join(''), x: item.x, y: item.y, height: item.getHeight() } :
+			{ x1: item.x1, y1: item.y1, x2: item.x2, y2: item.y2 }
+		).map(item => Object.fromEntries(Object.entries(item).map(([key, value]) => [key, typeof value === 'number' ? Math.round(value * 1000) / 1000 : value]))));
+	}
+
+	[0, 1].forEach(function (column) {
+		[2, 3].forEach(function (rowSpan) {
+			[0, 5].forEach(function (before) {
+				it('places the following rows below the span, column=' + column + ', rowSpan=' + rowSpan + ', lines before=' + before, function () {
+					var options = { before, column, rowSpan, spanLines: 5 };
+					var pages = render(1, options);
+
+					assert.equal(pages.length, 1);
+					assert.deepEqual(pages, render(0, options));
+
+					var last = pages[0].find(item => item.text === 'span-4');
+					var next = pages[0].find(item => item.text === 'next');
+					assert.ok(next.y >= last.y + last.height);
+				});
+			});
+		});
+	});
+
+	it('moves the header to the next page when the span does not fit below it', function () {
+		// The kept row fits below 20 lines, but the last line of the span does not.
+		var pages = render(1, { before: 20 });
+
+		assert.equal(pages.length, 2);
+		assert.ok(pages[0].every(item => item.text && item.text.startsWith('before-')));
+		assert.deepEqual(pages[1].filter(item => item.text).map(item => item.text),
+			['header', 'header', 'span-0', 'span-1', 'span-2', 'row-0', 'row-1', 'next', 'next', 'after']);
+	});
+
+	it('releases the kept row when the span does not fit on a page', function () {
+		assert.deepEqual(render(1, { spanLines: 60 }), render(0, { spanLines: 60 }));
+	});
 });

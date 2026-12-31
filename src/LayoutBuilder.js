@@ -2,6 +2,7 @@ import DocPreprocessor from './DocPreprocessor.js';
 import DocMeasure from './DocMeasure.js';
 import DocumentContext from './DocumentContext.js';
 import PageElementWriter from './PageElementWriter.js';
+import { calculatePageHeight } from './PageSize.js';
 import ColumnCalculator from './columnCalculator.js';
 import TableProcessor from './TableProcessor.js';
 import Line from './Line.js';
@@ -237,6 +238,14 @@ class LayoutBuilder {
 		this.processNode(docStructure);
 		// Backgrounds, headers and footers must not participate in page break decisions.
 		const pageBreakNodes = this.contentNodes.slice();
+
+		// Resolve automatic heights from the body before positioning headers and footers.
+		for (const page of this.writer.context().pages) {
+			if (page.pageSize.height === Infinity) {
+				page.pageSize.height = calculatePageHeight(page, page.pageMargins);
+			}
+		}
+
 		this.addHeadersAndFooters(header, footer);
 		this.addWatermark(watermark, pdfDocument, defaultStyle);
 
@@ -1055,6 +1064,7 @@ class LayoutBuilder {
 	processRow({ marginX = [0, 0], dontBreakRows = false, keepRowSpanTogether = false, rowsWithoutPageBreak = 0, cells, widths, gaps, tableNode, tableBody, rowIndex, height, snakingColumns = false }) {
 		const isUnbreakableRow = dontBreakRows || rowIndex <= rowsWithoutPageBreak - 1;
 		const rowContext = this.writer.context();
+		const rowTop = rowContext.y;
 		const detachedBlock = rowContext.detachedBlock;
 		const repeatablesAtRowStart = this.writer.repeatables.length;
 		let pageBreaks = [];
@@ -1097,7 +1107,7 @@ class LayoutBuilder {
 				}
 				// Each row needs its own break position. Headers belonging to nested
 				// tables are inside this row's borders, unlike its own/ancestor headers.
-				data = { ...data };
+				data = { ...data, contentY: rowContext.y };
 				if (tableNode) {
 					for (let j = repeatablesAtRowStart; j < this.writer.repeatables.length; j++) {
 						data.y -= this.writer.repeatables[j].height;
@@ -1177,7 +1187,8 @@ class LayoutBuilder {
 				}
 
 				addAll(positions, cell.positions);
-			} else if (cell._columnEndingContext) {
+			} else if (cell._columnEndingContext && cell._columnEndingContext.documentContext !== this.writer.contextStack[this.writer.contextStack.length - 1]) {
+				// A span laid out outside this row's unbreakable block has already ended above the row.
 				let discountY = 0;
 				if (dontBreakRows && !keepRowSpanTogether) {
 					// Only rows laid out in separate blocks need a coordinate adjustment.
@@ -1246,7 +1257,9 @@ class LayoutBuilder {
 			}
 		}
 
-		const bottomByPage = this.writer.context().completeColumnGroup(height, endingSpanCell);
+		// A row that moved before any content fit starts below the repeated headers and padding.
+		const movedTop = pageBreaks.length === 1 && pageBreaks[0].prevY === rowTop ? pageBreaks[0].contentY : undefined;
+		const bottomByPage = rowContext.completeColumnGroup(height, endingSpanCell, movedTop);
 
 		if (tableNode) {
 			tableNode._bottomByPage = bottomByPage;
@@ -1698,11 +1711,12 @@ class LayoutBuilder {
 		let line = new Line(this.writer.context().availableWidth);
 		const textInlines = new TextInlines(null);
 
+		let index = 0;
 		let isForceContinue = false;
-		while (textNode._inlines && textNode._inlines.length > 0 &&
-			(line.hasEnoughSpaceForInline(textNode._inlines[0], textNode._inlines.slice(1)) || isForceContinue)) {
+		while (index < textNode._inlines.length &&
+			(line.hasEnoughSpaceForInline(textNode._inlines[index], textNode._inlines, index + 1) || isForceContinue)) {
 			let isHardWrap = false;
-			let inline = textNode._inlines.shift();
+			let inline = textNode._inlines[index++];
 
 			if (inline.isWidthPartial && inline.width <= line.getAvailableWidth()) { // the next line is much wider
 				measureRest(inline, inline.text.length, 0);
@@ -1722,7 +1736,7 @@ class LayoutBuilder {
 					measureRest(newInline, maxChars, line.maxWidth);
 					measureRest(inline, inline.text.length, 0);
 
-					textNode._inlines.unshift(newInline);
+					textNode._inlines[--index] = newInline;
 					isHardWrap = true;
 				}
 			}
@@ -1732,6 +1746,8 @@ class LayoutBuilder {
 			isForceContinue = inline.noNewLine && !isHardWrap;
 		}
 
+		// Remove the used inlines at once, because shifting a long array for every inline is slow.
+		textNode._inlines.splice(0, index);
 		line.lastLineInParagraph = textNode._inlines.length === 0;
 
 		return line;

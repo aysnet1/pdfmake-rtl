@@ -138,7 +138,7 @@ class pdfmake {
 
 		protocol = protocol.replace(/:$/, '').toLowerCase();
 		this.urlProtocols.delete(protocol);
-		for (const filename of Object.keys(this.sharedVirtualfs.storage)) {
+		for (const filename of this.sharedVirtualfs.storage.keys()) {
 			if (filename.toLowerCase().startsWith(protocol + ':')) {
 				this.sharedVirtualfs.unlinkSync(filename);
 			}
@@ -168,7 +168,7 @@ class pdfmake {
 	}
 
 	clearUrlResourceCache() {
-		for (const filename of Object.keys(this.sharedVirtualfs.storage)) {
+		for (const filename of this.sharedVirtualfs.storage.keys()) {
 			const protocol = /^([a-z][a-z\d+.-]*):/i.exec(filename);
 			if (protocol && this.urlProtocols.has(protocol[1].toLowerCase())) {
 				this.sharedVirtualfs.unlinkSync(filename);
