@@ -6,7 +6,8 @@ import { isString, isNumber, isObject } from './helpers/variableType.js';
 import { stringifyNode, getNodeId, getNodeMargin } from './helpers/node.js';
 import { pack } from './helpers/tools.js';
 import qrEncoder from './qrEnc.js';
-import { containsRTL } from './rtlUtils.js';
+import { isListRTL } from './rtlUtils.js';
+import { getVisualText } from './bidi.js';
 
 class DocMeasure {
 	constructor(
@@ -209,22 +210,25 @@ class DocMeasure {
 				});
 			}
 
+			const isRTL = this.isListRTL(node.toc._items.map(item => item._textNodeRef));
+
 			for (let i = 0, l = node.toc._items.length; i < l; i++) {
 				let item = node.toc._items[i];
 				let lineStyle = item._textNodeRef.tocStyle || textStyle;
 				let lineMargin = item._textNodeRef.tocMargin || textMargin;
 				let lineNumberStyle = item._textNodeRef.tocNumberStyle || numberStyle;
 				let destination = getNodeId(item._nodeRef);
-				body.push([
-					{ text: item._textNodeRef.text, linkToDestination: destination, alignment: 'left', style: lineStyle, margin: lineMargin },
-					{ text: '00000', linkToDestination: destination, alignment: 'right', _tocItemRef: item._nodeRef, style: lineNumberStyle, margin: [0, lineMargin[1], 0, lineMargin[3]] }
-				]);
+				let row = [
+					{ text: item._textNodeRef.text, linkToDestination: destination, alignment: isRTL ? 'right' : 'left', style: lineStyle, margin: lineMargin },
+					{ text: '00000', linkToDestination: destination, alignment: isRTL ? 'left' : 'right', _tocItemRef: item._nodeRef, style: lineNumberStyle, margin: [0, lineMargin[1], 0, lineMargin[3]] }
+				];
+				body.push(isRTL ? row.reverse() : row);
 			}
 
 			node.toc._table = {
 				table: {
 					dontBreakRows: true,
-					widths: ['*', 'auto'],
+					widths: isRTL ? ['auto', '*'] : ['*', 'auto'],
 					body: body
 				},
 				layout: 'noBorders'
@@ -396,57 +400,53 @@ class DocMeasure {
 		}
 
 		if (separator) {
-			if (isRTL) {
-				// RTL: place separator before the number so it renders as  .1  (right-to-left: 1. )
-				if (Array.isArray(separator)) {
-					if (separator[1]) {
-						counterText = separator[1] + counterText;
-					}
-					if (separator[0]) {
-						counterText += separator[0];
-					}
-					counterText = ' ' + counterText;
-				} else {
-					counterText = ` ${separator}${counterText}`;
+			if (Array.isArray(separator)) {
+				if (separator[0]) {
+					counterText = separator[0] + counterText;
 				}
-			} else {
-				if (Array.isArray(separator)) {
-					if (separator[0]) {
-						counterText = separator[0] + counterText;
-					}
 
-					if (separator[1]) {
-						counterText += separator[1];
-					}
-					counterText += ' ';
-				} else {
-					counterText += `${separator} `;
+				if (separator[1]) {
+					counterText += separator[1];
 				}
+				counterText += ' ';
+			} else {
+				counterText += `${separator} `;
 			}
 		}
 
-		let markerColor = StyleContextStack.getStyleProperty(item, styleStack, 'markerColor', undefined) || styleStack.getProperty('color') || 'black';
-
-		// Resolve font: item font > style stack font > defaultStyle font > auto-detect (Cairo for RTL, Roboto for LTR)
-		let markerFont = StyleContextStack.getStyleProperty(item, styleStack, 'font', null);
-		if (!markerFont) {
-			markerFont = isRTL ? 'Cairo' : undefined;
+		if (isRTL) { // marker is only one inline, so its text is directly in visual order
+			counterText = getVisualText(counterText, null, 'rtl');
 		}
+
+		let markerColor = StyleContextStack.getStyleProperty(item, styleStack, 'markerColor', undefined) || styleStack.getProperty('color') || 'black';
 
 		let textArray = {
 			text: counterText,
 			color: markerColor
 		};
-		if (markerFont) {
-			textArray.font = markerFont;
+
+		// numbers look the same as digits in the text of items
+		if (isRTL && !StyleContextStack.getStyleProperty(item, styleStack, 'font', null) && this.pdfDocument.getFontFile('Cairo', false, false)) {
+			textArray.font = 'Cairo';
 		}
 
 		return { _inlines: this.textInlines.buildInlines(textArray, styleStack).items };
 	}
 
+	/**
+	 * Direction of the list: its property "rtl", property "rtl" of parent nodes or direction of its items
+	 *
+	 * @param {Array} items
+	 * @returns {boolean}
+	 */
+	isListRTL(items) {
+		return this.styleStack.getProperty('rtl') ?? (isListRTL(items) || this.styleStack.getProperty('_rtl') === true);
+	}
+
 	measureUnorderedList(node) {
 		let style = this.styleStack.clone();
 		let items = node.ul;
+		node._rtl = this.isListRTL(items);
 		node.type = node.type || 'disc';
 		node._gapSize = this.gapSizeForList();
 		node._minWidth = 0;
@@ -469,6 +469,7 @@ class DocMeasure {
 	measureOrderedList(node) {
 		let style = this.styleStack.clone();
 		let items = node.ol;
+		node._rtl = this.isListRTL(items);
 		node.type = node.type || 'decimal';
 		node.separator = node.separator || '.';
 		node.reversed = node.reversed || false;
@@ -479,16 +480,13 @@ class DocMeasure {
 		node._minWidth = 0;
 		node._maxWidth = 0;
 
-		// Detect if this is an RTL list
-		let isRTL = node.rtl || this._isListRTL(items);
-
 		let counter = node.start;
 		for (let i = 0, l = items.length; i < l; i++) {
 			let item = items[i] = this.measureNode(items[i]);
 
 			if (!item.ol && !item.ul) {
 				let counterValue = isNumber(item.counter) ? item.counter : counter;
-				item.listMarker = this.buildOrderedMarker(item, counterValue, style, item.listType || node.type, node.separator, isRTL);
+				item.listMarker = this.buildOrderedMarker(item, counterValue, style, item.listType || node.type, node.separator, node._rtl);
 				if (item.listMarker._inlines) {
 					node._gapSize.width = Math.max(node._gapSize.width, item.listMarker._inlines[0].width);
 				}
@@ -516,34 +514,6 @@ class DocMeasure {
 		}
 
 		return node;
-	}
-
-	/**
-	 * Check if a list contains predominantly RTL content
-	 * @param {Array} items - List items
-	 * @returns {boolean}
-	 */
-	_isListRTL(items) {
-		if (!items || !Array.isArray(items)) return false;
-		let rtlCount = 0;
-		let total = 0;
-		for (let i = 0; i < items.length; i++) {
-			let item = items[i];
-			let text = '';
-			if (typeof item === 'string') {
-				text = item;
-			} else if (item && item.text) {
-				text = typeof item.text === 'string' ? item.text :
-					Array.isArray(item.text) ? item.text.map(t => typeof t === 'string' ? t : (t && t.text) || '').join('') : '';
-			}
-			if (text) {
-				total++;
-				if (containsRTL(text)) {
-					rtlCount++;
-				}
-			}
-		}
-		return total > 0 && (rtlCount / total) >= 0.3;
 	}
 
 	measureSection(node) {

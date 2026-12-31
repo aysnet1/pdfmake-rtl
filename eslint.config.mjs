@@ -4,7 +4,7 @@ import js from "@eslint/js";
 
 export default [
 	{
-		ignores: ["src/3rd-party/svg-to-pdfkit/*"],
+		ignores: ["src/3rd-party/*/*"],
 	},
 
 	js.configs.recommended,

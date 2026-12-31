@@ -1,6 +1,7 @@
 import TextBreaker from './TextBreaker';
 import StyleContextStack from './StyleContextStack';
-import { containsRTL, getTextDirection } from './rtlUtils';
+import { containsArabic } from './rtlUtils';
+import { splitByDirection } from './bidi';
 
 const LEADING = /^(\s)+/g;
 const TRAILING = /(\s)+$/g;
@@ -64,10 +65,12 @@ class TextInlines {
 		const textBreaker = new TextBreaker();
 		let brokenText = textBreaker.getBreaks(flattenedTextArray, styleContextStack);
 
-		let measuredText = this.measure(brokenText, styleContextStack);
+		let measuredText = this.measure(splitByDirection(brokenText, styleContextStack), styleContextStack);
 
+		let joinedWidth = 0; // width of parts of one word with different directions
 		measuredText.forEach(inline => {
-			minWidth = Math.max(minWidth, getTrimmedWidth(inline));
+			minWidth = Math.max(minWidth, joinedWidth + getTrimmedWidth(inline));
+			joinedWidth = inline._bidi && inline._bidi.isJoined ? joinedWidth + inline.width : 0;
 
 			if (!currentLineWidth) {
 				currentLineWidth = { width: 0, leadingCut: inline.leadingCut, trailingCut: 0 };
@@ -108,47 +111,22 @@ class TextInlines {
 			// 1. Item-level font (set directly on the text node)
 			// 2. Style/named-style font (from style stack)
 			// 3. defaultStyle font (from document definition)
-			// 4. Auto-detect: Cairo for RTL/Arabic text, Roboto for LTR/Latin text
+			// 4. Auto-detect: Cairo for Arabic script, Roboto for other text
 			let font = StyleContextStack.getStyleProperty(item, styleContextStack, 'font', null);
 			let bold = StyleContextStack.getStyleProperty(item, styleContextStack, 'bold', false);
 			let italics = StyleContextStack.getStyleProperty(item, styleContextStack, 'italics', false);
 
 			if (!font) {
-				// No font set by item, style, or defaultStyle — auto-detect from text content
-				if (item.text && containsRTL(item.text)) {
+				font = 'Roboto';
+				if (containsArabic(item._bidi ? item._bidi.sourceText : item.text) && this.pdfDocument.getFontFile('Cairo', bold, italics)) {
 					font = 'Cairo';
-				} else {
-					font = 'Roboto';
 				}
 			}
 
 			item.font = this.pdfDocument.provideFont(font, bold, italics);
 
-			item.alignment = StyleContextStack.getStyleProperty(item, styleContextStack, 'alignment', 'left');
-
-			// RTL Support: detect direction and set isRTL on each inline
-			let direction = StyleContextStack.getStyleProperty(item, styleContextStack, 'direction', null);
-			if (direction === 'rtl') {
-				item.isRTL = true;
-				item.direction = 'rtl';
-			} else if (direction === 'ltr') {
-				item.isRTL = false;
-				item.direction = 'ltr';
-			} else {
-				// Auto-detect from text content
-				let textDir = getTextDirection(item.text);
-				item.isRTL = textDir === 'rtl';
-				item.direction = textDir === 'rtl' ? 'rtl' : 'ltr';
-			}
-
-			// For RTL text, auto-default alignment to 'right' if not explicitly set
-			if (item.isRTL && item.alignment === 'left') {
-				let explicitAlignment = StyleContextStack.getStyleProperty(item, styleContextStack, 'alignment', null);
-				if (!explicitAlignment) {
-					item.alignment = 'right';
-				}
-			}
-
+			item.alignment = StyleContextStack.getStyleProperty(item, styleContextStack, 'alignment', null) ||
+				(this.isRTL(item, styleContextStack) ? 'right' : 'left');
 			item.fontSize = StyleContextStack.getStyleProperty(item, styleContextStack, 'fontSize', 12);
 			item.fontFeatures = StyleContextStack.getStyleProperty(item, styleContextStack, 'fontFeatures', null);
 			item.characterSpacing = StyleContextStack.getStyleProperty(item, styleContextStack, 'characterSpacing', 0);
@@ -174,6 +152,9 @@ class TextInlines {
 			let lineHeight = StyleContextStack.getStyleProperty(item, styleContextStack, 'lineHeight', 1);
 
 			item.width = this.widthOfText(item.text, item);
+			if (item._bidi && item._bidi.isJoined) { // next part of the word follows
+				item.width += item.characterSpacing || 0;
+			}
 			item.height = item.font.lineHeight(item.fontSize) * lineHeight;
 
 			if (!item.leadingCut) {
@@ -200,6 +181,18 @@ class TextInlines {
 		}, this);
 
 		return array;
+	}
+
+	/**
+	 * Is right the default alignment of the text?
+	 *
+	 * @param {object} item
+	 * @param {StyleContextStack} styleContextStack
+	 * @returns {boolean}
+	 */
+	isRTL(item, styleContextStack) {
+		return StyleContextStack.getStyleProperty(item, styleContextStack, 'rtl', null) ??
+			(StyleContextStack.getStyleProperty(item, styleContextStack, '_rtl', false) || (!!item._bidi && item._bidi.baseLevel === 1));
 	}
 
 	/**

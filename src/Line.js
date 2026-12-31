@@ -98,14 +98,6 @@ class Line {
 		return (this.inlineWidths + inlineWidth - this.leadingCut - inlineTrailingCut) <= this.maxWidth;
 	}
 
-	/**
-	 * Check if this line should be rendered RTL
-	 * @returns {boolean}
-	 */
-	isRTL() {
-		return this.inlines.some(inline => inline.isRTL || inline.direction === 'rtl');
-	}
-
 	clone() {
 		let result = new Line(this.maxWidth);
 

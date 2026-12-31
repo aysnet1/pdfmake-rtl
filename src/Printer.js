@@ -6,7 +6,7 @@ import { tableLayouts } from './tableLayouts';
 import Renderer from './Renderer';
 import { isNumber, isValue } from './helpers/variableType';
 import { convertToDynamicContent } from './helpers/tools';
-import { containsRTL } from './rtlUtils';
+import { containsArabic } from './rtlUtils';
 
 /**
  * Printer which turns document definition into a pdf
@@ -97,10 +97,11 @@ class PdfPrinter {
 			builder.registerTableLayouts(options.tableLayouts);
 		}
 
-		// Set default style with Cairo font for RTL content if available
-		const defaultStyle = docDefinition.defaultStyle || ((docDefinition.rtl === true || this._containsRTLContent(docDefinition.content)) ? { fontSize: 14, font: 'Cairo' } : { fontSize: 12, font: 'Roboto' });
-
-
+		// Cairo is the default font of documents with right-to-left content, if it is available. The font of other
+		// documents is chosen in TextInlines, so Arabic text only in header, footer or image caption is readable too.
+		const isRTL = docDefinition.rtl === true || this._containsRTLContent(docDefinition.content);
+		const isCairoAvailable = this.pdfKitDoc.getFontFile('Cairo', false, false) !== null;
+		const defaultStyle = docDefinition.defaultStyle || (isRTL && isCairoAvailable ? { fontSize: 14, font: 'Cairo' } : { fontSize: 12 });
 
 		let pages = builder.layoutDocument(docDefinition.content, this.pdfKitDoc, docDefinition.styles || {}, defaultStyle, docDefinition.background, docDefinition.header, docDefinition.footer, docDefinition.watermark, docDefinition.pageBreakBefore);
 		let maxNumberPages = docDefinition.maxPagesNumber || -1;
@@ -228,7 +229,7 @@ class PdfPrinter {
 
 		// Handle strings
 		if (typeof content === 'string') {
-			return containsRTL(content);
+			return containsArabic(content);
 		}
 
 		// Handle objects
@@ -238,16 +239,13 @@ class PdfPrinter {
 				return true;
 			}
 
-			// Check text content
-			if (content.text) {
-				const textStr = typeof content.text === 'string' ? content.text :
-					Array.isArray(content.text) ? content.text.join('') : String(content.text);
-				if (containsRTL(textStr)) {
-					return true;
-				}
-			}
-
 			// Check nested structures
+			if (content.text && this._containsRTLContent(content.text)) {
+				return true;
+			}
+			if (content.section && this._containsRTLContent(content.section)) {
+				return true;
+			}
 			if (content.stack && this._containsRTLContent(content.stack)) {
 				return true;
 			}

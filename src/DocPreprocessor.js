@@ -1,6 +1,6 @@
 import { isString, isNumber, isValue, isEmptyObject } from './helpers/variableType';
 import { stringifyNode } from './helpers/node';
-import { processRTLElement, processRTLTable, containsRTL, applyRTLToNode } from './rtlUtils';
+import { copyReversedState, isTableRTL, reverseTableColumns } from './rtlUtils';
 
 const convertValueToString = value => {
 	if (isString(value)) {
@@ -16,19 +16,37 @@ const convertValueToString = value => {
 	return value;
 };
 
+/**
+ * Copy of the node without properties calculated by the library
+ *
+ * @param {any} value
+ * @returns {any}
+ */
+const cloneNode = value => {
+	if (Array.isArray(value)) {
+		return copyReversedState(value, value.map(cloneNode));
+	}
+	if (value === null || typeof value !== 'object' || Object.getPrototypeOf(value) !== Object.prototype) {
+		return value;
+	}
+
+	return Object.fromEntries(Object.entries(value)
+		.filter(([key]) => !key.startsWith('_') && key !== 'positions')
+		.map(([key, item]) => [key, cloneNode(item)]));
+};
+
 class DocPreprocessor {
+	constructor() {
+		this.processedNodes = new Set();
+		this.rtl = null;
+	}
+
 	preprocessDocument(docStructure) {
 		this.parentNode = null;
 		this.tocs = [];
 		this.nodeReferences = [];
-
-		// Check if RTL is enabled at document level
-		const documentRTL = docStructure.rtl === true;
-
-		// Process content for RTL if enabled
-		if (documentRTL && docStructure.content) {
-			docStructure.content = processRTLElement(docStructure.content, true);
-		}
+		this.processedNodes = new Set();
+		this.rtl = null; // property "rtl" of the closest parent node
 
 		return this.preprocessNode(docStructure, true);
 	}
@@ -37,6 +55,8 @@ class DocPreprocessor {
 		this.parentNode = null;
 		this.tocs = [];
 		this.nodeReferences = [];
+		this.processedNodes = new Set();
+		this.rtl = null; // property "rtl" of the closest parent node
 		return this.preprocessNode(node);
 	}
 
@@ -50,19 +70,24 @@ class DocPreprocessor {
 			node.text = convertValueToString(node.text);
 		}
 
-		// Apply RTL processing if rtl property is set on this node
-		if (node && typeof node === 'object' && node.rtl === true) {
-			node = processRTLElement(node, true);
+		if (this.processedNodes.has(node)) { // the same object is used more times in the document
+			node = cloneNode(node);
 		}
-		// Auto-detect RTL for text nodes without explicit rtl property
-		else if (node && typeof node === 'object' && node.text && typeof node.text === 'string' && containsRTL(node.text) && !node.rtl) {
-			node = applyRTLToNode(node, false);
-		}
-		// Auto-detect RTL for table nodes - reverse columns if table has RTL content
-		else if (node && typeof node === 'object' && node.table && !node.rtl) {
-			node = processRTLTable(node);
+		this.processedNodes.add(node);
+
+		const parentRTL = this.rtl;
+		if (typeof node.rtl === 'boolean') {
+			this.rtl = node.rtl;
 		}
 
+		node = this.preprocessNodeByType(node, isSectionAllowed);
+
+		this.rtl = parentRTL;
+
+		return node;
+	}
+
+	preprocessNodeByType(node, isSectionAllowed) {
 		if (node.section) {
 			if (!isSectionAllowed) {
 				throw new Error(`Incorrect document structure, section node is only allowed at the root level of document structure: ${stringifyNode(node)}`);
@@ -137,6 +162,15 @@ class DocPreprocessor {
 	}
 
 	preprocessTable(node) {
+		const table = node.table;
+		const isRTL = typeof table.rtl === 'boolean' ? table.rtl : this.rtl ?? isTableRTL(table.body);
+
+		node._rtl = isRTL;
+		table._rtl = isRTL;
+		if (isRTL) {
+			reverseTableColumns(table);
+		}
+
 		let col;
 		let row;
 		let cols;

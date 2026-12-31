@@ -8,9 +8,10 @@ import Line from './Line';
 import { isString, isValue, isNumber } from './helpers/variableType';
 import { stringifyNode, getNodeId } from './helpers/node';
 import { pack, offsetVector, convertToDynamicContent } from './helpers/tools';
+import { containsArabic } from './rtlUtils';
+import { getVisualText } from './bidi';
 import TextInlines from './TextInlines';
 import StyleContextStack from './StyleContextStack';
-import { containsRTL } from './rtlUtils';
 
 function addAll(target, otherArray) {
 	otherArray.forEach(item => {
@@ -309,7 +310,8 @@ class LayoutBuilder {
 		}
 
 		function getWatermarkObject(watermark, pageSize, pdfDocument, defaultStyle) {
-			watermark.font = watermark.font || defaultStyle.font || 'Roboto';
+			watermark.font = watermark.font || defaultStyle.font ||
+				(containsArabic(watermark.text) && pdfDocument.getFontFile('Cairo', !!watermark.bold, !!watermark.italics) ? 'Cairo' : 'Roboto');
 			watermark.fontSize = watermark.fontSize || 'auto';
 			watermark.color = watermark.color || 'black';
 			watermark.opacity = isNumber(watermark.opacity) ? watermark.opacity : 0.6;
@@ -325,9 +327,10 @@ class LayoutBuilder {
 				watermark.fontSize = getWatermarkFontSize(pageSize, watermark, pdfDocument);
 			}
 
+			const font = pdfDocument.provideFont(watermark.font, watermark.bold, watermark.italics);
 			let watermarkObject = {
-				text: watermark.text,
-				font: pdfDocument.provideFont(watermark.font, watermark.bold, watermark.italics),
+				text: getVisualText(watermark.text, font),
+				font: font,
 				fontSize: watermark.fontSize,
 				color: watermark.color,
 				opacity: watermark.opacity,
@@ -475,7 +478,9 @@ class LayoutBuilder {
 		this.linearNodeList.push(node);
 		decorateNode(node);
 
-		var prevTop = this.writer.context().getCurrentPosition().top;
+		if (this.writer.context().getCurrentPage() !== null) {
+			var prevTop = this.writer.context().getCurrentPosition().top;
+		}
 
 		applyMargins(() => {
 			let verticalAlignment = node.verticalAlignment;
@@ -546,8 +551,10 @@ class LayoutBuilder {
 			}
 		});
 
-		// TODO: for vertical alignment and does not work (at least) when page break in node
-		node.__height = this.writer.context().getCurrentPosition().top - prevTop;
+		if (prevTop !== undefined) {
+			// TODO: for vertical alignment and does not work (at least) when page break in node
+			node.__height = this.writer.context().getCurrentPosition().top - prevTop;
+		}
 	}
 
 	// vertical container
@@ -1037,9 +1044,7 @@ class LayoutBuilder {
 
 	// lists
 	processList(orderedList, node) {
-		// Detect if list is RTL based on content
-		let listItems = orderedList ? node.ol : node.ul;
-		let isRTLList = this._isListRTL(listItems);
+		let isRTLList = node._rtl;
 
 		const addMarkerToFirstLeaf = line => {
 			// I'm not very happy with the way list processing is implemented
@@ -1061,14 +1066,7 @@ class LayoutBuilder {
 					this.writer.addVector(vector);
 				} else if (marker._inlines) {
 					let markerLine = new Line(this.pageSize.width);
-					// Reset alignment and direction on marker inlines to prevent
-					// alignLine() from applying alignment offset on top of the
-					// manually calculated marker position
-					let markerInline = Object.assign({}, marker._inlines[0]);
-					markerInline.alignment = 'left';
-					markerInline.isRTL = false;
-					markerInline.direction = 'ltr';
-					markerLine.addInline(markerInline);
+					markerLine.addInline(marker._inlines[0]);
 					markerLine.listMarker = true;
 					if (isRTLList) {
 						// RTL: place text marker (number) in the right gap area with spacing
@@ -1109,34 +1107,6 @@ class LayoutBuilder {
 		} else {
 			this.writer.context().addMargin(-gapSize.width);
 		}
-	}
-
-	/**
-	 * Check if a list contains predominantly RTL content
-	 * @param {Array} items - List items
-	 * @returns {boolean}
-	 */
-	_isListRTL(items) {
-		if (!items || !Array.isArray(items)) return false;
-		let rtlCount = 0;
-		let total = 0;
-		for (let i = 0; i < items.length; i++) {
-			let item = items[i];
-			let text = '';
-			if (typeof item === 'string') {
-				text = item;
-			} else if (item && item.text) {
-				text = typeof item.text === 'string' ? item.text :
-					Array.isArray(item.text) ? item.text.map(t => typeof t === 'string' ? t : (t && t.text) || '').join('') : '';
-			}
-			if (text) {
-				total++;
-				if (containsRTL(text)) {
-					rtlCount++;
-				}
-			}
-		}
-		return total > 0 && (rtlCount / total) >= 0.3;
 	}
 
 	// tables
