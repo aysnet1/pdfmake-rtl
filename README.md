@@ -191,6 +191,17 @@ var pdf = pdfmake.createPdf(dd);
 pdf.write("output.pdf").then(() => console.log("PDF created!"));
 ```
 
+### Untrusted document definitions
+
+A document definition can read local files and URLs. If any part of it comes from users, restrict both:
+
+```js
+pdfmake.setUrlAccessPolicy((url) => new URL(url).origin === "https://cdn.example.com");
+pdfmake.setLocalAccessPolicy((file) => file.startsWith("assets/") && !file.includes(".."));
+```
+
+See [SECURITY.md](SECURITY.md) for details.
+
 ## Building from sources
 
 using npm:

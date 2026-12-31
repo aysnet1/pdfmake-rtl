@@ -1,0 +1,28 @@
+# Security policy
+
+## Reporting a vulnerability
+
+Please do not open a public issue. Use **Report a vulnerability** in the [Security tab](https://github.com/aysnet1/pdfmake-rtl/security) of this repository.
+
+Only the latest version published on npm receives security fixes.
+
+## Using pdfmake-rtl on a server
+
+A document definition decides which files and URLs are read while the PDF is created. If any part of it comes from users, define both policies before the first document:
+
+```js
+const path = require('path');
+const pdfmake = require('pdfmake-rtl');
+
+const assets = path.resolve('assets') + path.sep;
+
+pdfmake.setUrlAccessPolicy(url => new URL(url).origin === 'https://cdn.example.com');
+pdfmake.setLocalAccessPolicy(file => path.resolve(file).startsWith(assets));
+```
+
+- Both callbacks must return exactly `true` to allow access. An `async` callback always denies.
+- The URL policy is called before every request, and again for every redirect.
+- The local policy covers fonts, images (also inside SVG), attachments and embedded files.
+- `setUrlResourceCaching(true)` shares downloaded files between all documents, without the policy. Keep it off if you do not trust every document.
+- Do not let users supply fonts: `pdfkit` writes the name of the font to the PDF without escaping (CVE-2026-151173).
+- Never expose `dev-playground` to a network, it runs the code it receives.

@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+
+- Added `setUrlAccessPolicy()` to restrict which URLs may be downloaded, redirects included (same problem as CVE-2026-26801 in pdfmake)
+- Added `setLocalAccessPolicy()` to restrict which local files may be read by fonts, images, SVG images, attachments and embedded files (covers CVE-2026-114491 in pdfmake)
+- Downloaded files are no longer shared between documents (same problem as CVE-2026-119743 in pdfmake). Use `setUrlResourceCaching(true)` to restore the previous behavior
+- Headers of a URL resource are no longer sent to another origin after a redirect (same problem as CVE-2026-155673 in pdfmake)
+- Limited expansion of nested `<use>` references in SVG
+- Removed `express` from dependencies, it was installed for all users but used only by the dev playground
+- The dev playground listens only on localhost and refuses requests of other pages
+- Development tools without known vulnerabilities: replaced `string-replace-webpack-plugin`, updated `mocha`, added lock file
+
+### Fixed
+
+- Fixed attachments loaded from the virtual file system or from a URL
+- Fixed TrueType Collection fonts loaded from the virtual file system failing in the second document
+- Fixed `{ url, headers }` definitions losing their headers after the first document
+- Fixed the browser build, which was broken with current versions of `core-js`
+
+---
+
 ## [2.1.2] - 2026-02-10
 
 ### Added
