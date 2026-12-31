@@ -108,4 +108,14 @@ describe('Integration test: vertical alignment of moved rows', function () {
 			assert(text >= other[0] && text <= other.at(-1), `${text} is not between ${other[0]} and ${other.at(-1)}`);
 		});
 	});
+
+	it('should ignore height of a row which is not a number', function () {
+		const getBottom = heights => {
+			const pages = testHelper.renderPages('A6', { content: [{ table: { heights, body: [['a'], ['b'], ['c']] } }, 'end'] });
+			return pages[0].items.filter(node => node.type === 'line').at(-1).item.y;
+		};
+
+		assert.equal(getBottom([20, '*', 20]), getBottom([20, undefined, 20]));
+		assert.equal(getBottom([20, '30', 20]), getBottom([20, 30, 20]));
+	});
 });

@@ -221,7 +221,8 @@ class DocumentContext extends EventEmitter {
 		this.x = saved.x;
 
 		let y = saved.bottomMost.y;
-		if (height) {
+		height = Number(height); // other values, for example '*', are not supported by rows
+		if (height > 0) {
 			const previousBottom = saved.bottomByPage[saved.page] ?? saved.y;
 			if (saved.page === saved.bottomMost.page) {
 				y = Math.max(y, saved.y + height);
