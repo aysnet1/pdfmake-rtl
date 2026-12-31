@@ -1,6 +1,6 @@
-import { isString, isNumber, isValue, isEmptyObject } from './helpers/variableType';
-import { stringifyNode } from './helpers/node';
-import { copyReversedState, isTableRTL, reverseTableColumns } from './rtlUtils';
+import { isString, isNumber, isValue, isEmptyObject } from './helpers/variableType.js';
+import { stringifyNode } from './helpers/node.js';
+import { copyReversedState, isTableRTL, reverseTableColumns } from './rtlUtils.js';
 
 const convertValueToString = value => {
 	if (isString(value)) {
@@ -345,6 +345,10 @@ class DocPreprocessor {
 	}
 
 	preprocessAttachment(node) {
+		let src = node.attachment.src;
+		if (src && src.type === 'Buffer' && Array.isArray(src.data)) {
+			node.attachment.src = Buffer.from(src.data);
+		}
 		return node;
 	}
 

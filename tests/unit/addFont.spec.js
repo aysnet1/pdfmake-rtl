@@ -1,30 +1,22 @@
-'use strict';
+import assert from 'node:assert';
+import fs from 'node:fs';
+import http from 'node:http';
+import * as fontkit from 'fontkit';
 
-const assert = require('assert');
-const fs = require('fs');
-const http = require('http');
-const sinon = require('sinon');
-const fontkit = require('fontkit');
+import pdfmakeInstance from '../../src/pdfmake.js';
+import { VirtualFileSystem } from '../../src/virtual-fs.js';
 
-const PdfMakeBase = require('../../js/base').default;
-const OutputDocumentServer = require('../../js/OutputDocumentServer').default;
-const { VirtualFileSystem } = require('../../js/virtual-fs');
-
-const ROBOTO = 'tests/fonts/Roboto-Regular.ttf';
-const ROBOTO_BOLD = 'tests/fonts/Roboto-Medium.ttf';
+const ROBOTO = 'fonts/Roboto/Roboto-Regular.ttf';
+const ROBOTO_BOLD = 'fonts/Roboto/Roboto-Medium.ttf';
 const ARABIC = 'examples/fonts/Cairo-Regular.ttf';
 const ARABIC_BOLD = 'examples/fonts/Cairo-Bold.ttf';
 
 // new instance for every test, module pdfmake is a singleton
-class PdfMake extends PdfMakeBase {
+class PdfMake extends pdfmakeInstance.constructor {
 	constructor() {
 		super();
 		this.virtualfs = new VirtualFileSystem();
 		this.addFont('Roboto', ROBOTO);
-	}
-
-	_transformToDocument(doc) {
-		return new OutputDocumentServer(doc);
 	}
 }
 
@@ -36,12 +28,12 @@ describe('addFont', function () {
 	const render = async content => (await pdfmake.createPdf({ content, compress: false }).getBuffer());
 
 	beforeEach(function () {
-		sinon.stub(console, 'warn');
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
 		pdfmake = new PdfMake();
 	});
 
 	afterEach(function () {
-		sinon.restore();
+		vi.restoreAllMocks();
 	});
 
 	it('should use one file for all styles', function () {
@@ -102,7 +94,7 @@ describe('addFont', function () {
 
 			pdfmake.addFont('MyFont', url);
 			pdfmake.setUrlAccessPolicy(() => false);
-			await assert.rejects(render({ text: 'text', font: 'MyFont' }), /URL access policy/);
+			await assert.rejects(render({ text: 'text', font: 'MyFont' }), /resource access policy/);
 		} finally {
 			server.close();
 		}
@@ -111,7 +103,7 @@ describe('addFont', function () {
 	it('should respect the local access policy', async function () {
 		pdfmake.addFont('MyFont', ARABIC);
 		pdfmake.setLocalAccessPolicy(file => file !== ARABIC);
-		await assert.rejects(render({ text: 'text', font: 'MyFont' }), /local access policy/);
+		await assert.rejects(render({ text: 'text', font: 'MyFont' }), /resource access policy/);
 	});
 
 	it('should use the chosen font for Arabic text only', async function () {
@@ -136,7 +128,7 @@ describe('addFont', function () {
 
 	it('should not let the name of a font add objects to the PDF', async function () {
 		const TTFFont = Object.getPrototypeOf(fontkit.openSync(ARABIC));
-		sinon.stub(TTFFont, 'postscriptName').get(() => 'Evil>>\nendobj\n99 0 obj\n<</S/JavaScript/JS(alert)>>');
+		vi.spyOn(TTFFont, 'postscriptName', 'get').mockImplementation(() => 'Evil>>\nendobj\n99 0 obj\n<</S/JavaScript/JS(alert)>>');
 
 		pdfmake.addFont('MyFont', ARABIC);
 		const pdf = await render({ text: 'text', font: 'MyFont' });

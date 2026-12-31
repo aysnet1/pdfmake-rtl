@@ -1,6 +1,6 @@
-import { isNumber } from './helpers/variableType';
+import { isNumber } from './helpers/variableType.js';
 
-const groupDecorations = line => {
+const groupDecorations = (line, pdfDocument) => {
 	let groups = [];
 	let currentGroup = null;
 	for (let i = 0, l = line.inlines.length; i < l; i++) {
@@ -13,13 +13,14 @@ const groupDecorations = line => {
 		if (!Array.isArray(decoration)) {
 			decoration = [decoration];
 		}
-		let color = inline.decorationColor || inline.color || 'black';
+		let color = pdfDocument.resolveColor(pdfDocument.resolveColor(inline.decorationColor, inline.color), 'black');
 		let style = inline.decorationStyle || 'solid';
 		let thickness = isNumber(inline.decorationThickness) ? inline.decorationThickness : null;
 		for (let ii = 0, ll = decoration.length; ii < ll; ii++) {
 			let decorationItem = decoration[ii];
 			if (!currentGroup || decorationItem !== currentGroup.decoration ||
-				style !== currentGroup.decorationStyle || color !== currentGroup.decorationColor) {
+				style !== currentGroup.decorationStyle || color !== currentGroup.decorationColor ||
+				thickness !== currentGroup.decorationThickness) {
 
 				currentGroup = {
 					line: line,
@@ -49,25 +50,48 @@ class TextDecorator {
 		let height = line.getHeight();
 		for (let i = 0, l = line.inlines.length; i < l; i++) {
 			let inline = line.inlines[i];
-			if (!inline.background) {
+
+			let color = this.pdfDocument.resolveColor(inline.background, undefined);
+			if (!color) {
 				continue;
 			}
 
-			let color = inline.background;
 			let patternColor = this.pdfDocument.providePattern(inline.background);
 			if (patternColor !== null) {
 				color = patternColor;
 			}
 
+			let top = y;
+			let inlineHeight = height;
+			if (inline.baseline !== undefined) {
+				// lineHeightMode 'css': the background covers the content area of the font, not the whole line box
+				top = y + line.getAscenderHeight() - inline.font.ascender / 1000 * inline.fontSize;
+				inlineHeight = inline.naturalHeight;
+			}
+
 			let justifyShift = (inline.justifyShift || 0);
+			let rectX = x + inline.x - justifyShift;
+			let rectWidth = inline.width + justifyShift;
+
+			let lineStart = x + Math.min(0, line.inlines[0].leadingIndent || 0);
+			if (line.leadingCut > 0 && rectX < lineStart) {
+				// Clip the background of trimmed whitespace at the line start,
+				// keeping any negative leading indent used by the visible text.
+				rectWidth = rectX + rectWidth - lineStart;
+				rectX = lineStart;
+				if (rectWidth <= 0) {
+					continue;
+				}
+			}
+
 			this.pdfDocument.fillColor(color)
-				.rect(x + inline.x - justifyShift, y, inline.width + justifyShift, height)
+				.rect(rectX, top, rectWidth, inlineHeight)
 				.fill();
 		}
 	}
 
 	drawDecorations(line, x, y) {
-		let groups = groupDecorations(line);
+		let groups = groupDecorations(line, this.pdfDocument);
 		for (let i = 0, l = groups.length; i < l; i++) {
 			this._drawDecoration(groups[i], x, y);
 		}
@@ -78,7 +102,7 @@ class TextDecorator {
 			let max = 0;
 			for (let i = 0, l = group.inlines.length; i < l; i++) {
 				let inline = group.inlines[i];
-				max = inline.fontSize > max ? i : max;
+				max = inline.fontSize > group.inlines[max].fontSize ? i : max;
 			}
 			return group.inlines[max];
 		};
@@ -97,7 +121,7 @@ class TextDecorator {
 		let totalWidth = width();
 		let lineAscent = group.line.getAscenderHeight();
 		let ascent = biggerInline.font.ascender / 1000 * biggerInline.fontSize;
-		let height = biggerInline.height;
+		let height = biggerInline.naturalHeight !== undefined ? biggerInline.naturalHeight : biggerInline.height;
 		let descent = height - ascent;
 
 		let lw = isNumber(group.decorationThickness)
@@ -154,7 +178,7 @@ class TextDecorator {
 			let sh = 0.7, sv = 1;
 			let nbWaves = Math.ceil(totalWidth / (sh * 2)) + 1;
 			let rwx = x + firstInline.x - 1;
-			this.pdfDocument.rect(x + firstInline.x, y - sv, totalWidth, y + sv).clip();
+			this.pdfDocument.rect(x + firstInline.x, y - sv, totalWidth, 2 * sv).clip();
 			this.pdfDocument.lineWidth(lw / 3);
 			this.pdfDocument.moveTo(rwx, y);
 			for (let i = 0; i < nbWaves; i++) {

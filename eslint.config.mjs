@@ -52,6 +52,9 @@ export default [
 
 	{
 		files: ["tests/**/*.js"],
+		languageOptions: {
+			globals: globals.vitest,
+		},
 		rules: {
 			"no-unassigned-vars": 0, // tests pass undefined arguments by name
 		},

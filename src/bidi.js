@@ -1,6 +1,6 @@
-import bidiFactory from './3rd-party/bidi-js/bidi';
-import StyleContextStack from './StyleContextStack';
-import { containsRTL, getTextDirection } from './rtlUtils';
+import bidiFactory from './3rd-party/bidi-js/bidi.js';
+import StyleContextStack from './StyleContextStack.js';
+import { containsRTL, getTextDirection } from './rtlUtils.js';
 
 /*
  * Bidirectional text, see https://www.unicode.org/reports/tr9/

@@ -1,5 +1,6 @@
-import { PDFDocument as PDFKit } from 'pdfkit';
-import { isString } from './helpers/variableType';
+import { PDFDocument as PDFKitDocument } from 'pdfkit';
+import { sha256 } from '@noble/hashes/sha2.js';
+import { isString } from './helpers/variableType.js';
 
 const typeName = (bold, italics) => {
 	let type = 'normal';
@@ -53,9 +54,10 @@ const validateImageSize = image => {
 	}
 };
 
-class PDFDocument extends PDFKit {
-	constructor(fonts = {}, images = {}, patterns = {}, attachments = {}, options = {}, virtualfs = null, localAccessPolicy = null) {
+class PDFDocument extends PDFKitDocument {
+	constructor(fonts = {}, images = {}, patterns = {}, attachments = {}, options = {}, virtualfs = null, localAccessPolicy = undefined) {
 		super(options);
+		this.imageCache = new Map();
 
 		this.fonts = {};
 		this.fontCache = {};
@@ -80,7 +82,6 @@ class PDFDocument extends PDFKit {
 			}
 		}
 
-
 		this.images = images;
 		this.attachments = attachments;
 		this.virtualfs = virtualfs;
@@ -89,11 +90,13 @@ class PDFDocument extends PDFKit {
 	}
 
 	link(x, y, width, height, url, options) {
-		if (isString(url) && /[^\x20-\x7E]/.test(url)) { // PDF readers open only links in ASCII
+		if (isString(url)) {
 			try {
+				// encode Unicode in web URLs, including internationalized domains
 				url = new URL(url).href;
-			} catch { // not an absolute URL
-				url = encodeURI(url.toWellFormed ? url.toWellFormed() : url);
+			} catch {
+				// convert Unicode characters to ASCII percent escapes
+				url = url.replace(/[\u0080-\uD7FF\uE000-\u{10FFFF}]+/gu, encodeURIComponent);
 			}
 		}
 
@@ -126,10 +129,18 @@ class PDFDocument extends PDFKit {
 			if (!Array.isArray(def)) {
 				def = [def];
 			} else {
-				def = def.slice(); // do not change the font definition shared by all documents
+				def = def.slice();
 			}
 
-			def[0] = this.resolveFile(def[0]);
+			if (typeof def[0] === 'object' && def[0].url) {
+				def[0] = def[0].url;
+			}
+
+			if (this.virtualfs && this.virtualfs.existsSync(def[0])) {
+				def[0] = this.virtualfs.readFileSync(def[0]);
+			} else {
+				this.validateLocalFile(def[0]);
+			}
 
 			this.fontCache[familyName][type] = this.font(...def)._font;
 			sanitizeFontName(this.fontCache[familyName][type].font);
@@ -150,25 +161,43 @@ class PDFDocument extends PDFKit {
 		const realImageSrc = src => {
 			let image = this.images[src] || src;
 
-			if (isString(image) && image.startsWith('data:')) {
-				let index = image.indexOf('base64,');
-				if (index > -1) {
-					return Buffer.from(image.substring(index + 7), 'base64');
-				}
+			if (typeof image === 'object' && image.url) {
+				image = image.url;
 			}
 
-			return this.resolveFile(image);
+			if (this.virtualfs && this.virtualfs.existsSync(image)) {
+				return this.virtualfs.readFileSync(image);
+			}
+
+			if (typeof image !== 'string') {
+				return image;
+			}
+
+			let index = image.indexOf('base64,');
+			if (index < 0) {
+				return image;
+			}
+
+			return Buffer.from(image.substring(index + 7), 'base64');
 		};
 
-		if (this._imageRegistry[src]) {
+		if (typeof src === 'string' && this._imageRegistry[src]) {
 			return this._imageRegistry[src];
 		}
 
 		let image;
+		let hash;
+
 		let imageSrc = realImageSrc(src);
 
+		this.validateLocalFile(imageSrc);
+
 		try {
-			image = this.openImage(imageSrc);
+			if (typeof imageSrc !== 'string') {
+				const data = imageSrc instanceof ArrayBuffer ? new Uint8Array(imageSrc) : imageSrc;
+				hash = Buffer.from(sha256(data)).toString('base64');
+			}
+			image = this.imageCache.get(hash) || this.openImage(imageSrc);
 			if (!image) {
 				throw new Error('No image');
 			}
@@ -176,8 +205,15 @@ class PDFDocument extends PDFKit {
 			throw new Error(`Invalid image: ${error.toString()}\nImages dictionary should contain dataURL entries (or local file paths in node.js)`, { cause: error });
 		}
 
-		image.embed(this);
-		this._imageRegistry[src] = image;
+		if (!image.obj) {
+			image.embed(this);
+		}
+		if (hash) {
+			this.imageCache.set(hash, image);
+		}
+		if (typeof src === 'string') {
+			this._imageRegistry[src] = image;
+		}
 
 		return image;
 	}
@@ -208,57 +244,32 @@ class PDFDocument extends PDFKit {
 
 		let attachment = checkRequired(typeof src === 'object' ? src : this.attachments[src]);
 
-		return { ...attachment, src: this.resolveFile(attachment.src) };
+		if (typeof attachment.src === 'object' && attachment.src.url) {
+			attachment = { ...attachment, src: attachment.src.url };
+		}
+
+		if (this.virtualfs && this.virtualfs.existsSync(attachment.src)) {
+			return {
+				...attachment,
+				src: this.virtualfs.readFileSync(attachment.src)
+			};
+		}
+
+		this.validateLocalFile(attachment.src);
+
+		return attachment;
 	}
 
-	file(src, options = {}) {
-		this.validateLocalFile(src);
+	resolveColor(color, defaultColor) {
+		color = color || defaultColor;
 
-		return super.file(src, options);
-	}
-
-	/**
-	 * Returns content of file from the virtual file system, or the path if it may be read from the disk
-	 *
-	 * @param {any} src path, URL, { url, headers } object or binary data
-	 * @returns {any}
-	 */
-	resolveFile(src) {
-		if (src && src.url) {
-			src = src.url;
+		if (typeof this._normalizeColor === 'function') {
+			if (isString(color) && this._normalizeColor(color) === null) { // color is not valid
+				return defaultColor;
+			}
 		}
 
-		if (this.virtualfs && this.virtualfs.existsSync(src)) {
-			return this.virtualfs.readFileSync(src);
-		}
-
-		this.validateLocalFile(src);
-
-		return src;
-	}
-
-	/**
-	 * Checks access to an image which is opened by svg-to-pdfkit
-	 *
-	 * @param {string} src
-	 */
-	validateImage(src) {
-		if (!this._imageRegistry[src]) {
-			this.validateLocalFile(src);
-		}
-	}
-
-	/**
-	 * @param {any} path
-	 */
-	validateLocalFile(path) {
-		if (!this.localAccessPolicy || !isString(path) || path.startsWith('data:')) {
-			return;
-		}
-
-		if (this.localAccessPolicy(path) !== true) {
-			throw new Error(`Access to local file denied by local access policy: ${path}`);
-		}
+		return color;
 	}
 
 	setOpenActionAsPrint() {
@@ -269,6 +280,34 @@ class PDFDocument extends PDFKit {
 		});
 		this._root.data.OpenAction = printActionRef;
 		printActionRef.end();
+	}
+
+	file(src, options = {}) {
+		this.validateLocalFile(src);
+
+		return super.file(src, options);
+	}
+
+	validateLocalFile(path) {
+		if (typeof this.localAccessPolicy === 'undefined') {
+			return;
+		}
+
+		if (path instanceof Uint8Array || path instanceof ArrayBuffer) {
+			return;
+		}
+
+		if (!isString(path)) {
+			throw new Error('Access to local file denied by resource access policy: unsupported source type');
+		}
+
+		if (/^data:/.test(path)) {
+			return;
+		}
+
+		if (this.localAccessPolicy(path) !== true) {
+			throw new Error(`Access to local file denied by resource access policy: ${path}`);
+		}
 	}
 }
 

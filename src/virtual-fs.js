@@ -11,9 +11,6 @@ const normalizeFilename = filename => {
 };
 
 export class VirtualFileSystem {
-	/**
-	 * @param {?VirtualFileSystem} parent file system to read from when a file is not stored in this one
-	 */
 	constructor(parent = null) {
 		this.storage = {};
 		this.parent = parent;
@@ -33,7 +30,7 @@ export class VirtualFileSystem {
 		}
 
 		const normalizedFilename = normalizeFilename(filename);
-		return Object.prototype.hasOwnProperty.call(this.storage, normalizedFilename);
+		return typeof this.storage[normalizedFilename] !== 'undefined';
 	}
 
 	/**
@@ -75,6 +72,19 @@ export class VirtualFileSystem {
 		}
 
 		this.storage[normalizedFilename] = encoding || typeof content === 'string' ? Buffer.from(content, encoding) : content;
+	}
+
+	/**
+	 * @param {string} filename
+	 */
+	unlinkSync(filename) {
+		const normalizedFilename = normalizeFilename(filename);
+
+		if (typeof this.storage[normalizedFilename] === 'undefined') {
+			throw new Error(`File '${normalizedFilename}' not found in virtual file system`);
+		}
+
+		delete this.storage[normalizedFilename];
 	}
 
 }

@@ -1,18 +1,8 @@
-import Printer from './Printer';
-import virtualfs, { VirtualFileSystem } from './virtual-fs';
-import URLResolver from './URLResolver';
-import { pack } from './helpers/tools';
-import { isObject, isString } from './helpers/variableType';
-
-const isServer = () => typeof process !== 'undefined' && !!(process.versions && process.versions.node);
-
-const checkPolicyCallback = callback => {
-	if (callback !== null && callback !== undefined && typeof callback !== 'function') {
-		throw new Error("Parameter 'callback' has an invalid type. Function or null expected.");
-	}
-
-	return callback || null;
-};
+import Printer from './Printer.js';
+import virtualfs, { VirtualFileSystem } from './virtual-fs.js';
+import { pack } from './helpers/tools.js';
+import { isObject, isString } from './helpers/variableType.js';
+import URLResolver, { defaultUrlProtocols, fetchUrl } from './URLResolver.js';
 
 const FONT_STYLES = ['normal', 'bold', 'italics', 'bolditalics'];
 
@@ -47,12 +37,25 @@ const createFontDefinition = source => {
 class pdfmake {
 
 	constructor() {
-		this.virtualfs = virtualfs;
-		this.urlAccessPolicy = null;
-		this.localAccessPolicy = null;
+		this.sharedVirtualfs = virtualfs;
 		this.urlResourceCaching = false;
+		this.urlResourceConcurrency = 5;
+		this.urlAccessPolicy = undefined;
+		this.urlProtocols = new Map(defaultUrlProtocols);
+		this.localAccessPolicy = undefined;
 		this.accessPolicyWarned = false;
 		this.arabicFont = null;
+	}
+
+	/**
+	 * @returns {VirtualFileSystem} files shared by all documents
+	 */
+	get virtualfs() {
+		return this.sharedVirtualfs;
+	}
+
+	set virtualfs(virtualfs) {
+		this.sharedVirtualfs = virtualfs;
 	}
 
 	/**
@@ -69,47 +72,80 @@ class pdfmake {
 			throw new Error("Parameter 'options' has an invalid type. Object expected.");
 		}
 
-		options.progressCallback = this.progressCallback;
-		options.tableLayouts = this.tableLayouts;
-
 		if (this.arabicFont !== null && !(this.fonts && this.fonts[this.arabicFont])) {
 			throw new Error(`Arabic font '${this.arabicFont}' is not defined. Add it with addFont() or addFonts().`);
 		}
 
-		this._warnAboutMissingAccessPolicy();
+		options.progressCallback = this.progressCallback;
+		options.tableLayouts = this.tableLayouts;
 
-		// downloaded files are kept per document, otherwise one document could read what another one downloaded
-		const documentVirtualfs = this.urlResourceCaching ? this.virtualfs : new VirtualFileSystem(this.virtualfs);
-		const urlResolver = new URLResolver(documentVirtualfs, this.urlAccessPolicy);
+		const isServer = typeof process !== 'undefined' && process?.versions?.node && !this.accessPolicyWarned;
+		this.accessPolicyWarned = true; // servers create many documents, one warning is enough
+		if (typeof this.urlAccessPolicy === 'undefined' && isServer) {
+			console.warn(
+				'No URL access policy defined. Consider using setUrlAccessPolicy() to restrict external resource downloads.'
+			);
+		}
+		if (typeof this.localAccessPolicy === 'undefined' && isServer) {
+			console.warn(
+				'No local access policy defined. Consider using setLocalAccessPolicy() to restrict local file system access.'
+			);
+		}
 
-		let printer = new Printer(this.fonts, documentVirtualfs, urlResolver, this.localAccessPolicy, this.arabicFont);
+		const documentVirtualfs = new VirtualFileSystem(this.sharedVirtualfs);
+		let urlResolver = new URLResolver(documentVirtualfs, this.sharedVirtualfs, this.urlResourceConcurrency, this.urlProtocols);
+		urlResolver.setUrlAccessPolicy(this.urlAccessPolicy);
+
+		let printer = new Printer(this.fonts, documentVirtualfs, urlResolver, this.localAccessPolicy, this.urlResourceCaching, this.arabicFont);
 		const pdfDocumentPromise = printer.createPdfKitDocument(docDefinition, options);
 
 		return this._transformToDocument(pdfDocumentPromise);
 	}
 
 	/**
-	 * Decides which URLs may be downloaded, it is called before every request (redirects included).
-	 *
-	 * @param {?(url: string) => boolean} callback returns true for allowed URL
+	 * @param {(url: string) => boolean} callback
 	 */
 	setUrlAccessPolicy(callback) {
-		this.urlAccessPolicy = checkPolicyCallback(callback);
+		if (callback !== undefined && callback !== null && typeof callback !== 'function') {
+			throw new Error("Parameter 'callback' has an invalid type. Function or undefined expected.");
+		}
+
+		this.urlAccessPolicy = callback ?? undefined;
 	}
 
 	/**
-	 * Decides which local files may be read (images, fonts, attachments and embedded files).
-	 *
-	 * @param {?(path: string) => boolean} callback returns true for allowed path
+	 * @param {string} protocol
+	 * @param {(url: string, headers: object, validateUrlAccessPolicy: Function) => Promise<{buffer: (ArrayBuffer|Uint8Array), url: string}>} [handler]
 	 */
-	setLocalAccessPolicy(callback) {
-		this.localAccessPolicy = checkPolicyCallback(callback);
+	registerUrlProtocol(protocol, handler = fetchUrl) {
+		if (typeof protocol !== 'string' || !/^[a-z][a-z\d+.-]*:?$/i.test(protocol)) {
+			throw new Error("Parameter 'protocol' has an invalid value. URL scheme expected.");
+		}
+		if (typeof handler !== 'function') {
+			throw new Error("Parameter 'handler' has an invalid type. Function expected.");
+		}
+
+		this.urlProtocols.set(protocol.replace(/:$/, '').toLowerCase(), handler);
 	}
 
 	/**
-	 * Shares downloaded files between all documents. Enable it only if every document is trusted, because
-	 * the shared files are found by URL alone, without the access policy and the headers.
-	 *
+	 * @param {string} protocol
+	 */
+	unregisterUrlProtocol(protocol) {
+		if (typeof protocol !== 'string' || !/^[a-z][a-z\d+.-]*:?$/i.test(protocol)) {
+			throw new Error("Parameter 'protocol' has an invalid value. URL scheme expected.");
+		}
+
+		protocol = protocol.replace(/:$/, '').toLowerCase();
+		this.urlProtocols.delete(protocol);
+		for (const filename of Object.keys(this.sharedVirtualfs.storage)) {
+			if (filename.toLowerCase().startsWith(protocol + ':')) {
+				this.sharedVirtualfs.unlinkSync(filename);
+			}
+		}
+	}
+
+	/**
 	 * @param {boolean} enabled
 	 */
 	setUrlResourceCaching(enabled) {
@@ -118,6 +154,26 @@ class pdfmake {
 		}
 
 		this.urlResourceCaching = enabled;
+	}
+
+	/**
+	 * @param {number} concurrency
+	 */
+	setUrlResourceConcurrency(concurrency) {
+		if (!Number.isInteger(concurrency) || concurrency < 1) {
+			throw new Error("Parameter 'concurrency' must be a positive integer.");
+		}
+
+		this.urlResourceConcurrency = concurrency;
+	}
+
+	clearUrlResourceCache() {
+		for (const filename of Object.keys(this.sharedVirtualfs.storage)) {
+			const protocol = /^([a-z][a-z\d+.-]*):/i.exec(filename);
+			if (protocol && this.urlProtocols.has(protocol[1].toLowerCase())) {
+				this.sharedVirtualfs.unlinkSync(filename);
+			}
+		}
 	}
 
 	setProgressCallback(callback) {
@@ -134,6 +190,10 @@ class pdfmake {
 
 	clearTableLayouts() {
 		this.tableLayouts = {};
+	}
+
+	addFonts(fonts) {
+		this.fonts = pack(this.fonts, fonts);
 	}
 
 	/**
@@ -173,25 +233,12 @@ class pdfmake {
 		this.arabicFont = name;
 	}
 
-	addFonts(fonts) {
-		this.fonts = pack(this.fonts, fonts);
-	}
-
 	setFonts(fonts) {
 		this.fonts = fonts;
 	}
 
 	clearFonts() {
 		this.fonts = {};
-	}
-
-	_warnAboutMissingAccessPolicy() {
-		if (this.accessPolicyWarned || !isServer() || (this.urlAccessPolicy && this.localAccessPolicy)) {
-			return;
-		}
-
-		this.accessPolicyWarned = true;
-		console.warn('pdfmake-rtl: no access policy is defined. If document definitions come from users, restrict what they can read with setUrlAccessPolicy() and setLocalAccessPolicy().');
 	}
 
 	_transformToDocument(doc) {

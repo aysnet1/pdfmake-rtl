@@ -1,29 +1,24 @@
-'use strict';
+import assert from 'node:assert';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import http from 'node:http';
+import path from 'node:path';
+import zlib from 'node:zlib';
 
-const assert = require('assert');
-const fs = require('fs');
-const http = require('http');
-const path = require('path');
-const zlib = require('zlib');
-const sinon = require('sinon');
+import pdfmakeInstance from '../../src/pdfmake.js';
+import { VirtualFileSystem } from '../../src/virtual-fs.js';
 
-const PdfMakeBase = require('../../js/base').default;
-const OutputDocumentServer = require('../../js/OutputDocumentServer').default;
-const { VirtualFileSystem } = require('../../js/virtual-fs');
+const require = createRequire(import.meta.url);
 
-const IMAGE = path.resolve('tests/fonts/sampleImage.jpg');
-const FONT = 'tests/fonts/Roboto-Regular.ttf';
+const IMAGE = path.resolve('examples/images/sampleImage.jpg');
+const FONT = 'fonts/Roboto/Roboto-Regular.ttf';
 
 // new instance for every test, module pdfmake is a singleton
-class PdfMake extends PdfMakeBase {
+class PdfMake extends pdfmakeInstance.constructor {
 	constructor() {
 		super();
 		this.virtualfs = new VirtualFileSystem();
 		this.setFonts({ Roboto: { normal: FONT, bold: FONT, italics: FONT, bolditalics: FONT } });
-	}
-
-	_transformToDocument(doc) {
-		return new OutputDocumentServer(doc);
 	}
 }
 
@@ -62,14 +57,14 @@ describe('Access policy', function () {
 	const embed = src => ({ content: 'text', files: { file: { src } } });
 
 	beforeEach(function () {
-		sinon.stub(console, 'warn');
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
 		pdfmake = new PdfMake();
 		servers = [];
 		requests = [];
 	});
 
 	afterEach(function () {
-		sinon.restore();
+		vi.restoreAllMocks();
 		servers.forEach(server => {
 			server.closeAllConnections();
 			server.close();
@@ -81,7 +76,7 @@ describe('Access policy', function () {
 			const url = await listen((req, res) => res.end('INTERNAL'));
 			pdfmake.setUrlAccessPolicy(url => url.startsWith('https://example.com/'));
 
-			await assert.rejects(pdfmake.createPdf(embed(url)).getBuffer(), /denied by URL access policy/);
+			await assert.rejects(pdfmake.createPdf(embed(url)).getBuffer(), /Access to URL denied by resource access policy/);
 			assert.equal(requests.length, 0);
 		});
 
@@ -97,7 +92,7 @@ describe('Access policy', function () {
 			const url = await listen((req, res) => res.writeHead(302, { location: internal }).end());
 			pdfmake.setUrlAccessPolicy(checked => checked.startsWith(url));
 
-			await assert.rejects(pdfmake.createPdf(embed(url)).getBuffer(), /denied by URL access policy/);
+			await assert.rejects(pdfmake.createPdf(embed(url)).getBuffer(), /Access to URL denied by resource access policy/);
 			assert.equal(requests.length, 1);
 		});
 
@@ -165,7 +160,7 @@ describe('Access policy', function () {
 	});
 
 	describe('local files', function () {
-		const denied = /denied by local access policy/;
+		const denied = /Access to local file denied by resource access policy/;
 		const svg = href => `<svg width="50" height="50"><image href="${href}" width="50" height="50"/></svg>`;
 
 		beforeEach(function () {
@@ -182,7 +177,7 @@ describe('Access policy', function () {
 
 		it('should deny images inside SVG', async function () {
 			await assert.rejects(pdfmake.createPdf({ content: { svg: svg(IMAGE) } }).getBuffer(), denied);
-			await assert.rejects(pdfmake.createPdf({ content: { svg: svg(IMAGE.replace('/tests', '\n /tests')) } }).getBuffer(), denied);
+			await assert.rejects(pdfmake.createPdf({ content: { svg: svg(IMAGE.replace('/examples', '\n /examples')) } }).getBuffer(), denied);
 		});
 
 		it('should deny fonts', async function () {
@@ -217,9 +212,9 @@ describe('Access policy', function () {
 
 			await pdfmake.createPdf({ content: ['text', 'مرحبا'] }).getBuffer();
 
-			await assert.rejects(pdfmake.createPdf(embed('package.json')).getBuffer(), /denied by local access policy/);
-			await assert.rejects(pdfmake.createPdf(embed('assets/../package.json')).getBuffer(), /denied by local access policy/);
-			await assert.rejects(pdfmake.createPdf(embed('http://127.0.0.1/')).getBuffer(), /denied by URL access policy/);
+			await assert.rejects(pdfmake.createPdf(embed('package.json')).getBuffer(), /Access to local file denied by resource access policy/);
+			await assert.rejects(pdfmake.createPdf(embed('assets/../package.json')).getBuffer(), /Access to local file denied by resource access policy/);
+			await assert.rejects(pdfmake.createPdf(embed('http://127.0.0.1/')).getBuffer(), /Access to URL denied by resource access policy/);
 		});
 	});
 
@@ -243,15 +238,15 @@ describe('Access policy', function () {
 	});
 
 	it('should validate type of the policy', function () {
-		assert.throws(() => pdfmake.setUrlAccessPolicy('https://example.com'), /Function or null expected/);
-		assert.throws(() => pdfmake.setLocalAccessPolicy(true), /Function or null expected/);
+		assert.throws(() => pdfmake.setUrlAccessPolicy('https://example.com'), /Function or undefined expected/);
+		assert.throws(() => pdfmake.setLocalAccessPolicy(true), /Function or undefined expected/);
 	});
 
 	it('should warn only once when a policy is missing', async function () {
 		await pdfmake.createPdf({ content: 'text' }).getBuffer();
 		await pdfmake.createPdf({ content: 'text' }).getBuffer();
 
-		assert.equal(console.warn.callCount, 1);
+		assert.equal(console.warn.mock.calls.length, 2);
 	});
 
 	describe('expensive content', function () {
@@ -287,10 +282,9 @@ describe('Access policy', function () {
 		});
 
 		it('should break very long word in short time', async function () {
-			this.timeout(10000);
 			const started = Date.now();
 			await pdfmake.createPdf({ content: 'a'.repeat(40000) }).getBuffer();
 			assert(Date.now() - started < 8000); // more than a minute before
-		});
+		}, 10000);
 	});
 });

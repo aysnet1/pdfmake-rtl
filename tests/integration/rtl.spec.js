@@ -1,11 +1,12 @@
-const assert = require('assert');
+import assert from 'node:assert';
 
-const Printer = require('../../js/Printer').default;
-const Renderer = require('../../js/Renderer').default;
-const { splitByDirection, reorderLine, getVisualParts } = require('../../js/bidi');
-const { getTextDirection } = require('../../js/rtlUtils');
-const Roboto = require('../../fonts/Roboto');
-const Cairo = require('../../fonts/Cairo');
+import Printer from '../../src/Printer.js';
+import Renderer from '../../src/Renderer.js';
+import { splitByDirection, reorderLine, getVisualParts } from '../../src/bidi.js';
+import bidiFactory from '../../src/3rd-party/bidi-js/bidi.js';
+import { getTextDirection } from '../../src/rtlUtils.js';
+import Roboto from '../../fonts/Roboto.js';
+import Cairo from '../../fonts/Cairo.js';
 
 describe('Integration test: right-to-left', function () {
 
@@ -101,8 +102,7 @@ describe('Integration test: right-to-left', function () {
 		});
 
 		it('should be the same as the reference algorithm', function () {
-			const bidi = require('../../js/3rd-party/bidi-js/bidi');
-			const { getEmbeddingLevels, getReorderedString } = (bidi.default || bidi)();
+			const { getEmbeddingLevels, getReorderedString } = bidiFactory();
 			const font = { font: { layout: value => ({ direction: ARABIC.test(value) ? 'rtl' : 'ltr' }) } };
 
 			[

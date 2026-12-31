@@ -1,34 +1,36 @@
-'use strict';
+import PDFDocument from '../../src/PDFDocument.js';
+import sizes from '../../src/standardPageSizes.js';
+import LayoutBuilder from '../../src/LayoutBuilder.js';
+import SVGMeasure from '../../src/SVGMeasure.js';
 
-var PDFDocument = require('../../js/PDFDocument').default;
-var sizes = require('../../js/standardPageSizes').default;
-var LayoutBuilder = require('../../js/LayoutBuilder').default;
-var SVGMeasure = require('../../js/SVGMeasure').default;
-
-class IntegrationTestHelper {
+export default class IntegrationTestHelper {
 	constructor() {
 		this.MARGINS = { top: 40, left: 40, right: 40, bottom: 40 };
 		this.LINE_HEIGHT = 14.0625;
 		this.DEFAULT_BULLET_SPACER = '9. ';
 	}
 
-	renderPages(sizeName, docDefinition) {
+	renderPages(sizeName, docDefinition, options = {}) {
 		var size = sizes[sizeName];
 		docDefinition.images = docDefinition.images || {};
 		docDefinition.attachments = docDefinition.attachments || {};
 		var fontDescriptors = {
 			Roboto: {
-				normal: 'tests/fonts/Roboto-Regular.ttf',
-				bold: 'tests/fonts/Roboto-Medium.ttf',
-				italics: 'tests/fonts/Roboto-Italic.ttf',
-				bolditalics: 'tests/fonts/Roboto-Italic.ttf'
+				normal: 'fonts/Roboto/Roboto-Regular.ttf',
+				bold: 'fonts/Roboto/Roboto-Medium.ttf',
+				italics: 'fonts/Roboto/Roboto-Italic.ttf',
+				bolditalics: 'fonts/Roboto/Roboto-MediumItalic.ttf'
 			}
 		};
 
 		var pageSize = { width: size[0], height: size[1], orientation: 'portrait' };
 
-		this.pdfDocument = new PDFDocument(fontDescriptors, docDefinition.images, docDefinition.attachments, { size: [pageSize.width, pageSize.height], compress: false });
-		var builder = new LayoutBuilder(pageSize, { left: this.MARGINS.left, right: this.MARGINS.right, top: this.MARGINS.top, bottom: this.MARGINS.bottom }, new SVGMeasure());
+		if (docDefinition.pageOrientation === 'landscape') {
+			pageSize = { width: size[1], height: size[0], orientation: 'landscape' };
+		}
+
+		this.pdfDocument = new PDFDocument(fontDescriptors, docDefinition.images, docDefinition.patterns || {}, docDefinition.attachments, { size: [pageSize.width, pageSize.height], compress: false });
+		var builder = new LayoutBuilder(pageSize, { left: this.MARGINS.left, right: this.MARGINS.right, top: this.MARGINS.top, bottom: this.MARGINS.bottom }, new SVGMeasure(), options.unbreakableOverflow);
 
 		return builder.layoutDocument(
 			docDefinition.content,
@@ -37,7 +39,6 @@ class IntegrationTestHelper {
 			docDefinition.background,
 			docDefinition.header,
 			docDefinition.footer,
-			docDefinition.images,
 			docDefinition.watermark,
 			docDefinition.pageBreakBefore
 		);
@@ -51,5 +52,3 @@ class IntegrationTestHelper {
 		return this.pdfDocument.fontCache['Roboto'].normal.widthOfString(inlines, 12);
 	}
 }
-
-module.exports = IntegrationTestHelper;

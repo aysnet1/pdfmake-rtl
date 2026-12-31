@@ -1,17 +1,17 @@
-import DocPreprocessor from './DocPreprocessor';
-import DocMeasure from './DocMeasure';
-import DocumentContext from './DocumentContext';
-import PageElementWriter from './PageElementWriter';
-import ColumnCalculator from './columnCalculator';
-import TableProcessor from './TableProcessor';
-import Line from './Line';
-import { isString, isValue, isNumber } from './helpers/variableType';
-import { stringifyNode, getNodeId } from './helpers/node';
-import { pack, offsetVector, convertToDynamicContent } from './helpers/tools';
-import { containsArabic, getArabicFont } from './rtlUtils';
-import { getVisualParts } from './bidi';
-import TextInlines from './TextInlines';
-import StyleContextStack from './StyleContextStack';
+import DocPreprocessor from './DocPreprocessor.js';
+import DocMeasure from './DocMeasure.js';
+import DocumentContext from './DocumentContext.js';
+import PageElementWriter from './PageElementWriter.js';
+import ColumnCalculator from './columnCalculator.js';
+import TableProcessor from './TableProcessor.js';
+import Line from './Line.js';
+import { isString, isValue, isNumber } from './helpers/variableType.js';
+import { stringifyNode, getNodeId } from './helpers/node.js';
+import { pack, offsetVector, convertToDynamicContent } from './helpers/tools.js';
+import { containsArabic, getArabicFont } from './rtlUtils.js';
+import { getVisualParts } from './bidi.js';
+import TextInlines from './TextInlines.js';
+import StyleContextStack from './StyleContextStack.js';
 
 function addAll(target, otherArray) {
 	otherArray.forEach(item => {
@@ -28,14 +28,20 @@ class LayoutBuilder {
 	 * @param {object} pageSize - an object defining page width and height
 	 * @param {object} pageMargins - an object defining top, left, right and bottom margins
 	 * @param {object} svgMeasure
+	 * @param {string} unbreakableOverflow
 	 */
-	constructor(pageSize, pageMargins, svgMeasure) {
+	constructor(pageSize, pageMargins, svgMeasure, unbreakableOverflow = 'allowBreak') {
 		this.pageSize = pageSize;
 		this.pageMargins = pageMargins;
 		this.svgMeasure = svgMeasure;
+		this.unbreakableOverflow = unbreakableOverflow;
 		this.tableLayouts = {};
 		this.nestedLevel = 0;
 		this.verticalAlignmentItemStack = [];
+		this.backgroundLevel = 0;
+		this.contentNodes = [];
+		this.breakableBlocks = new Set();
+		this.splitRowSpanGroups = new Set();
 	}
 
 	registerTableLayouts(tableLayouts) {
@@ -87,7 +93,8 @@ class LayoutBuilder {
 
 			linearNodeList = linearNodeList.filter(hasRenderableContent);
 
-			linearNodeList.forEach(node => {
+			const nodesByPage = [];
+			linearNodeList.forEach((node, index) => {
 				let nodeInfo = {};
 				[
 					'id', 'text', 'ul', 'ol', 'table', 'image', 'qr', 'canvas', 'svg', 'columns',
@@ -104,43 +111,47 @@ class LayoutBuilder {
 				nodeInfo.stack = Array.isArray(node.stack);
 
 				node.nodeInfo = nodeInfo;
+
+				nodeInfo.pageNumbers.forEach(pageNumber => {
+					nodesByPage[pageNumber] = nodesByPage[pageNumber] || [];
+					nodesByPage[pageNumber].push({ index, nodeInfo });
+				});
 			});
+
+			const findFirstNodeAtOrAfter = (nodes, index) => {
+				let low = 0;
+				let high = nodes.length;
+
+				while (low < high) {
+					const middle = Math.floor((low + high) / 2);
+					if (nodes[middle].index < index) {
+						low = middle + 1;
+					} else {
+						high = middle;
+					}
+				}
+
+				return low;
+			};
+
+			const getNodeInfos = (nodes, start, end) => nodes.slice(start, end).map(entry => entry.nodeInfo);
 
 			for (let index = 0; index < linearNodeList.length; index++) {
 				let node = linearNodeList[index];
 				if (node.pageBreak !== 'before' && !node.pageBreakCalculated) {
 					node.pageBreakCalculated = true;
 					let pageNumber = node.nodeInfo.pageNumbers[0];
+					const nodesOnPage = nodesByPage[pageNumber] || [];
+					const nodeOnPageIndex = findFirstNodeAtOrAfter(nodesOnPage, index);
 
 					if (
 						pageBreakBeforeFct(node.nodeInfo, {
-							getFollowingNodesOnPage: () => {
-								let followingNodesOnPage = [];
-								for (let ii = index + 1, l = linearNodeList.length; ii < l; ii++) {
-									if (linearNodeList[ii].nodeInfo.pageNumbers.indexOf(pageNumber) > -1) {
-										followingNodesOnPage.push(linearNodeList[ii].nodeInfo);
-									}
-								}
-								return followingNodesOnPage;
-							},
+							getFollowingNodesOnPage: () => getNodeInfos(nodesOnPage, nodeOnPageIndex + 1),
 							getNodesOnNextPage: () => {
-								let nodesOnNextPage = [];
-								for (let ii = index + 1, l = linearNodeList.length; ii < l; ii++) {
-									if (linearNodeList[ii].nodeInfo.pageNumbers.indexOf(pageNumber + 1) > -1) {
-										nodesOnNextPage.push(linearNodeList[ii].nodeInfo);
-									}
-								}
-								return nodesOnNextPage;
+								const nextPageNodes = nodesByPage[pageNumber + 1] || [];
+								return getNodeInfos(nextPageNodes, findFirstNodeAtOrAfter(nextPageNodes, index + 1));
 							},
-							getPreviousNodesOnPage: () => {
-								let previousNodesOnPage = [];
-								for (let ii = 0; ii < index; ii++) {
-									if (linearNodeList[ii].nodeInfo.pageNumbers.indexOf(pageNumber) > -1) {
-										previousNodesOnPage.push(linearNodeList[ii].nodeInfo);
-									}
-								}
-								return previousNodesOnPage;
-							},
+							getPreviousNodesOnPage: () => getNodeInfos(nodesOnPage, 0, nodeOnPageIndex),
 						})
 					) {
 						node.pageBreak = 'before';
@@ -161,11 +172,19 @@ class LayoutBuilder {
 			});
 		}
 
-		let result = this.tryLayoutDocument(docStructure, pdfDocument, styleDictionary, defaultStyle, background, header, footer, watermark);
-		while (addPageBreaksIfNecessary(result.linearNodeList, result.pages)) {
-			resetXYs(result);
+		this.breakableBlocks.clear();
+		this.splitRowSpanGroups.clear();
+		let result;
+		let repeatLayout;
+		do {
+			const breakableBlockCount = this.breakableBlocks.size + this.splitRowSpanGroups.size;
 			result = this.tryLayoutDocument(docStructure, pdfDocument, styleDictionary, defaultStyle, background, header, footer, watermark);
-		}
+			// Reuse the normal layout pass to restore consumed text and table state.
+			repeatLayout = this.breakableBlocks.size + this.splitRowSpanGroups.size !== breakableBlockCount || addPageBreaksIfNecessary(result.pageBreakNodes, result.pages);
+			if (repeatLayout) {
+				resetXYs(result);
+			}
+		} while (repeatLayout);
 
 		return result.pages;
 	}
@@ -192,10 +211,11 @@ class LayoutBuilder {
 		};
 
 		this.linearNodeList = [];
+		this.contentNodes = [];
 		docStructure = this.docPreprocessor.preprocessDocument(docStructure);
 		docStructure = this.docMeasure.measureDocument(docStructure);
 
-		this.writer = new PageElementWriter(new DocumentContext());
+		this.writer = new PageElementWriter(new DocumentContext(), this.unbreakableOverflow);
 
 		this.writer.context().addListener('pageAdded', (page) => {
 			let backgroundGetter = background;
@@ -215,10 +235,12 @@ class LayoutBuilder {
 		}
 
 		this.processNode(docStructure);
+		// Backgrounds, headers and footers must not participate in page break decisions.
+		const pageBreakNodes = this.contentNodes.slice();
 		this.addHeadersAndFooters(header, footer);
 		this.addWatermark(watermark, pdfDocument, defaultStyle);
 
-		return { pages: this.writer.context().pages, linearNodeList: this.linearNodeList };
+		return { pages: this.writer.context().pages, linearNodeList: this.linearNodeList, pageBreakNodes };
 	}
 
 	addBackground(background) {
@@ -230,11 +252,21 @@ class LayoutBuilder {
 		let pageBackground = backgroundGetter(context.page + 1, pageSize);
 
 		if (pageBackground) {
-			this.writer.beginUnbreakableBlock(pageSize.width, pageSize.height);
-			pageBackground = this.docPreprocessor.preprocessBlock(pageBackground);
-			this.processNode(this.docMeasure.measureBlock(pageBackground));
-			this.writer.commitUnbreakableBlock(0, 0);
-			context.backgroundLength[context.page] += pageBackground.positions.length;
+			const repeatables = this.writer.repeatables;
+			this.writer.repeatables = [];
+			this.backgroundLevel++;
+			try {
+				const page = context.getCurrentPage();
+				const itemsLength = page.items.length;
+				this.writer.beginUnbreakableBlock(pageSize.width, pageSize.height);
+				pageBackground = this.docPreprocessor.preprocessBlock(pageBackground);
+				this.processNode(this.docMeasure.measureBlock(pageBackground));
+				this.writer.commitUnbreakableBlock(0, 0);
+				context.backgroundLength[context.page] += page.items.length - itemsLength;
+			} finally {
+				this.writer.repeatables = repeatables;
+				this.backgroundLevel--;
+			}
 		}
 	}
 
@@ -405,17 +437,20 @@ class LayoutBuilder {
 				this.writer.moveToNextPage(node.pageOrientation);
 			} else if (node.pageBreak === 'beforeOdd') {
 				this.writer.moveToNextPage(node.pageOrientation);
-				if ((this.writer.context().page + 1) % 2 === 1) {
+				if ((this.writer.context().page + 1) % 2 === 0) {
 					this.writer.moveToNextPage(node.pageOrientation);
 				}
 			} else if (node.pageBreak === 'beforeEven') {
 				this.writer.moveToNextPage(node.pageOrientation);
-				if ((this.writer.context().page + 1) % 2 === 0) {
+				if ((this.writer.context().page + 1) % 2 === 1) {
 					this.writer.moveToNextPage(node.pageOrientation);
 				}
 			}
 
 			const isDetachedBlock = node.relativePosition || node.absolutePosition;
+			if (this.breakableBlocks.has(node) && !isDetachedBlock) {
+				this.moveToNextPageIfNeeded();
+			}
 
 			// Detached nodes have no margins, their position is only determined by 'x' and 'y'
 			if (margin && !isDetachedBlock) {
@@ -425,7 +460,11 @@ class LayoutBuilder {
 				if (availableHeight - margin[1] < 0) {
 					// Consume the whole available space
 					this.writer.context().moveDown(availableHeight);
-					this.writer.moveToNextPage(node.pageOrientation);
+					if (this.writer.context().inSnakingColumns() && !this.writer.context().isInNestedNonSnakingGroup()) {
+						this.snakingAwarePageBreak(node.pageOrientation);
+					} else {
+						this.writer.moveToNextPage(node.pageOrientation);
+					}
 					/**
 					 * TODO - Something to consider:
 					 * Right now the node starts at the top of next page (after header)
@@ -438,7 +477,23 @@ class LayoutBuilder {
 				// Apply lateral margins
 				this.writer.context().addMargin(margin[0], margin[2]);
 			}
-			callback();
+
+			const contentPage = this.writer.context().getCurrentPage();
+			const contentTop = this.writer.context().y;
+
+			const movedTo = callback();
+
+			// Measure before a bottom margin or an explicit break can change the page.
+			// Margins belong to the aligned box even when they do not fit on this page.
+			node.__height = contentPage && contentPage === this.writer.context().getCurrentPage()
+				? this.writer.context().y - contentTop
+				: undefined;
+			if (node.__height !== undefined && margin && !isDetachedBlock) {
+				node.__height += margin[1] + margin[3];
+			}
+			if (movedTo) { // the top margin stayed on the previous page
+				node.__height = this.writer.context().y - movedTo.y + (margin && !isDetachedBlock ? margin[3] : 0);
+			}
 
 			// Detached nodes have no margins, their position is only determined by 'x' and 'y'
 			if (margin && !isDetachedBlock) {
@@ -447,7 +502,11 @@ class LayoutBuilder {
 				// Necessary for nodes inside tables
 				if (availableHeight - margin[3] < 0) {
 					this.writer.context().moveDown(availableHeight);
-					this.writer.moveToNextPage(node.pageOrientation);
+					if (this.writer.context().inSnakingColumns() && !this.writer.context().isInNestedNonSnakingGroup()) {
+						this.snakingAwarePageBreak(node.pageOrientation);
+					} else {
+						this.writer.moveToNextPage(node.pageOrientation);
+					}
 					/**
 					 * TODO - Something to consider:
 					 * Right now next node starts at the top of next page (after header)
@@ -465,57 +524,39 @@ class LayoutBuilder {
 				this.writer.moveToNextPage(node.pageOrientation);
 			} else if (node.pageBreak === 'afterOdd') {
 				this.writer.moveToNextPage(node.pageOrientation);
-				if ((this.writer.context().page + 1) % 2 === 1) {
+				if ((this.writer.context().page + 1) % 2 === 0) {
 					this.writer.moveToNextPage(node.pageOrientation);
 				}
 			} else if (node.pageBreak === 'afterEven') {
 				this.writer.moveToNextPage(node.pageOrientation);
-				if ((this.writer.context().page + 1) % 2 === 0) {
+				if ((this.writer.context().page + 1) % 2 === 1) {
 					this.writer.moveToNextPage(node.pageOrientation);
 				}
 			}
 		};
 
 		this.linearNodeList.push(node);
-		decorateNode(node);
-
-		if (this.writer.context().getCurrentPage() !== null) {
-			var prevTop = this.writer.context().getCurrentPosition().top;
+		if (this.backgroundLevel === 0) {
+			this.contentNodes.push(node);
 		}
-
-		// Content which does not fit on the page moves to the next one, so its alignment has to begin there too
-		const isAligned = isVerticalAlignmentAllowed && !!node.verticalAlignment;
-		const firstPageIndex = this.writer.context().page;
-		let verticalAlignmentStart = null;
-		let alignedHeight = null;
-		const updateVerticalAlignmentStart = () => {
-			const context = this.writer.context();
-			const page = context.getCurrentPage();
-			if (verticalAlignmentStart && verticalAlignmentStart.page.items.at(-1) === verticalAlignmentStart.lastItem) {
-				verticalAlignmentStart = { page, pageIndex: context.page, lastItem: page.items.at(-1), y: context.y, isMoved: true };
-			} else {
-				verticalAlignmentStart = null; // content is on more pages
-			}
-		};
+		decorateNode(node);
 
 		applyMargins(() => {
 			let verticalAlignment = node.verticalAlignment;
-			if (isAligned) {
-				var verticalAlignmentFirstPage = this.writer.context().getCurrentPage();
+			if (isVerticalAlignmentAllowed && verticalAlignment) {
 				var verticalAlignmentBegin = this.writer.beginVerticalAlignment(verticalAlignment);
-				const { page, y } = this.writer.context();
-				// top margin can move the content too
-				verticalAlignmentStart = { page: verticalAlignmentFirstPage, pageIndex: page, lastItem: verticalAlignmentBegin, y, isMoved: page !== firstPageIndex };
-				this.writer.addListener('pageChanged', updateVerticalAlignmentStart);
+				var verticalAlignmentStart = this.trackVerticalAlignmentStart(node, verticalAlignmentBegin);
 			}
 
-			let unbreakable = node.unbreakable;
+			let unbreakable = node.unbreakable && !this.breakableBlocks.has(node);
 			if (unbreakable) {
 				this.writer.beginUnbreakableBlock();
 			}
 
 			let absPosition = node.absolutePosition;
 			if (absPosition) {
+				var previousAbsolutePosition = this.writer.context().isAbsolutePosition;
+				this.writer.context().isAbsolutePosition = true;
 				this.writer.context().beginDetachedBlock();
 				this.writer.context().moveTo(absPosition.x || 0, absPosition.y || 0);
 			}
@@ -556,53 +597,125 @@ class LayoutBuilder {
 				throw new Error(`Unrecognized document structure: ${stringifyNode(node)}`);
 			}
 
+			if (absPosition) {
+				this.writer.context().isAbsolutePosition = previousAbsolutePosition;
+			}
+
 			if (absPosition || relPosition) {
 				this.writer.context().endDetachedBlock();
 			}
 
 			if (unbreakable) {
-				this.writer.commitUnbreakableBlock();
+				if (this.writer.commitUnbreakableBlock()) {
+					this.releaseUnbreakableBlock(node);
+				}
 			}
 
-			if (isAligned) {
-				this.writer.removeListener('pageChanged', updateVerticalAlignmentStart);
-
-				const start = verticalAlignmentStart;
-				if (start) { // content is on one page
-					alignedHeight = this.writer.context().y - start.y;
-					if (start.page !== verticalAlignmentFirstPage) {
-						const items = verticalAlignmentFirstPage.items;
-						items.splice(items.indexOf(verticalAlignmentBegin), 1);
-						start.page.items.splice(start.page.items.indexOf(start.lastItem) + 1, 0, verticalAlignmentBegin);
-					}
-					if (this.writer.transactionLevel === 0) { // otherwise the page is not known yet
-						verticalAlignmentBegin.item.pageIndex = start.pageIndex;
-					}
-					verticalAlignmentBegin.item.contentY = start.y;
-					if (start.isMoved) {
-						verticalAlignmentBegin.item.movedTo = start;
-					}
-				}
-
+			if (isVerticalAlignmentAllowed && verticalAlignment) {
+				// A transform cannot start on one page and finish on another.
+				verticalAlignmentStart.stop();
+				verticalAlignmentBegin.item.isCellContentMultiPage = verticalAlignmentStart.page !== this.writer.context().getCurrentPage();
 				this.verticalAlignmentItemStack.push({
 					begin: verticalAlignmentBegin,
 					end: this.writer.endVerticalAlignment(verticalAlignment)
 				});
+
+				return verticalAlignmentStart.isMoved && !verticalAlignmentBegin.item.isCellContentMultiPage ? verticalAlignmentStart : undefined;
 			}
 		});
+	}
 
-		if (prevTop !== undefined) {
-			// TODO: for vertical alignment and does not work (at least) when page break in node
-			node.__height = this.writer.context().getCurrentPosition().top - prevTop;
+	/**
+	 * Content of a cell which does not fit on the page moves to the next one as a whole,
+	 * its vertical alignment has to begin there too.
+	 *
+	 * @param {object} cell
+	 * @param {object} beginItem
+	 * @returns {{page: object, y: number, isMoved: boolean, stop: Function}} page and position where the aligned content begins
+	 */
+	trackVerticalAlignmentStart(cell, beginItem) {
+		const context = this.writer.context();
+		const start = { page: context.getCurrentPage(), y: context.y, isMoved: false };
 
-			if (alignedHeight !== null && this.writer.context().page !== firstPageIndex) {
-				// margins which stayed on the previous page or did not fit on this one do not count
-				const [, marginTop, , marginBottom] = node._margin || [0, 0, 0, 0];
-				const top = verticalAlignmentStart.isMoved ? 0 : marginTop;
-				const bottom = this.writer.context().page === verticalAlignmentStart.pageIndex ? marginBottom : 0;
-				node.__height = top + alignedHeight + bottom;
+		const moveStart = () => {
+			start.isMoved = true;
+			start.y = context.y;
+			cell._verticalAlignmentFirstPage.start = this.writer.getCurrentPositionOnPage();
+			cell._verticalAlignmentFirstPage.hasPageBreak = true;
+		};
+
+		const onPageChanged = () => {
+			const page = context.getCurrentPage();
+			if (this.writer.context() !== context || page === start.page) {
+				return;
 			}
+			if (start.page.items.at(-1) !== beginItem) { // a part of the content stays on the previous page
+				start.stop();
+				return;
+			}
+
+			start.page.items.pop();
+			this.writer.moveVerticalAlignment(beginItem);
+			start.page = page;
+			moveStart();
+		};
+
+		start.stop = () => this.writer.removeListener('pageChanged', onPageChanged);
+		this.writer.addListener('pageChanged', onPageChanged);
+
+		if (cell._verticalAlignmentFirstPage.start.pageNumber !== context.page + 1) { // the top margin or a page break moved the content
+			moveStart();
 		}
+
+		return start;
+	}
+
+	releaseUnbreakableBlock(node) {
+		const isPlainStack = block => block.stack && !block.absolutePosition && !block.relativePosition && !block.pageBreak &&
+			(!block._margin || block._margin.every(value => value === 0));
+
+		this.breakableBlocks.add(node);
+		// Single-child wrappers with identical geometry overflow together.
+		while (isPlainStack(node) && node.stack.length === 1) {
+			const child = node.stack[0];
+			if (!child.unbreakable || !isPlainStack(child)) {
+				break;
+			}
+			this.breakableBlocks.add(child);
+			node = child;
+		}
+	}
+
+	/**
+	 * Helper for page breaks that respects snaking column context.
+	 * When in snaking columns, first tries moving to next column.
+	 * If no columns available, moves to next page and resets x to left margin.
+	 * @param {string} pageOrientation - Optional page orientation for the new page
+	 * @param {TableProcessor} [tableProcessor] - Reapply table alignment in the new column
+	 */
+	snakingAwarePageBreak(pageOrientation, tableProcessor) {
+		let ctx = this.writer.context();
+		let snakingSnapshot = ctx.getSnakingSnapshot();
+		if (!snakingSnapshot) {
+			return;
+		}
+
+		// Try flowing to next column first
+		if (this.writer.canMoveToNextColumn()) {
+			this.writer.moveToNextColumn(tableProcessor ? context => tableProcessor.alignTable(context) : undefined);
+			return;
+		}
+
+		// No more columns available, move to new page
+		this.writer.moveToNextPage(pageOrientation, context => {
+			// Reset and align the column before inserting repeated table headers.
+			let savedLastColumnWidth = context.lastColumnWidth;
+			context.resetSnakingColumnsForNewPage();
+			context.lastColumnWidth = savedLastColumnWidth;
+			if (tableProcessor) {
+				tableProcessor.alignTable(context);
+			}
+		});
 	}
 
 	// vertical container
@@ -619,64 +732,67 @@ class LayoutBuilder {
 	processSection(sectionNode) {
 		// TODO: properties
 
-		let page = this.writer.context().getCurrentPage();
-		if (!page || (page && page.items.length)) { // move to new empty page
+		let { pageSize, pageOrientation, pageMargins, header, footer, background, watermark } = sectionNode;
+
+		const page = this.writer.context().getCurrentPage();
+		// A failed placement can create an empty page that will disappear on retry.
+		if (!page || page.items.length || page.createdByFailedUnbreakableBlock) {
 			// page definition inherit from current page
-			if (sectionNode.pageSize === 'inherit') {
-				sectionNode.pageSize = page ? { width: page.pageSize.width, height: page.pageSize.height } : undefined;
+			if (pageSize === 'inherit') {
+				pageSize = page ? { width: page.pageSize.width, height: page.pageSize.height } : undefined;
 			}
-			if (sectionNode.pageOrientation === 'inherit') {
-				sectionNode.pageOrientation = page ? page.pageSize.orientation : undefined;
+			if (pageOrientation === 'inherit') {
+				pageOrientation = page ? page.pageSize.orientation : undefined;
 			}
-			if (sectionNode.pageMargins === 'inherit') {
-				sectionNode.pageMargins = page ? page.pageMargins : undefined;
-			}
-
-			if (sectionNode.header === 'inherit') {
-				sectionNode.header = page ? page.customProperties.header : undefined;
+			if (pageMargins === 'inherit') {
+				pageMargins = page ? page.pageMargins : undefined;
 			}
 
-			if (sectionNode.footer === 'inherit') {
-				sectionNode.footer = page ? page.customProperties.footer : undefined;
+			if (header === 'inherit') {
+				header = page ? page.customProperties.header : undefined;
 			}
 
-			if (sectionNode.background === 'inherit') {
-				sectionNode.background = page ? page.customProperties.background : undefined;
+			if (footer === 'inherit') {
+				footer = page ? page.customProperties.footer : undefined;
 			}
 
-			if (sectionNode.watermark === 'inherit') {
-				sectionNode.watermark = page ? page.customProperties.watermark : undefined;
+			if (background === 'inherit') {
+				background = page ? page.customProperties.background : undefined;
 			}
 
-			if (sectionNode.header && typeof sectionNode.header !== 'function' && sectionNode.header !== null) {
-				sectionNode.header = convertToDynamicContent(sectionNode.header);
+			if (watermark === 'inherit') {
+				watermark = page ? page.customProperties.watermark : undefined;
 			}
 
-			if (sectionNode.footer && typeof sectionNode.footer !== 'function' && sectionNode.footer !== null) {
-				sectionNode.footer = convertToDynamicContent(sectionNode.footer);
+			if (header && typeof header !== 'function' && header !== null) {
+				header = convertToDynamicContent(header);
+			}
+
+			if (footer && typeof footer !== 'function' && footer !== null) {
+				footer = convertToDynamicContent(footer);
 			}
 
 			let customProperties = {};
-			if (typeof sectionNode.header !== 'undefined') {
-				customProperties.header = sectionNode.header;
+			if (typeof header !== 'undefined') {
+				customProperties.header = header;
 			}
 
-			if (typeof sectionNode.footer !== 'undefined') {
-				customProperties.footer = sectionNode.footer;
+			if (typeof footer !== 'undefined') {
+				customProperties.footer = footer;
 			}
 
-			if (typeof sectionNode.background !== 'undefined') {
-				customProperties.background = sectionNode.background;
+			if (typeof background !== 'undefined') {
+				customProperties.background = background;
 			}
 
-			if (typeof sectionNode.watermark !== 'undefined') {
-				customProperties.watermark = sectionNode.watermark;
+			if (typeof watermark !== 'undefined') {
+				customProperties.watermark = watermark;
 			}
 
 			this.writer.addPage(
-				sectionNode.pageSize || this.pageSize,
-				sectionNode.pageOrientation,
-				sectionNode.pageMargins || this.pageMargins,
+				pageSize || this.pageSize,
+				pageOrientation,
+				pageMargins || this.pageMargins,
 				customProperties
 			);
 		}
@@ -700,7 +816,8 @@ class LayoutBuilder {
 			marginX: columnNode._margin ? [columnNode._margin[0], columnNode._margin[2]] : [0, 0],
 			cells: columns,
 			widths: columns,
-			gaps
+			gaps,
+			snakingColumns: columnNode.snakingColumns
 		});
 		addAll(columnNode.positions, result.positions);
 		this.nestedLevel--;
@@ -783,6 +900,51 @@ class LayoutBuilder {
 			return null;
 		}
 		return breaksBySpan.find(desc => desc.prevPage === page && rowIndex === desc.rowIndexOfSpanEnd);
+	}
+
+	_addRowSpanPageBreaks(pageBreaks, breaksBySpan, rowIndex, firstPage, lastPage) {
+		if (!breaksBySpan || firstPage >= lastPage) {
+			return;
+		}
+
+		// Track row breaks and active spans together, without searching the lists per page.
+		const breaksByPage = new Map(pageBreaks.map(rowBreak => [rowBreak.prevPage, { rowBreak }]));
+		let hasEndingSpan = false;
+		breaksBySpan.forEach(spanBreak => {
+			const page = spanBreak.prevPage;
+			if (page < firstPage || page >= lastPage || rowIndex > spanBreak.rowIndexOfSpanEnd) {
+				return;
+			}
+			let entry = breaksByPage.get(page);
+			if (!entry) {
+				entry = {};
+				breaksByPage.set(page, entry);
+			}
+			if (entry.spanBreak) {
+				this._resolveBreakY(entry.spanBreak, spanBreak, entry.spanBreak);
+			} else {
+				entry.spanBreak = { prevPage: page, prevY: spanBreak.prevY, y: spanBreak.y };
+			}
+			if (rowIndex === spanBreak.rowIndexOfSpanEnd) {
+				entry.endsHere = true;
+				hasEndingSpan = true;
+			}
+		});
+
+		if (!hasEndingSpan) {
+			return;
+		}
+		breaksByPage.forEach(({ rowBreak, spanBreak, endsHere }) => {
+			if (!endsHere) {
+				return;
+			}
+			if (rowBreak) {
+				this._resolveBreakY(rowBreak, spanBreak, rowBreak);
+			} else {
+				pageBreaks.push(spanBreak);
+			}
+		});
+		pageBreaks.sort((a, b) => a.prevPage - b.prevPage);
 	}
 
 	_updatePageBreaksData(pageBreaks, tableNode, rowIndex) {
@@ -890,8 +1052,11 @@ class LayoutBuilder {
 		return null;
 	}
 
-	processRow({ marginX = [0, 0], dontBreakRows = false, rowsWithoutPageBreak = 0, cells, widths, gaps, tableNode, tableBody, rowIndex, height }) {
+	processRow({ marginX = [0, 0], dontBreakRows = false, keepRowSpanTogether = false, rowsWithoutPageBreak = 0, cells, widths, gaps, tableNode, tableBody, rowIndex, height, snakingColumns = false }) {
 		const isUnbreakableRow = dontBreakRows || rowIndex <= rowsWithoutPageBreak - 1;
+		const rowContext = this.writer.context();
+		const detachedBlock = rowContext.detachedBlock;
+		const repeatablesAtRowStart = this.writer.repeatables.length;
 		let pageBreaks = [];
 		let pageBreaksByRowSpan = [];
 		let positions = [];
@@ -907,27 +1072,37 @@ class LayoutBuilder {
 		// Use the marginX if we are in a top level table/column (not nested)
 		const marginXParent = this.nestedLevel === 1 ? marginX : null;
 		const _bottomByPage = tableNode ? tableNode._bottomByPage : null;
-		this.writer.context().beginColumnGroup(marginXParent, _bottomByPage);
+		// Pass column gap and widths to context snapshot for snaking columns
+		// to advance correctly and reset to first-column width on new pages.
+		const columnGapForGroup = (gaps && gaps.length > 1) ? gaps[1] : 0;
+		const columnWidthsForContext = widths.map(w => w._calcWidth);
+		this.writer.context().beginColumnGroup(marginXParent, _bottomByPage,
+			snakingColumns, columnGapForGroup, columnWidthsForContext);
 
-		// RTL table right-alignment: shift the starting x position to the right
-		// so that the table content aligns with the right-aligned grid
-		if (tableNode && tableNode.table && tableNode.table._rtl) {
-			let tableWidth = tableNode._offsets.total;
-			for (let w = 0; w < widths.length; w++) {
-				tableWidth += widths[w]._calcWidth;
-			}
-			let rtlOffset = this.writer.context().availableWidth - tableWidth;
-			if (rtlOffset > 0.5) {
-				this.writer.context().x += rtlOffset;
-			}
-		}
-
+		// IMPORTANT: We iterate ALL columns even when snakingColumns is enabled.
+		// This is intentional — beginColumn() must be called for each column to set up
+		// proper geometry (widths, offsets) and rowspan/colspan tracking. The
+		// completeColumnGroup() call at the end depends on this bookkeeping to compute
+		// heights correctly. Content processing is skipped for columns > 0 via
+		// skipForSnaking below, but the column structure must still be established.
 		for (let i = 0, l = cells.length; i < l; i++) {
 			let cell = cells[i];
 			let cellIndexBegin = i;
 
 			// Page change handler
 			const storePageBreakClosure = data => {
+				// Page breaks in another context or detached block do not split this row.
+				if (this.writer.context() !== rowContext || rowContext.detachedBlock !== detachedBlock) {
+					return;
+				}
+				// Each row needs its own break position. Headers belonging to nested
+				// tables are inside this row's borders, unlike its own/ancestor headers.
+				data = { ...data };
+				if (tableNode) {
+					for (let j = repeatablesAtRowStart; j < this.writer.repeatables.length; j++) {
+						data.y -= this.writer.repeatables[j].height;
+					}
+				}
 				const startsRowSpan = cell.rowSpan && cell.rowSpan > 1;
 				if (startsRowSpan) {
 					data.rowSpan = cell.rowSpan;
@@ -956,11 +1131,13 @@ class LayoutBuilder {
 				// We store a reference of the ending cell in the first cell of the rowspan
 				cell._endingCell = rowSpanRightEndingCell;
 				cell._endingCell._startingRowSpanY = cell._startingRowSpanY;
+				cell._endingCell._startingRowSpanPage = cell._startingRowSpanPage;
 			}
 			if (rowSpanLeftEndingCell) {
 				// We store a reference of the left ending cell in the first cell of the rowspan
 				cell._leftEndingCell = rowSpanLeftEndingCell;
 				cell._leftEndingCell._startingRowSpanY = cell._startingRowSpanY;
+				cell._leftEndingCell._startingRowSpanPage = cell._startingRowSpanPage;
 			}
 
 			// If we are after a cell that started a rowspan
@@ -978,7 +1155,20 @@ class LayoutBuilder {
 			// We pass the endingSpanCell reference to store the context just after processing rowspan cell
 			this.writer.context().beginColumn(width, leftOffset, endOfRowSpanCell);
 
-			if (!cell._span) {
+			// When snaking, only process content from the first column (i === 0).
+			// Content overflows into subsequent columns via moveToNextColumn().
+			// We skip content processing here but NOT the beginColumn() call above —
+			// the column geometry setup is still needed for proper layout bookkeeping.
+			const skipForSnaking = snakingColumns && i > 0;
+
+			if (!cell._span && !skipForSnaking) {
+				if (cell.verticalAlignment) {
+					cell._verticalAlignmentFirstPage = {
+						start: this.writer.getCurrentPositionOnPage(),
+						ends: [],
+						hasPageBreak: false
+					};
+				}
 				this.processNode(cell, true);
 				this.writer.context().updateBottomByPage();
 
@@ -989,10 +1179,22 @@ class LayoutBuilder {
 				addAll(positions, cell.positions);
 			} else if (cell._columnEndingContext) {
 				let discountY = 0;
-				if (dontBreakRows) {
-					// Calculate how many points we have to discount to Y when dontBreakRows and rowSpan are combined
+				if (dontBreakRows && !keepRowSpanTogether) {
+					// Only rows laid out in separate blocks need a coordinate adjustment.
 					const ctxBeforeRowSpanLastRow = this.writer.contextStack[this.writer.contextStack.length - 1];
-					discountY = ctxBeforeRowSpanLastRow.y - cell._startingRowSpanY;
+					// Explicit page breaks can leave the row without an unbreakable context.
+					const startsOnCurrentPage = (
+						ctxBeforeRowSpanLastRow &&
+						typeof cell._startingRowSpanPage === 'number' &&
+						cell._startingRowSpanPage === ctxBeforeRowSpanLastRow.page
+					);
+
+					if (startsOnCurrentPage && typeof cell._startingRowSpanY === 'number') {
+						discountY = ctxBeforeRowSpanLastRow.y - cell._startingRowSpanY;
+					}
+
+					// Do not increase Y by applying a negative discount.
+					discountY = Math.max(0, discountY);
 				}
 				let originalXOffset = 0;
 				// If context was saved from an unbreakable block and we are not in an unbreakable block anymore
@@ -1033,7 +1235,15 @@ class LayoutBuilder {
 		// If content did not break page, check if we should break by height
 		if (willBreakByHeight && !isUnbreakableRow && pageBreaks.length === 0) {
 			this.writer.context().moveDown(this.writer.context().availableHeight);
-			this.writer.moveToNextPage();
+			if (snakingColumns) {
+				this.snakingAwarePageBreak();
+			} else {
+				if (tableNode?.table.dontBreakRows) {
+					// A released row can break by height after its cells have been laid out.
+					this.writer.once('pageChanged', data => this._storePageBreakData({ ...data, rowIndex, byHeight: true }, false, pageBreaks, tableNode));
+				}
+				this.writer.moveToNextPage();
+			}
 		}
 
 		const bottomByPage = this.writer.context().completeColumnGroup(height, endingSpanCell);
@@ -1052,46 +1262,16 @@ class LayoutBuilder {
 				itemBegin.viewHeight = rowHeight;
 				itemBegin.nodeHeight = cell.__height;
 				itemBegin.cell = cell;
-				itemBegin.bottomY = this.writer.context().y;
-				itemBegin.isBottomInUnbreakable = this.writer.transactionLevel > 0;
-				const movedTo = itemBegin.movedTo;
-				if (movedTo) {
-					const bottomY = movedTo.pageIndex === this.writer.context().page ? itemBegin.bottomY : bottomByPage[movedTo.pageIndex];
-					itemBegin.viewHeight = bottomY - movedTo.y;
-				}
-				itemBegin.isCellContentMultiPage = !movedTo && !itemBegin.cell.positions.every(item => item.pageNumber === itemBegin.cell.positions[0].pageNumber);
+				itemBegin.isCellContentMultiPage = itemBegin.isCellContentMultiPage || !itemBegin.cell.positions.every(item => item.pageNumber === itemBegin.cell.positions[0].pageNumber);
+				// Keep this occurrence's positions when the same cell is processed again.
+				const firstPage = cell._verticalAlignmentFirstPage;
 				itemBegin.getViewHeight = function () {
-					if (this.cell._willBreak && !this.movedTo) {
-						return this.cell._bottomY - this.cell._rowTopPageY;
+					if (firstPage && (this.cell.rowSpan > 1 || firstPage.hasPageBreak || firstPage.ends.some(end => end.pageNumber !== firstPage.start.pageNumber))) {
+						// Fragment insertion updates these positions, including moves between
+						// whole unbreakable rows and through enclosing temporary contexts.
+						const bottom = firstPage.ends.reduce((value, end) => end.pageNumber === firstPage.start.pageNumber ? Math.max(value, end.top) : value, firstPage.start.top);
+						return bottom - firstPage.start.top;
 					}
-
-					if (this.cell.rowSpan && this.cell.rowSpan > 1) {
-						const lastRow = tableNode._rowEnds[rowIndex + this.cell.rowSpan - 1];
-						const pageIndex = this.pageIndex ?? tableNode._rowEnds[rowIndex].page;
-						const isOnMorePages = tableNode._transactionLevel === 0 && pageIndex !== lastRow.page;
-						if (dontBreakRows && isOnMorePages) {
-							return this.nodeHeight; // rows are not positioned on the page yet, keep the text at the top
-						} else if (dontBreakRows) {
-							const lastRowIndex = rowIndex + this.cell.rowSpan - 1;
-							const bottomY = lastRow.y - tableNode._layout.paddingBottom(lastRowIndex, tableNode) - tableNode._layout.hLineWidth(lastRowIndex + 1, tableNode);
-							const marginTop = this.movedTo || !this.cell._margin ? 0 : this.cell._margin[1];
-							const blockY = tableNode._transactionLevel === 0 ? this.y || 0 : 0; // the row was in a block of its own
-							return bottomY - (this.contentY - marginTop + blockY);
-						} else {
-							// the first row can be in an unbreakable block with the header, "y" is then the position of the block on the page
-							const isBlockCompleted = this.isBottomInUnbreakable && !this.cell._leftEndingCell._isBottomInUnbreakable;
-							const bottomY = this.bottomY + (isBlockCompleted ? this.y : 0);
-
-							if (isOnMorePages) {
-								const bottoms = tableNode._rowBottoms.slice(rowIndex, rowIndex + this.cell.rowSpan).map(row => row && row[pageIndex]).filter(isNumber);
-								const topY = this.movedTo ? this.movedTo.y : this.cell._rowTopPageY + (isBlockCompleted ? this.y : 0);
-								return Math.max(...bottoms) - topY;
-							}
-
-							return this.viewHeight + this.cell._leftEndingCell._bottomY - bottomY;
-						}
-					}
-
 					return this.viewHeight;
 				};
 				itemBegin.getNodeHeight = function () {
@@ -1100,6 +1280,8 @@ class LayoutBuilder {
 
 				let itemEnd = this.verticalAlignmentItemStack[verticalAlignmentCells[i]].end.item;
 				itemEnd.isCellContentMultiPage = itemBegin.isCellContentMultiPage;
+				itemEnd.getViewHeight = itemBegin.getViewHeight.bind(itemBegin);
+				itemEnd.getNodeHeight = itemBegin.getNodeHeight.bind(itemBegin);
 			}
 		}
 
@@ -1112,14 +1294,28 @@ class LayoutBuilder {
 
 	// lists
 	processList(orderedList, node) {
-		let isRTLList = node._rtl;
-
+		const isRTLList = node._rtl;
+		const backgroundLevel = this.backgroundLevel;
 		const addMarkerToFirstLeaf = line => {
 			// I'm not very happy with the way list processing is implemented
 			// (both code and algorithm should be rethinked)
-			if (nextMarker) {
+			// Background lines must only consume markers from lists in that background.
+			if (nextMarker && this.backgroundLevel === backgroundLevel && !line._isListMarker) {
 				let marker = nextMarker;
 				nextMarker = null;
+
+				// The marker precedes the first line of its item, so it has to follow
+				// the alignment shift of that line and stay at this list's margin
+				// even when nested lists or inner margins indent the first line.
+				let context = this.writer.context();
+				let alignmentOffset = line.x - context.x;
+				let innerMarginOffset = context === listContext ? context.activeMarginLeft - listMarginLeft : context.activeMarginLeft;
+				let markerOffset = alignmentOffset - innerMarginOffset - marker._minWidth;
+				if (isRTLList) { // right edge of the marker, it follows the end of the line on the right
+					let innerMarginRight = context === listContext ? context.activeMarginRight - listMarginRight : context.activeMarginRight;
+					let lineEnd = line.inlines[0]?.alignment === 'justify' ? context.availableWidth : alignmentOffset + line.getWidth();
+					markerOffset = lineEnd + innerMarginRight + marker._minWidth;
+				}
 
 				if (marker.canvas) {
 					let vector = marker.canvas[0];
@@ -1127,20 +1323,18 @@ class LayoutBuilder {
 					if (isRTLList) {
 						// mirrored position of the marker in the gap on the right side
 						const width = vector.type === 'rect' ? 2 * vector.x + vector.w : 2 * vector.x;
-						offsetVector(vector, this.writer.context().availableWidth + marker._minWidth - width, 0);
+						offsetVector(vector, markerOffset - width, 0);
 					} else {
-						offsetVector(vector, -marker._minWidth, 0);
+						offsetVector(vector, markerOffset, 0);
 					}
 					this.writer.addVector(vector);
 				} else if (marker._inlines) {
 					let markerLine = new Line(this.pageSize.width);
-					markerLine.addInline(marker._inlines[0]);
-					markerLine.listMarker = true;
-					if (isRTLList) {
-						markerLine.x = this.writer.context().availableWidth + marker._minWidth - marker._inlines[0].width;
-					} else {
-						markerLine.x = -marker._minWidth;
-					}
+					markerLine._isListMarker = true;
+					// The marker is already positioned relative to the line, so it must
+					// not be aligned on its own by the writer.
+					markerLine.addInline(Object.assign({}, marker._inlines[0], { alignment: 'left' }));
+					markerLine.x = isRTLList ? markerOffset - marker._inlines[0].width : markerOffset;
 					markerLine.y = line.getAscenderHeight() - markerLine.getAscenderHeight();
 					this.writer.addLine(markerLine, true);
 				}
@@ -1150,12 +1344,14 @@ class LayoutBuilder {
 		let items = orderedList ? node.ol : node.ul;
 		let gapSize = node._gapSize;
 
-		if (isRTLList) {
-			// RTL: reserve gap on the right side for marker
+		if (isRTLList) { // gap for the marker is on the right side
 			this.writer.context().addMargin(0, gapSize.width);
 		} else {
 			this.writer.context().addMargin(gapSize.width);
 		}
+		let listContext = this.writer.context();
+		let listMarginLeft = listContext.activeMarginLeft;
+		let listMarginRight = listContext.activeMarginRight;
 
 		let nextMarker;
 
@@ -1176,24 +1372,103 @@ class LayoutBuilder {
 		}
 	}
 
+	moveToNextPageIfNeeded(tableProcessor) {
+		const context = this.writer.context();
+		// Released children must retain their positioned parent's current page and origin.
+		if (context.detachedBlock) {
+			return;
+		}
+		const snapshot = context.snapshots[context.snapshots.length - 1];
+		// Content in a sibling column does not precede this block in its own column.
+		if (snapshot && !snapshot.snakingColumns && snapshot.columnStart &&
+			snapshot.columnStart.page === context.page &&
+			snapshot.columnStart.itemsLength === context.getCurrentPage().items.length) {
+			return;
+		}
+		const pageTop = context.pageMargins.top + this.writer.repeatables.reduce((height, repeatable) => height + repeatable.height, 0);
+		const backgroundLength = context.backgroundLength[context.page] || 0;
+		if (context.y > pageTop && context.getCurrentPage().items.length > backgroundLength) {
+			const resetColumns = context.inSnakingColumns() && !context.isInNestedNonSnakingGroup();
+			this.writer.moveToNextPage(undefined, resetColumns ? () => {
+				if (tableProcessor) {
+					context.addMargin(-tableProcessor.alignmentOffset, tableProcessor.alignmentOffset);
+				}
+				context.resetSnakingColumnsForNewPage();
+				if (tableProcessor) {
+					tableProcessor.alignTable(context);
+					if (tableProcessor.cleanUpRepeatables) {
+						// Row continuations use the header's origin without resetting columns.
+						this.writer.repeatables[this.writer.repeatables.length - 1].xOffset = context.x;
+					}
+				}
+			} : undefined);
+		}
+	}
+
 	// tables
 	processTable(tableNode) {
+		// Page breaks and row bottoms belong to the current layout pass only.
+		delete tableNode._bottomByPage;
+		delete tableNode._breaksBySpan;
+		tableNode.table.body.forEach(row => row.forEach(cell => {
+			delete cell._willBreak;
+			delete cell._bottomY;
+			delete cell._verticalAlignmentFirstPage;
+		}));
+
 		this.nestedLevel++;
-		let processor = new TableProcessor(tableNode);
-		tableNode._rowBottoms = processor.rowBottoms;
-		tableNode._rowEnds = [];
-		tableNode._transactionLevel = this.writer.transactionLevel;
+		let processor = new TableProcessor(tableNode, this.breakableBlocks, this.splitRowSpanGroups);
+		if (this.breakableBlocks.has(tableNode.table.body[0]) || this.breakableBlocks.has(tableNode.table)) {
+			this.moveToNextPageIfNeeded();
+		}
 
 		processor.beginTable(this.writer);
 
 		let rowHeights = tableNode.table.heights;
+		let lastRowHeight = 0;
+
 		for (let i = 0, l = tableNode.table.body.length; i < l; i++) {
+			if (i > 0 && this.breakableBlocks.has(tableNode.table.body[i]) && !tableNode.table.body[i].some(cell => cell._rowSpanCurrentOffset)) {
+				const pageBefore = this.writer.context().page;
+				this.moveToNextPageIfNeeded(processor);
+				if (this.writer.context().page !== pageBefore && !processor.headerRows && processor.layout.hLineWhenBroken !== false) {
+					processor.drawHorizontalLine(i, this.writer);
+				}
+			}
+			// Between table rows: check if we should move to the next snaking column.
+			// This must happen AFTER the previous row's endRow (borders drawn) and
+			// BEFORE this row's beginRow. At this point, the table row column group
+			// has been completed, so canMoveToNextColumn() works correctly.
+			if (i > 0 && this.writer.context().inSnakingColumns()) {
+				// Estimate minimum space for next row: use last row's height as heuristic,
+				// or fall back to a minimum of padding + line height + border
+				let minRowHeight = lastRowHeight > 0 ? lastRowHeight : (
+					processor.rowPaddingTop + 14 + processor.rowPaddingBottom +
+					processor.bottomLineWidth + processor.topLineWidth
+				);
+				if (this.writer.context().availableHeight < minRowHeight) {
+					// Column selection needs the container origin, before table alignment.
+					if (processor.alignmentOffset) {
+						this.writer.context().addMargin(-processor.alignmentOffset, processor.alignmentOffset);
+					}
+					this.snakingAwarePageBreak(undefined, processor);
+
+					// Skip border when headerRows present (header repeat includes it)
+					if (processor.layout.hLineWhenBroken !== false && !processor.headerRows) {
+						processor.drawHorizontalLine(i, this.writer);
+					}
+				}
+			}
+
+			let rowYBefore = this.writer.context().y;
+
 			// if dontBreakRows and row starts a rowspan
 			// we store the 'y' of the beginning of each rowSpan
-			if (processor.dontBreakRows) {
+			if (tableNode.table.dontBreakRows && !this.breakableBlocks.has(tableNode.table.body[i])) {
 				tableNode.table.body[i].forEach(cell => {
 					if (cell.rowSpan && cell.rowSpan > 1) {
 						cell._startingRowSpanY = this.writer.context().y;
+						cell._startingRowSpanPage = this.writer.context().page;
 					}
 				});
 			}
@@ -1218,6 +1493,7 @@ class LayoutBuilder {
 			let result = this.processRow({
 				marginX: tableNode._margin ? [tableNode._margin[0], tableNode._margin[2]] : [0, 0],
 				dontBreakRows: processor.dontBreakRows,
+				keepRowSpanTogether: !!processor.unbreakableRowSpanGroup,
 				rowsWithoutPageBreak: processor.rowsWithoutPageBreak,
 				cells: tableNode.table.body[i],
 				widths: tableNode.table.widths,
@@ -1230,21 +1506,14 @@ class LayoutBuilder {
 
 			addAll(tableNode.positions, result.positions);
 
-			if (!result.pageBreaks || result.pageBreaks.length === 0) {
-				const breaksBySpan = tableNode && tableNode._breaksBySpan || null;
-				const breakBySpanData = this._findSameRowPageBreakByRowSpanData(breaksBySpan, pageBeforeProcessing, i);
-				if (breakBySpanData) {
-					const finalBreakBySpanData = this._getPageBreakListBySpan(tableNode, breakBySpanData.prevPage, i);
-					result.pageBreaks.push(finalBreakBySpanData);
-				}
-			}
+			this._addRowSpanPageBreaks(result.pageBreaks, tableNode._breaksBySpan, i, pageBeforeProcessing, this.writer.context().page);
 
 			processor.endRow(i, this.writer, result.pageBreaks);
 
-			if (this.writer.transactionLevel === tableNode._transactionLevel) { // rows before it are in the same block
-				while (tableNode._rowEnds.length <= i) {
-					tableNode._rowEnds.push({ page: this.writer.context().page, y: this.writer.context().y });
-				}
+			// Track the height of the completed row for the next row's estimate
+			let rowYAfter = this.writer.context().y;
+			if (this.writer.context().page === pageBeforeProcessing) {
+				lastRowHeight = rowYAfter - rowYBefore;
 			}
 		}
 
@@ -1262,12 +1531,33 @@ class LayoutBuilder {
 			line._node = node;
 		}
 		let currentHeight = (line) ? line.getHeight() : 0;
-		let maxHeight = node.maxHeight || -1;
+		let maxHeight = node.maxHeight ?? -1;
 
 		if (line) {
 			let nodeId = getNodeId(node);
 			if (nodeId) {
 				line.id = nodeId;
+			}
+		}
+
+		if (node.outline) {
+			line._outline = {
+				id: node.id,
+				parentId: node.outlineParentId,
+				text: node.outlineText || node.text,
+				expanded: node.outlineExpanded || false
+			};
+		} else if (Array.isArray(node.text)) {
+			for (let i = 0, l = node.text.length; i < l; i++) {
+				let item = node.text[i];
+				if (item.outline) {
+					line._outline = {
+						id: item.id,
+						parentId: item.outlineParentId,
+						text: item.outlineText || item.text,
+						expanded: item.outlineExpanded || false
+					};
+				}
 			}
 		}
 
@@ -1291,9 +1581,43 @@ class LayoutBuilder {
 			}
 		}
 
-		while (line && (maxHeight === -1 || currentHeight < maxHeight)) {
+		let triedNewPage = false;
+		while (line && (maxHeight === -1 || currentHeight <= maxHeight)) {
+			// Check if line fits vertically in current context
+			if (line.getHeight() > this.writer.context().availableHeight && this.writer.context().y > this.writer.context().pageMargins.top) {
+				// Line doesn't fit, forced move to next page/column
+				// Only do snaking-specific break if we're in snaking columns AND NOT inside
+				// a nested non-snaking group (like a table row). Table cells should use
+				// standard page breaks — column breaks happen between table rows instead.
+				if (this.writer.context().inSnakingColumns() && !this.writer.context().isInNestedNonSnakingGroup()) {
+					let context = this.writer.context();
+					let pageCount = context.pages.length;
+					this.snakingAwarePageBreak(node.pageOrientation);
+					if (context.pages.length > pageCount) {
+						// Existing pages may have different geometry. Once a new page's columns
+						// are exhausted without placing text, more new pages cannot help.
+						if (triedNewPage) {
+							throw new Error('Content cannot fit on a page within the available space.');
+						}
+						triedNewPage = true;
+					}
+
+					// Always reflow text after a snaking break (column or page).
+					// This ensures text adapts to the new column width, whether it's narrower or wider.
+					if (line.inlines && line.inlines.length > 0) {
+						node._inlines.unshift(...line.inlines);
+					}
+					// Rebuild line with new width
+					line = this.buildNextLine(node);
+					continue;
+				} else {
+					this.writer.moveToNextPage(node.pageOrientation);
+				}
+			}
+
 			let positions = this.writer.addLine(line);
 			node.positions.push(positions);
+			triedNewPage = false;
 			line = this.buildNextLine(node);
 			if (line) {
 				currentHeight += line.getHeight();
@@ -1324,21 +1648,21 @@ class LayoutBuilder {
 			return newInline;
 		}
 
-		function findMaxFitLength(text, maxWidth, measureFn) {
+		function findMaxFitLength(characters, maxWidth, measureFn) {
 			let low = 1;
+			// measure only a bit more than one line, text without spaces can be very long
 			let high = 1;
 			let bestFit = 1;
 
-			// measure only a bit more than one line, text without spaces can be very long
-			while (high < text.length && measureFn(text.substring(0, high)) <= maxWidth) {
+			while (high < characters.length && measureFn(characters.slice(0, high).join('')) <= maxWidth) {
 				bestFit = high;
 				low = high + 1;
-				high = Math.min(high * 2, text.length);
+				high = Math.min(high * 2, characters.length);
 			}
 
 			while (low <= high) {
 				const mid = Math.floor((low + high) / 2);
-				const part = text.substring(0, mid);
+				const part = characters.slice(0, mid).join('');
 				const width = measureFn(part);
 
 				if (width <= maxWidth) {
@@ -1385,14 +1709,15 @@ class LayoutBuilder {
 			}
 
 			if (!inline.noWrap && inline.text.length > 1 && inline.width > line.getAvailableWidth()) {
-				let maxChars = findMaxFitLength(inline.text, line.getAvailableWidth(), (txt) =>
+				const characters = Array.from(inline.text);
+				let maxChars = findMaxFitLength(characters, line.getAvailableWidth(), (txt) =>
 					textInlines.widthOfText(txt, inline)
 				);
-				if (maxChars < inline.text.length) {
+				if (maxChars < characters.length) {
 					let newInline = cloneInline(inline);
 
-					newInline.text = inline.text.substr(maxChars);
-					inline.text = inline.text.substr(0, maxChars);
+					newInline.text = characters.slice(maxChars).join('');
+					inline.text = characters.slice(0, maxChars).join('');
 
 					measureRest(newInline, maxChars, line.maxWidth);
 					measureRest(inline, inline.text.length, 0);
@@ -1452,6 +1777,7 @@ function decorateNode(node) {
 			let y1 = vector.y1;
 			let x2 = vector.x2;
 			let y2 = vector.y2;
+			let points = vector.type === 'polyline' ? vector.points.map(point => ({ x: point.x, y: point.y })) : null;
 			vector.resetXY = () => {
 				vector.x = x;
 				vector.y = y;
@@ -1459,6 +1785,12 @@ function decorateNode(node) {
 				vector.y1 = y1;
 				vector.x2 = x2;
 				vector.y2 = y2;
+				if (points) {
+					points.forEach((point, index) => {
+						vector.points[index].x = point.x;
+						vector.points[index].y = point.y;
+					});
+				}
 			};
 		});
 	}

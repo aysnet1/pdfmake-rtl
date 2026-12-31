@@ -1,5 +1,5 @@
 import { XmlDocument } from "xmldoc";
-import { isString } from './helpers/variableType';
+import { isString } from './helpers/variableType.js';
 
 /**
  * Strip unit postfix, parse number, but return undefined instead of NaN for bad input
@@ -26,8 +26,8 @@ const parseSVG = (svgString) => {
 
 	try {
 		doc = new XmlDocument(svgString);
-	} catch (err) {
-		throw new Error('Invalid svg document (' + err + ')', { cause: err });
+	} catch (error) {
+		throw new Error('Invalid svg document (' + error + ')', { cause: error });
 	}
 
 	if (doc.name !== "svg") {
