@@ -8,9 +8,24 @@ var pdfmake = require('../js/index');
 
 var app = express();
 
+var port = process.env.PORT || 1234;
+var allowedHosts = ['localhost:' + port, '127.0.0.1:' + port];
+
+// POST /pdf runs the code it receives, so only pages of this playground may call it:
+// a foreign page is stopped by the Origin check, a rebound DNS name by the Host check
+app.use(function (req, res, next) {
+	var origin = req.headers.origin;
+	var isAllowedOrigin = !origin || allowedHosts.some(function (host) { return origin === 'http://' + host; });
+
+	if (!allowedHosts.includes(req.headers.host) || !isAllowedOrigin) {
+		res.status(403).send('Forbidden');
+		return;
+	}
+	next();
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(bodyParser.json({ limit: '50mb' }));
-app.use(bodyParser.urlencoded({ extended: false }));
 
 function createPdfBinary(docDefinition) {
 	var fonts = {
@@ -47,8 +62,7 @@ app.post('/pdf', function (req, res) {
 });
 
 var server = http.createServer(app);
-var port = process.env.PORT || 1234;
-server.listen(port);
+server.listen(port, '127.0.0.1'); // never listen on the network, see the comment above
 
 console.log('http server listening on port %d', port);
 console.log('dev-playground is available at http://localhost:%d', port);
