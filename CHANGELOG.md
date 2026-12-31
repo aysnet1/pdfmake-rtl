@@ -29,7 +29,7 @@ The code is based on pdfmake 0.3.16 (before 0.3.4). Everything in the [changelog
 - Roboto 3.016
 - The same image is stored only once in the PDF
 - Updated Babel to 8, ESLint to 10, webpack to 5.114 and the other development tools
-- `build/pdfmake.min.js` is about 20% smaller
+- `build/pdfmake.min.js` is about 18% smaller
 - Standard fonts (`build/standard-fonts`) include only the metrics of the font. Load these files together with `pdfmake.js` of the same version
 - Order of text follows the Unicode Bidirectional Algorithm ([bidi-js](https://github.com/lojjic/bidi-js), included in the source). Direction belongs to the whole paragraph, not to every line: a Latin sentence with an Arabic word stays left-to-right
 - Phone numbers, amounts with spaces, signed numbers, percent and maths with Latin digits are written from left to right inside of Arabic text. Use `mathDirection: 'rtl'`, or `direction: 'rtl'` on a part of the text, for the opposite

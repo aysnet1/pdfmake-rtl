@@ -100,7 +100,7 @@ The same code is also published as `@digicole/pdfmake-rtl`.
 | Server | Node.js 22.13 or newer |
 | Browser | Chrome or Edge 109, Firefox 102, Safari 14, or newer |
 
-`build/pdfmake.min.js` has 935 KB (327 KB compressed). Fonts are separate: `build/fonts/Cairo.js` has 895 KB and `build/vfs_fonts.js`, with all the fonts of the examples, has 2.1 MB.
+`build/pdfmake.min.js` has 975 KB (339 KB compressed). Fonts are separate: `build/fonts/Cairo.js` has 895 KB and `build/vfs_fonts.js`, with all the fonts of the examples, has 2.1 MB.
 
 ## ⚡ Quick Start — Browser (Client-Side)
 

@@ -1,13 +1,8 @@
 import pdfmakeBase from '../base.js';
 import OutputDocumentBrowser from './OutputDocumentBrowser.js';
 import fs from 'fs';
-import configurator from 'core-js/configurator.js';
+import 'core-js/es/object/has-own.js'; // for Safari 14 and Firefox before 92
 import { registerStdFonts } from 'pdfkit';
-
-// core-js: Polyfills will be used only if natives completely unavailable.
-configurator({
-	useNative: ['Promise']
-});
 
 let defaultClientFonts = {
 	Roboto: {

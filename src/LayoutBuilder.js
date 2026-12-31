@@ -658,7 +658,7 @@ class LayoutBuilder {
 			if (this.writer.context() !== context || page === start.page) {
 				return;
 			}
-			if (start.page.items.at(-1) !== beginItem) { // a part of the content stays on the previous page
+			if (start.page.items[start.page.items.length - 1] !== beginItem) { // a part of the content stays on the previous page
 				start.stop();
 				return;
 			}

@@ -83,7 +83,7 @@ module.exports = {
 			{
 				test: /\.m?js$/,
 				// match names of packages only: core-js must not be transpiled, its files like "array-buffer.js" would import themselves
-				include: /[/\\]node_modules[/\\](@noble|brotli|buffer|dfa|fflate|fontkit|linebreak|pdfkit|png-js|restructure|sax|unicode-properties|unicode-trie|xmldoc)[/\\]/,
+				include: /[/\\]node_modules[/\\](@noble|@pdfmake|brotli|buffer|dfa|fflate|fontkit|linebreak|pdfkit|png-js|restructure|sax|unicode-properties|unicode-trie|xmldoc)[/\\]/,
 				use: babel
 			},
 			{
