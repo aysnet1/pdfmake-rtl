@@ -84,6 +84,7 @@ The document definition is the one of pdfmake, see its documentation at [pdfmake
 - font embedding (Cairo font included for RTL support),
 - support for complex, multi-level (nested) structures,
 - table of contents,
+- optional [Markdown, HTML and LaTeX](docs/extensions.md),
 - helper methods for opening/printing/downloading the generated PDF,
 - setting of PDF metadata (e.g. author, subject).
 
@@ -296,6 +297,27 @@ Ordered lists have two more types than pdfmake, also in nested lists and as `lis
 ```
 
 After the last letter it continues with أأ, أب and so on. `start`, `reversed`, `counter` and `separator` work as for the other types.
+
+### Markdown, HTML and LaTeX
+
+Optional extensions turn Markdown, HTML and formulas into formatted, right-to-left pages. They are included in the package and loaded only when you use them:
+
+```js
+const pdfmake = require("pdfmake-rtl");
+pdfmake.addFonts(require("pdfmake-rtl/fonts/Cairo"));
+
+pdfmake.use(require("pdfmake-rtl/markdown")()); // { markdown } and { html }
+pdfmake.use(require("pdfmake-rtl/latex")()); // { latex }, and $...$ in Markdown
+
+pdfmake.createPdf({
+	content: [
+		{ markdown: "# درس الكسور\n\n- نصف: $\\frac{1}{2}$\n- ربع: $\\frac{1}{4}$" },
+		{ html: "<table><tr><th>التلميذ</th><th>العدد</th></tr><tr><td>أحمد</td><td>15</td></tr></table>" },
+	],
+}).write("lesson.pdf");
+```
+
+The text can come from users: it cannot read files or URLs. See [docs/extensions.md](docs/extensions.md) for the browser, styles, supported elements and limits.
 
 ### Untrusted document definitions
 

@@ -20,6 +20,9 @@ The code is based on pdfmake 0.3.16 (before 0.3.4). Everything in the [changelog
 - `snakingColumns` start on the right for Arabic text or with `rtl: true`
 - `addFont(name, source, options)` defines a font from a URL, a file, binary data, or an object with styles. Missing styles use the closest one
 - `setArabicFont(name)` and the option `arabic: true` of `addFont()` choose the font for Arabic, Persian and Urdu text, instead of Cairo
+- Optional extensions for Markdown, HTML and LaTeX, see [docs/extensions.md](docs/extensions.md). They need no other packages and are not part of `build/pdfmake.js`
+- `use()` adds extensions with new types of content
+- SVG can be a part of a text: `{ text: ['a', { svg: '...' }, 'b'] }`
 - Ordered lists with Arabic letters: `type: 'arabic-alpha'` (أ ب ت ث) and `type: 'arabic-abjad'` (أ ب ج د)
 
 ### Changed

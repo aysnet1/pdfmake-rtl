@@ -17,13 +17,15 @@ A document definition often comes from users of a web application, while the PDF
 - **Limit work that grows faster than the input.** Nested `<use>` in SVG, transparent PNG with a false size, and a very long word are the examples: a few hundred bytes were enough to block a server.
 - **`dev-playground` executes the code it receives.** It must listen on `127.0.0.1` and check `Host` and `Origin`.
 
+- **Extensions build nodes only from known values.** `src/extensions/html/convert.js` never copies an attribute to a property that pdfmake uses to read something. LaTeX packages that define macros or links stay out, because macros would remain for the next document.
+
 Each rule has a test in `tests/unit/AccessPolicy.spec.js`. Add one for every new way to read something.
 
 ## Check dependencies
 
 `npm audit` is not enough here. Advisories of the original project are filed under the name `pdfmake`, so they never appear for `pdfmake-rtl`, and copied code in `src/3rd-party` is invisible to it. Check all of these:
 
-1. `npm audit` and `npm audit --omit=dev`
+1. `npm audit` and `npm audit --omit=dev`. Parsers of the extensions (`marked`, `htmlparser2`, `@mathjax/src`) are `devDependencies`, but they are inside of `build/extensions`, so an advisory for them needs a new release
 2. Advisories for `pdfmake`, `pdfkit`, `fontkit`, `@pdfmake/svg-to-pdfkit` and `xmldoc` on the web, since the date of the last check
 3. The words "CVE", "policy" and "vulnerability" in the changelog of pdfmake after the version of the last sync, see the skill `upstream-sync`
 

@@ -1,8 +1,6 @@
-'use strict';
-
-const assert = require('assert');
-const { render } = require('../extensions/helpers');
-const pdfmake = require('../../js/index');
+import assert from 'node:assert';
+import pdfmake from '../../src/index.js';
+import { render } from './extensions/helpers.js';
 
 describe('Integration test: SVG inside of text and extensions', function () {
 	const SVG = '<svg width="20" height="30"><rect width="20" height="30" fill="currentColor"/></svg>';
@@ -43,7 +41,6 @@ describe('Integration test: SVG inside of text and extensions', function () {
 	});
 
 	it('should lay out very long words fast', async function () {
-		this.timeout(10000);
 		const { lines } = await render(['a.'.repeat(20000)], none);
 
 		assert.equal(lines.map(line => line.text).join('').length, 40000);

@@ -27,7 +27,7 @@ For a fix which is not released yet, use its commit: `git show --format= <commit
 Rules for conflicts:
 
 - Where pdfmake solved the same problem as this fork, take its code and its names, then add only what is better here. Every private solution makes the next sync harder.
-- Files only here: `src/rtlUtils.js`, `src/bidi.js`, `src/3rd-party/bidi-js`, `src/browser-extensions/fonts/Cairo.js`, and the tests `rtl`, `movedRows`, `AccessPolicy`, `addFont` and `browserBundle`.
+- Files only here: `src/rtlUtils.js`, `src/bidi.js`, `src/3rd-party/bidi-js`, `src/browser-extensions/fonts/Cairo.js`, `src/extensions`, and the tests `extensions/`, `inlineSvg`, `rtl`, `movedRows`, `AccessPolicy`, `addFont` and `browserBundle`.
 - Test files of pdfmake are taken as they are. Different on purpose: two tests in `verticalAlignment.spec.js`, because a table used twice is complete in both places here, and a cell whose row moves to the next page stays aligned.
 
 ## Differences which have to stay

@@ -7,6 +7,12 @@ var stringReplaceLoader = path.join(__dirname, './build-tools/string-replace-loa
 
 var banner = '/*! ' + pkg.name + ' v' + pkg.version + ', @license ' + pkg.license + ', @link ' + pkg.homepage + ' */';
 
+var licenses = {
+	html: 'Contains htmlparser2 and entities in the file for Node.js, see build/extensions/THIRD-PARTY-LICENSES.md',
+	markdown: 'Contains marked, and htmlparser2 and entities in the file for Node.js, see build/extensions/THIRD-PARTY-LICENSES.md',
+	latex: 'Contains MathJax and mhchemParser (Apache-2.0), see build/extensions/THIRD-PARTY-LICENSES.md'
+};
+
 var supportedBrowsers = {
 	"chrome": "109",
 	"edge": "109",
@@ -24,7 +30,8 @@ var babel = {
 	}
 };
 
-module.exports = {
+var library = {
+	name: 'library',
 	mode: 'production',
 	entry: {
 		'pdfmake': './src/browser-extensions/pdfMake.js',
@@ -145,3 +152,59 @@ module.exports = {
 	],
 	devtool: 'source-map'
 };
+
+/*
+ * Optional extensions, see src/extensions. Everything they need is inside of the files, so nothing else is installed.
+ * Files for browsers use the HTML parser of the browser, files for Node.js contain their own.
+ */
+var extensions = [
+	['html', './src/extensions/html/index.js', 'pdfMakeHtml'],
+	['markdown', './src/extensions/markdown/index.js', 'pdfMakeMarkdown'],
+	['latex', './src/extensions/latex/index.js', 'pdfMakeLatex'],
+	['node/html', './src/extensions/html/index-node.js', 'pdfMakeHtml'],
+	['node/markdown', './src/extensions/markdown/index-node.js', 'pdfMakeMarkdown']
+].map(function ([name, file, globalName]) {
+	return {
+		name: name,
+		mode: 'production',
+		entry: file,
+		output: {
+			path: path.join(__dirname, './build/extensions'),
+			filename: name + '.js',
+			library: { name: globalName, type: 'umd', export: 'default' },
+			globalObject: `typeof self !== 'undefined' ? self : this`
+		},
+		module: {
+			rules: [
+				{
+					test: /\.js$/,
+					use: {
+						loader: 'babel-loader',
+						options: {
+							babelrc: false,
+							configFile: false,
+							sourceType: 'unambiguous',
+							presets: [['@babel/preset-env', { targets: supportedBrowsers, modules: false }]]
+						}
+					}
+				}
+			]
+		},
+		performance: { hints: false },
+		optimization: {
+			minimizer: [
+				new TerserPlugin({
+					extractComments: false,
+					terserOptions: { format: { comments: /^\**!|@license|@preserve|copyright/i } }
+				})
+			]
+		},
+		plugins: [
+			// the smaller font of MathJax instead of its default one
+			new webpack.NormalModuleReplacementPlugin(/^#default-font\/svg\/default/, path.join(__dirname, 'node_modules/@mathjax/mathjax-tex-font/mjs/svg/default.js')),
+			new webpack.BannerPlugin({ banner: banner + '\n/*! ' + licenses[name.replace('node/', '')] + ' */', raw: true })
+		]
+	};
+});
+
+module.exports = [library].concat(extensions);

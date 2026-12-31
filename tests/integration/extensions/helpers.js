@@ -1,8 +1,10 @@
-const zlib = require('zlib');
-const Printer = require('../../js/Printer').default;
-const Renderer = require('../../js/Renderer').default;
+import { createRequire } from 'node:module';
+import zlib from 'node:zlib';
+import Printer from '../../../src/Printer.js';
+import Renderer from '../../../src/Renderer.js';
 
-const fonts = { ...require('../../fonts/Roboto'), ...require('../../fonts/Cairo') };
+const require = createRequire(import.meta.url);
+const fonts = { ...require('../../../fonts/Roboto'), ...require('../../../fonts/Cairo') };
 
 /**
  * Creates PDF and returns its pages too, before they are drawn
@@ -102,4 +104,4 @@ function createPNG(width, height, unpackedLength = height * (width * 4 + 1)) {
 	]).toString('base64')}`;
 }
 
-module.exports = { render, createTools, createPNG };
+export { render, createTools, createPNG };

@@ -30,3 +30,5 @@ pdfmake.setLocalAccessPolicy(file => allowedFolders.some(folder => path.resolve(
 - Fonts are parsed by `fontkit`. Do not let users supply font files if you can avoid it.
 - Transparent PNG images with more than 64 million pixels are refused. Still limit the size of a document definition and how many are processed at once, because a big document needs memory and time.
 - Never expose `dev-playground` to a network, it runs the code it receives.
+
+Text for the [Markdown, HTML and LaTeX extensions](docs/extensions.md#content-from-users) cannot read files or URLs, but `resolveImage` is your code: do not read any path it gets.
