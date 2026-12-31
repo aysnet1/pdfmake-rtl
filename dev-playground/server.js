@@ -2,7 +2,6 @@
 var http = require('http');
 var express = require('express');
 var path = require('path');
-var bodyParser = require('body-parser');
 
 var pdfmake = require('../js/index');
 
@@ -25,7 +24,7 @@ app.use(function (req, res, next) {
 });
 
 app.use(express.static(path.join(__dirname, 'public')));
-app.use(bodyParser.json({ limit: '50mb' }));
+app.use(express.json({ limit: '50mb' }));
 
 function createPdfBinary(docDefinition) {
 	var fonts = {

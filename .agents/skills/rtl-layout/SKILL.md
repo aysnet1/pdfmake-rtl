@@ -11,7 +11,7 @@ RTL support is what this fork adds to pdfmake. It is spread over the whole pipel
 
 | Stage | File | What RTL adds |
 | --- | --- | --- |
-| Default font | `src/Printer.js` | without `defaultStyle`, Cairo 14 for documents with Arabic text, if Cairo is registered |
+| Default font | `src/Printer.js` | without `defaultStyle`, the Arabic font in size 14 for documents with Arabic text, if it is registered. `getArabicFont()` in `src/rtlUtils.js` gives its name: Cairo, or the one set by `setArabicFont()` |
 | Preprocess | `src/DocPreprocessor.js`, `src/rtlUtils.js` | decides the direction of tables and reverses their columns, marks `_rtl` |
 | Measure text | `src/TextInlines.js`, `src/bidi.js` `splitByDirection()` | direction of the paragraph, one embedding level per inline, font and default alignment |
 | Measure lists | `src/DocMeasure.js` `setListDirection()` | direction of lists, markers, table of contents |

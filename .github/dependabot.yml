@@ -7,6 +7,10 @@ updates:
     groups:
       development:
         dependency-type: development
+  - package-ecosystem: npm
+    directory: /dev-playground
+    schedule:
+      interval: monthly
   - package-ecosystem: github-actions
     directory: /
     schedule:

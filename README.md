@@ -3,15 +3,15 @@
 [githubactions_img]: https://github.com/aysnet1/pdfmake-rtl/actions/workflows/node.js.yml/badge.svg?branch=master
 [githubactions_url]: https://github.com/aysnet1/pdfmake-rtl/actions
 [github_img]: https://img.shields.io/github/release/aysnet1/pdfmake-rtl.svg?colorB=0E7FBF
-[github_url]: https://github.com/bpampuch/pdfmake-rtl/releases/latest
+[github_url]: https://github.com/aysnet1/pdfmake-rtl/releases/latest
 [npm_img]: https://img.shields.io/npm/v/pdfmake-rtl.svg?colorB=0E7FBF
 [npm_url]: https://www.npmjs.com/package/pdfmake-rtl
 
-<!-- [cndjs_url]: https://cdnjs.com/libraries/pdfmake-rtl -->
+**PDFMake RTL** is an enhanced version of [PDFMake](https://www.npmjs.com/package/pdfmake) with **automatic RTL (Right-to-Left) language support** for Arabic, Persian (Farsi) and Urdu. No manual configuration needed, just write your content and the library automatically detects and handles RTL text!
 
-**PDFMake RTL** is an enhanced version of [PDFMake](https://www.npmjs.com/package/pdfmake) with **automatic RTL (Right-to-Left) language support** for Arabic, Persian (Farsi) and Urdu. No manual configuration needed—just write your content and the library automatically detects and handles RTL text!
+Documents written for PDFMake work here too, with automatic RTL support added.
 
-All existing PDFMake code works unchanged, with automatic RTL support added!
+> Coming from version 2? Version 3 fixes the order of digits, brackets and table columns, so remove workarounds for these bugs. See the [changelog](CHANGELOG.md).
 
 ## 🚀 Key Features
 
@@ -22,7 +22,8 @@ All existing PDFMake code works unchanged, with automatic RTL support added!
 - ✅ **Proper Text Alignment** - RTL text aligns right, LTR text aligns left
 - ✅ **List Bullet Positioning** - Bullets positioned correctly for RTL lists
 - ✅ **Mixed Content Support** - Handles Arabic/Persian/Urdu/English mixed content
-- ✅ **100% PDFMake Compatible** - Drop-in replacement for PDFMake
+- ✅ **Fonts in One Line** - `addFont()` accepts a URL, a file or binary data
+- ✅ **PDFMake Compatible** - Same document definition as PDFMake
 
 ## 🌐 Live Demo
 
@@ -32,9 +33,9 @@ PDF document generation library for server-side and client-side in pure JavaScri
 
 Check out [the playground](http://aysnet1.github.io/pdfmake-rtl/playground.html) and [examples](https://github.com/aysnet1/pdfmake-rtl/tree/master/examples).
 
-## documentation
+## Documentation
 
-For comprehensive guides, API references, and usage examples, visit the official documentation at [pdfmake.github.io/docs](https://pdfmake.github.io/docs/).
+The document definition is the one of pdfmake, see its documentation at [pdfmake.github.io/docs](https://pdfmake.github.io/docs/). This page describes what pdfmake-rtl adds.
 
 ### Features
 
@@ -42,7 +43,7 @@ For comprehensive guides, API references, and usage examples, visit the official
 
 - **Automatic RTL detection** for Arabic, Persian (Farsi) and Urdu
 - **Smart table column reversal** — columns automatically reverse for RTL content
-- **Automatic font selection** — uses Cairo font for Arabic, Persian, and Urdu text
+- **Automatic font selection** — uses the Cairo font, or [your own font](#fonts), for Arabic, Persian and Urdu text
 - **Proper text alignment** — RTL text automatically aligns right, LTR aligns left
 - **List bullet positioning** — bullets and numbers positioned correctly for RTL lists
 - **Mixed content handling** — Arabic, Latin text, numbers and brackets in one paragraph are ordered with the [Unicode Bidirectional Algorithm](https://www.unicode.org/reports/tr9/)
@@ -88,6 +89,15 @@ For comprehensive guides, API references, and usage examples, visit the official
 ```bash
 npm install pdfmake-rtl
 ```
+
+The same code is also published as `@digicole/pdfmake-rtl`.
+
+| Where | What is needed |
+| --- | --- |
+| Server | Node.js 22.13 or newer |
+| Browser | Chrome or Edge 109, Firefox 102, Safari 14, or newer |
+
+`build/pdfmake.min.js` has 935 KB (327 KB compressed). Fonts are separate: `build/fonts/Cairo.js` has 895 KB and `build/vfs_fonts.js`, with all the fonts of the examples, has 2.1 MB.
 
 ## ⚡ Quick Start — Browser (Client-Side)
 
@@ -188,6 +198,37 @@ var pdf = pdfmake.createPdf(dd);
 pdf.write("output.pdf").then(() => console.log("PDF created!"));
 ```
 
+### Fonts
+
+One line is enough to add a font. The second parameter is a URL, a path of a file (Node.js), binary data (`Buffer`, `Uint8Array` or `ArrayBuffer`), or an object with one of these for each style:
+
+```js
+pdfmake.addFont("Amiri", "https://example.com/fonts/Amiri-Regular.ttf");
+pdfmake.addFont("Amiri", {
+	normal: "fonts/Amiri-Regular.ttf",
+	bold: "fonts/Amiri-Bold.ttf",
+});
+
+var dd = { content: [{ text: "مرحباً", font: "Amiri" }] };
+```
+
+The styles are `normal`, `bold`, `italics` and `bolditalics`. A missing style uses the closest one, so bold text does not fail when only `normal` is defined.
+
+Arabic, Persian and Urdu text without a font of its own uses Cairo. To use your font instead, everywhere, add `arabic: true`:
+
+```js
+pdfmake.addFont("Amiri", "fonts/Amiri-Regular.ttf", { arabic: true });
+pdfmake.setArabicFont("Amiri"); // the same for a font which is already defined, null for Cairo again
+```
+
+In a browser use `pdfMake` instead of `pdfmake`. For a file selected by the user:
+
+```js
+pdfMake.addFont("MyFont", await file.arrayBuffer(), { arabic: true });
+```
+
+`addFonts()` and `setFonts()` of pdfmake work as before, and the [access policies](#untrusted-document-definitions) apply to fonts too. A font needs Arabic letters to show Arabic text.
+
 ### Direction
 
 The direction is detected from the content. Use these properties when you need another result:
@@ -229,23 +270,16 @@ See [SECURITY.md](SECURITY.md) for details.
 
 ## Building from sources
 
-using npm:
+Node.js 22.13 or newer is needed.
 
 ```bash
 git clone https://github.com/aysnet1/pdfmake-rtl.git
 cd pdfmake-rtl
-npm install
+npm ci --ignore-scripts
 npm run build
 ```
 
-using yarn:
-
-```bash
-git clone https://github.com/aysnet1/pdfmake-rtl.git
-cd pdfmake-rtl
-yarn
-yarn run build
-```
+`npm test` builds the library, runs the tests and checks the code style.
 
 ## License
 

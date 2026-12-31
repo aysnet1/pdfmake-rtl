@@ -11,7 +11,7 @@ description: How to build, test, lint and prepare a release of pdfmake-rtl. Use 
 | --- | --- | --- | --- |
 | `js/` | `src/` by babel, `npm run build:node` | no | yes, `main` |
 | `build/pdfmake*.js` | `src/` and `node_modules` by webpack, `npm run build:browser` | yes | yes, `browser` |
-| `build/fonts`, `build/standard-fonts`, `build/vfs_fonts.js` | `fonts/`, `standard-fonts/`, `examples/fonts/` | yes | yes |
+| `build/fonts`, `build/standard-fonts`, `build/vfs_fonts.js` | `src/browser-extensions/fonts`, `src/browser-extensions/standard-fonts` with metrics from `pdfkit`, `examples/fonts/` | yes | yes |
 
 The tests load `js/`, not `src/`. If a change has no effect, `js/` is old.
 
@@ -35,11 +35,14 @@ npm test
 ## webpack.config.js
 
 - `sourceType: 'unambiguous'` and the anchored `include` pattern are needed. Without them babel adds polyfills to `core-js` itself, or turns the CommonJS file of `svg-to-pdfkit` into a module without exports.
-- `build-tools/string-replace-loader.js` replaces strings in `pdfkit`. After an update of `pdfkit`, check that the strings still exist, because a missing string gives no error.
+- `build-tools/string-replace-loader.js` replaces strings in `pdfkit.browser.mjs`. The build fails if a string is missing, for example after an update of `pdfkit`.
+- `pdfkit` has a build of its own for browsers with a simple stream: only the events `data` and `end` work in both, not `readable` and `read()`.
 
 ## Dependencies
 
 Everything in `dependencies` is installed by every user of the library. Put tools in `devDependencies`, and commit `package-lock.json` with the change. Run `npm audit` and `npm audit --omit=dev`.
+
+Node.js 22.13 is the oldest version which can load `xmldoc` 3 and Babel 8. Keep `engines` in `package.json`, the versions in `.github/workflows` and `README.md` equal.
 
 ## Release
 
@@ -48,7 +51,10 @@ Publishing cannot be undone, so the owner decides when to push, tag and publish.
 1. Move the entries of `[Unreleased]` in `CHANGELOG.md` to the new version.
 2. Update `version` with `npm version <version> --no-git-tag-version`. The version is written to the browser files, so do this before the build.
 3. Run `npm test` and commit `build/` as its own commit.
-4. Check the content with `npm pack --dry-run`. Only `js`, `src`, `build`, `fonts`, `standard-fonts` and the documents belong there.
-5. Install the packed file in an empty folder and create one Arabic PDF with it.
+4. Run the spell checker [typos](https://github.com/crate-ci/typos), it is one of the checks on GitHub.
+5. Check the content with `npm pack --dry-run`. Only `js`, `src`, `build`, `fonts`, `standard-fonts` and the documents belong there.
+6. Install the packed file in an empty folder and create one Arabic PDF with it.
+
+A release on GitHub with the tag `<version>` starts `.github/workflows/release.yml`, which tests again and publishes both names on npm. The same workflow started by hand is only a rehearsal and publishes nothing.
 
 A change of the default output, such as the column order of tables, breaks documents that already work around it. Say so in the changelog and use a major version.

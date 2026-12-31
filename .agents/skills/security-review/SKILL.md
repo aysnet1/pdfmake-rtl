@@ -14,7 +14,7 @@ A document definition often comes from users of a web application, while the PDF
 - **Keep downloads in the file system of the document.** The shared one is visible to all documents. Mixing them gave one user the files of another (CVE-2026-119743 in pdfmake).
 - **Do not write to the font, image or attachment definitions.** They are reused by the next document, and a replaced `{ url, headers }` loses its headers.
 - **Fail closed.** Access is allowed only if the policy returns exactly `true`, so a promise denies.
-- **Limit work that grows faster than the input.** Nested `<use>` in SVG is the example: 700 bytes were enough to block a server.
+- **Limit work that grows faster than the input.** Nested `<use>` in SVG, transparent PNG with a false size, and a very long word are the examples: a few hundred bytes were enough to block a server.
 - **`dev-playground` executes the code it receives.** It must listen on `127.0.0.1` and check `Host` and `Origin`.
 
 Each rule has a test in `tests/unit/AccessPolicy.spec.js`. Add one for every new way to read something.
@@ -34,5 +34,5 @@ For each finding, write down whether it reaches users of the library or only bui
 | Advisory | State here |
 | --- | --- |
 | CVE-2026-26801, CVE-2026-119743, CVE-2026-114491 and CVE-2026-155673 in pdfmake | fixed in the code of this repository |
-| CVE-2026-151173 in pdfkit up to 0.21.0, font names are not escaped | open, no fixed release. Only fonts supplied by users are dangerous |
-| `crypto-js` 4.2.0 and `jpeg-exif` | not maintained. `pdfkit` 0.21.0 no longer needs them |
+| CVE-2026-151173 in pdfkit up to 0.21.0, font names are not escaped | fixed here by `sanitizeFontName()` in `src/PDFDocument.js`, there is no fixed release of pdfkit |
+| `crypto-js` and `jpeg-exif`, not maintained | no longer installed since `pdfkit` 0.21 |

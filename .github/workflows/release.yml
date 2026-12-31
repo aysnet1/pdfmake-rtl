@@ -1,0 +1,86 @@
+name: Release
+
+# A published GitHub release with the tag of the version, for example 3.0.0, publishes the package on npm.
+# Started by hand it is only a rehearsal: everything runs, but nothing is published.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    uses: ./.github/workflows/node.js.yml
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing, no npm token is stored in this repository
+
+    # the same code is published under both names
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        package: [pdfmake-rtl, '@digicole/pdfmake-rtl']
+
+    env:
+      PACKAGE: ${{ matrix.package }}
+      TAG: ${{ github.event.release.tag_name }}
+      IS_PRERELEASE: ${{ github.event.release.prerelease }}
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 24.x # its npm supports trusted publishing
+        registry-url: https://registry.npmjs.org
+        package-manager-cache: false
+
+    - name: Compare the tag with the version
+      if: github.event_name == 'release'
+      run: |
+        version="$(node -p "require('./package.json').version")"
+        if [ "$TAG" != "$version" ]; then
+          echo "::error::The tag is '$TAG', but the version in package.json is '$version'"
+          exit 1
+        fi
+        if ! grep -qF "## [$version] - 20" CHANGELOG.md; then
+          echo "::error::CHANGELOG.md has no entry with a date for $version"
+          exit 1
+        fi
+
+    - run: npm ci --ignore-scripts
+    - run: npm audit --omit=dev --audit-level=low
+    - run: npm run build
+
+    - name: Set the name of the package
+      run: npm pkg set "name=$PACKAGE"
+
+    - name: Rehearsal
+      if: github.event_name != 'release'
+      run: npm publish --dry-run --access public --tag rehearsal
+
+    # a version which is already on npm is skipped, so a failed release can be started again
+    - name: Publish
+      if: github.event_name == 'release'
+      run: |
+        version="$(node -p "require('./package.json').version")"
+        if npm view "$PACKAGE@$version" version 2>/dev/null | grep -qx "$version"; then
+          echo "$PACKAGE@$version is already on npm"
+          exit 0
+        fi
+        tag=latest
+        if [ "$IS_PRERELEASE" = "true" ]; then tag=next; fi
+        npm publish --access public --tag "$tag"

@@ -27,5 +27,6 @@ pdfmake.setLocalAccessPolicy(file => allowedFolders.some(folder => path.resolve(
 - The URL policy is called before every request, and again for every redirect.
 - The local policy covers fonts (add the folder of your own fonts to the list), images (also inside SVG), attachments and embedded files.
 - `setUrlResourceCaching(true)` shares downloaded files between all documents, without the policy. Keep it off if you do not trust every document.
-- Do not let users supply fonts: `pdfkit` writes the name of the font to the PDF without escaping (CVE-2026-151173).
+- Fonts are parsed by `fontkit`. Do not let users supply font files if you can avoid it.
+- Transparent PNG images with more than 64 million pixels are refused. Still limit the size of a document definition and how many are processed at once, because a big document needs memory and time.
 - Never expose `dev-playground` to a network, it runs the code it receives.

@@ -5,12 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.0.0] - Unreleased
+## [3.0.0] - 2027-01-01
 
 Version 3 changes how existing documents look: text, tables and alignment that were wrong in version 2 are now right. If a document definition works around these bugs, for example with reversed digits, remove the workaround.
 
+Node.js 22.13 or newer is required.
+
+### Added
+
+- `addFont(name, source, options)` defines a font from a URL, a file, binary data, or an object with styles. Missing styles use the closest one
+- `setArabicFont(name)` and the option `arabic: true` of `addFont()` choose the font for Arabic, Persian and Urdu text, instead of Cairo
+
 ### Changed
 
+- Minimal supported version of Node.js is 22.13, because the current versions of `pdfkit` and `xmldoc` cannot be loaded by older ones
+- Updated `pdfkit` to 0.21, `linebreak` to 2.2 and `xmldoc` to 3.0. The unmaintained packages `crypto-js` and `jpeg-exif` are no longer installed
+- Updated Babel to 8, ESLint to 10, webpack to 5.114 and the other development tools
+- `build/pdfmake.min.js` is about 20% smaller
+- Standard fonts (`build/standard-fonts`) include only the metrics of the font. Load these files together with `pdfmake.js` of the same version
 - Order of text follows the Unicode Bidirectional Algorithm ([bidi-js](https://github.com/lojjic/bidi-js), included in the source). Direction belongs to the whole paragraph, not to every line: a Latin sentence with an Arabic word stays left-to-right
 - Phone numbers, amounts with spaces, signed numbers, percent and maths with Latin digits are written from left to right inside of Arabic text. Use `direction: 'rtl'` on a part of the text for the opposite
 - `alignment: 'left'` is respected for Arabic text
@@ -27,6 +39,9 @@ Version 3 changes how existing documents look: text, tables and alignment that w
 - Downloaded files are no longer shared between documents (same problem as CVE-2026-119743 in pdfmake). Use `setUrlResourceCaching(true)` to restore the previous behavior
 - Headers of a URL resource are no longer sent to another origin after a redirect (same problem as CVE-2026-155673 in pdfmake)
 - Limited expansion of nested `<use>` references in SVG
+- Names of fonts are cleaned before they are written to the PDF (CVE-2026-151173 in pdfkit)
+- Transparent and interlaced PNG images are checked before they are unpacked, and refused if they have more than 64 million pixels
+- Very long text without spaces no longer blocks the process
 - Removed `express` from dependencies, it was installed for all users but used only by the dev playground
 - The dev playground listens only on localhost and refuses requests of other pages
 - Development tools without known vulnerabilities: replaced `string-replace-webpack-plugin`, updated `mocha`, added lock file
@@ -43,6 +58,8 @@ Version 3 changes how existing documents look: text, tables and alignment that w
 - Fixed Emoji sequences and Hindi treated as right-to-left text
 - Fixed wrapped lines that were one space outside of the right margin
 - Fixed order of words in Arabic watermarks and columns of a right-to-left table of contents
+- Fixed vertical alignment of cells with `rowSpan` in the rows kept with the header by `keepWithHeaderRows`
+- Fixed links with Arabic letters, which PDF readers could not open
 - Fixed attachments loaded from the virtual file system or from a URL
 - Fixed TrueType Collection fonts loaded from the virtual file system failing in the second document
 - Fixed `{ url, headers }` definitions losing their headers after the first document
