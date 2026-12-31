@@ -31009,6 +31009,21 @@ const cloneNode = value => {
   }
   return Object.fromEntries(Object.entries(value).filter(([key]) => !key.startsWith('_') && key !== 'positions').map(([key, item]) => [key, cloneNode(item)]));
 };
+
+/**
+ * The same array of items can be used by more nodes, each one needs items of its own
+ *
+ * @param {Array} items
+ * @param {Set} processed
+ * @returns {Array}
+ */
+const copySharedArray = (items, processed) => {
+  if (processed.has(items)) {
+    items = items.slice();
+  }
+  processed.add(items);
+  return items;
+};
 class DocPreprocessor {
   /**
    * @param {?boolean} rtl direction of the whole document, or null to detect it for every node
@@ -31104,21 +31119,22 @@ class DocPreprocessor {
     return node;
   }
   preprocessColumns(node) {
-    let columns = node.columns;
+    let columns = node.columns = copySharedArray(node.columns, this.processedNodes);
     for (let i = 0, l = columns.length; i < l; i++) {
       columns[i] = this.preprocessNode(columns[i]);
     }
     return node;
   }
   preprocessVerticalContainer(node, isSectionAllowed) {
-    let items = node.stack;
+    let items = node.stack = copySharedArray(node.stack, this.processedNodes);
     for (let i = 0, l = items.length; i < l; i++) {
       items[i] = this.preprocessNode(items[i], isSectionAllowed);
     }
     return node;
   }
   preprocessList(node) {
-    let items = node.ul || node.ol;
+    const property = node.ul ? 'ul' : 'ol';
+    let items = node[property] = copySharedArray(node[property], this.processedNodes);
     for (let i = 0, l = items.length; i < l; i++) {
       items[i] = this.preprocessNode(items[i]);
     }
@@ -34328,6 +34344,10 @@ function qrEnc_measure(node) {
 
 
 
+
+// "هـ" is the usual form of the letter in lists, alone it looks like the digit 5
+const ARABIC_LETTERS = Array.from('أبتثجحخدذرزسشصضطظعغفقكلمن').concat(['هـ', 'و', 'ي']);
+const ARABIC_ABJAD_LETTERS = Array.from('أبجد').concat(['هـ'], Array.from('وزحطيكلمنسعفصقرشتثخذضظغ'));
 class DocMeasure {
   constructor(pdfDocument, styleDictionary, defaultStyle, svgMeasure, tableLayouts) {
     this.pdfDocument = pdfDocument;
@@ -34656,6 +34676,15 @@ class DocMeasure {
     function prepareDecimal(counter) {
       return counter.toString();
     }
+
+    // after the last letter it continues with two letters, as latin letters do
+    function prepareArabic(counter, letters) {
+      if (counter < 1) {
+        return counter.toString();
+      }
+      const rest = Math.floor((counter - 1) / letters.length);
+      return (rest > 0 ? prepareArabic(rest, letters) : '') + letters[(counter - 1) % letters.length];
+    }
     let counterText;
     switch (type) {
       case 'none':
@@ -34666,6 +34695,12 @@ class DocMeasure {
         break;
       case 'lower-alpha':
         counterText = prepareAlpha(counter);
+        break;
+      case 'arabic-alpha':
+        counterText = prepareArabic(counter, ARABIC_LETTERS);
+        break;
+      case 'arabic-abjad':
+        counterText = prepareArabic(counter, ARABIC_ABJAD_LETTERS);
         break;
       case 'upper-roman':
         counterText = prepareRoman(counter);
@@ -34699,6 +34734,13 @@ class DocMeasure {
       text: counterText,
       color: markerColor
     };
+    const isArabicMarker = containsArabic(counterText);
+    if (isArabicMarker) {
+      styleStack = styleStack.clone();
+      styleStack.push({
+        direction: 'rtl'
+      }); // the marker has to be one inline
+    }
 
     // numbers look the same as digits in the text of items
     if (isRTL && !src_StyleContextStack.getStyleProperty(item, styleStack, 'font', null) && getArabicFont(this.pdfDocument)) {
@@ -34709,6 +34751,12 @@ class DocMeasure {
       // lines of markers are not reordered, so the text is already in visual order here
       inlines.forEach(inline => {
         inline.text = getVisualParts(inline.text, null, 'rtl').join('');
+      });
+    } else if (isArabicMarker) {
+      // the font engine turns the whole marker, brackets have to stay around the letter
+      inlines.forEach(inline => {
+        // the space would be on the left, it stays only in the width
+        inline.text = getVisualParts(inline.text.trimEnd(), null, 'ltr').reverse().map(part => containsArabic(part) ? part : Array.from(part).reverse().join('')).join('');
       });
     }
     return {
@@ -35989,6 +36037,7 @@ class PageElementWriter extends src_ElementWriter {
 class TableProcessor {
   constructor(tableNode) {
     this.tableNode = tableNode;
+    this.rowBottoms = [];
   }
   beginTable(writer) {
     const getTableInnerContentWidth = () => {
@@ -36404,6 +36453,10 @@ class TableProcessor {
       if (rowBreakWithoutHeader && this.layout.hLineWhenBroken !== false) {
         this.drawHorizontalLine(rowIndex, writer, y1);
       }
+
+      // bottom of the row on every page, for cells with rowSpan which end on another page
+      this.rowBottoms[rowIndex] = this.rowBottoms[rowIndex] || {};
+      this.rowBottoms[rowIndex][ys[yi].page] = y2 - this.rowPaddingBottom;
       for (let i = 0, l = xs.length; i < l; i++) {
         let leftCellBorder = false;
         let rightCellBorder = false;
@@ -37064,10 +37117,45 @@ class LayoutBuilder {
     if (this.writer.context().getCurrentPage() !== null) {
       var prevTop = this.writer.context().getCurrentPosition().top;
     }
+
+    // Content which does not fit on the page moves to the next one, so its alignment has to begin there too
+    const isAligned = isVerticalAlignmentAllowed && !!node.verticalAlignment;
+    const firstPageIndex = this.writer.context().page;
+    let verticalAlignmentStart = null;
+    let alignedHeight = null;
+    const updateVerticalAlignmentStart = () => {
+      const context = this.writer.context();
+      const page = context.getCurrentPage();
+      if (verticalAlignmentStart && verticalAlignmentStart.page.items.at(-1) === verticalAlignmentStart.lastItem) {
+        verticalAlignmentStart = {
+          page,
+          pageIndex: context.page,
+          lastItem: page.items.at(-1),
+          y: context.y,
+          isMoved: true
+        };
+      } else {
+        verticalAlignmentStart = null; // content is on more pages
+      }
+    };
     applyMargins(() => {
       let verticalAlignment = node.verticalAlignment;
-      if (isVerticalAlignmentAllowed && verticalAlignment) {
+      if (isAligned) {
+        var verticalAlignmentFirstPage = this.writer.context().getCurrentPage();
         var verticalAlignmentBegin = this.writer.beginVerticalAlignment(verticalAlignment);
+        const {
+          page,
+          y
+        } = this.writer.context();
+        // top margin can move the content too
+        verticalAlignmentStart = {
+          page: verticalAlignmentFirstPage,
+          pageIndex: page,
+          lastItem: verticalAlignmentBegin,
+          y,
+          isMoved: page !== firstPageIndex
+        };
+        this.writer.addListener('pageChanged', updateVerticalAlignmentStart);
       }
       let unbreakable = node.unbreakable;
       if (unbreakable) {
@@ -37118,7 +37206,26 @@ class LayoutBuilder {
       if (unbreakable) {
         this.writer.commitUnbreakableBlock();
       }
-      if (isVerticalAlignmentAllowed && verticalAlignment) {
+      if (isAligned) {
+        this.writer.removeListener('pageChanged', updateVerticalAlignmentStart);
+        const start = verticalAlignmentStart;
+        if (start) {
+          // content is on one page
+          alignedHeight = this.writer.context().y - start.y;
+          if (start.page !== verticalAlignmentFirstPage) {
+            const items = verticalAlignmentFirstPage.items;
+            items.splice(items.indexOf(verticalAlignmentBegin), 1);
+            start.page.items.splice(start.page.items.indexOf(start.lastItem) + 1, 0, verticalAlignmentBegin);
+          }
+          if (this.writer.transactionLevel === 0) {
+            // otherwise the page is not known yet
+            verticalAlignmentBegin.item.pageIndex = start.pageIndex;
+          }
+          verticalAlignmentBegin.item.contentY = start.y;
+          if (start.isMoved) {
+            verticalAlignmentBegin.item.movedTo = start;
+          }
+        }
         this.verticalAlignmentItemStack.push({
           begin: verticalAlignmentBegin,
           end: this.writer.endVerticalAlignment(verticalAlignment)
@@ -37128,6 +37235,13 @@ class LayoutBuilder {
     if (prevTop !== undefined) {
       // TODO: for vertical alignment and does not work (at least) when page break in node
       node.__height = this.writer.context().getCurrentPosition().top - prevTop;
+      if (alignedHeight !== null && this.writer.context().page !== firstPageIndex) {
+        // margins which stayed on the previous page or did not fit on this one do not count
+        const [, marginTop,, marginBottom] = node._margin || [0, 0, 0, 0];
+        const top = verticalAlignmentStart.isMoved ? 0 : marginTop;
+        const bottom = this.writer.context().page === verticalAlignmentStart.pageIndex ? marginBottom : 0;
+        node.__height = top + alignedHeight + bottom;
+      }
     }
   }
 
@@ -37552,21 +37666,36 @@ class LayoutBuilder {
         itemBegin.cell = cell;
         itemBegin.bottomY = this.writer.context().y;
         itemBegin.isBottomInUnbreakable = this.writer.transactionLevel > 0;
-        itemBegin.isCellContentMultiPage = !itemBegin.cell.positions.every(item => item.pageNumber === itemBegin.cell.positions[0].pageNumber);
+        const movedTo = itemBegin.movedTo;
+        if (movedTo) {
+          const bottomY = movedTo.pageIndex === this.writer.context().page ? itemBegin.bottomY : bottomByPage[movedTo.pageIndex];
+          itemBegin.viewHeight = bottomY - movedTo.y;
+        }
+        itemBegin.isCellContentMultiPage = !movedTo && !itemBegin.cell.positions.every(item => item.pageNumber === itemBegin.cell.positions[0].pageNumber);
         itemBegin.getViewHeight = function () {
-          if (this.cell._willBreak) {
+          if (this.cell._willBreak && !this.movedTo) {
             return this.cell._bottomY - this.cell._rowTopPageY;
           }
           if (this.cell.rowSpan && this.cell.rowSpan > 1) {
-            if (dontBreakRows) {
-              let rowTopPageY = this.cell._leftEndingCell._startingRowSpanY + this.cell._leftEndingCell._rowTopPageYPadding;
-              return this.cell._leftEndingCell._rowTopPageY - rowTopPageY + this.cell._leftEndingCell._bottomY;
+            const lastRow = tableNode._rowEnds[rowIndex + this.cell.rowSpan - 1];
+            const pageIndex = this.pageIndex ?? tableNode._rowEnds[rowIndex].page;
+            const isOnMorePages = tableNode._transactionLevel === 0 && pageIndex !== lastRow.page;
+            if (dontBreakRows && isOnMorePages) {
+              return this.nodeHeight; // rows are not positioned on the page yet, keep the text at the top
+            } else if (dontBreakRows) {
+              const lastRowIndex = rowIndex + this.cell.rowSpan - 1;
+              const bottomY = lastRow.y - tableNode._layout.paddingBottom(lastRowIndex, tableNode) - tableNode._layout.hLineWidth(lastRowIndex + 1, tableNode);
+              const marginTop = this.movedTo || !this.cell._margin ? 0 : this.cell._margin[1];
+              const blockY = tableNode._transactionLevel === 0 ? this.y || 0 : 0; // the row was in a block of its own
+              return bottomY - (this.contentY - marginTop + blockY);
             } else {
               // the first row can be in an unbreakable block with the header, "y" is then the position of the block on the page
               const isBlockCompleted = this.isBottomInUnbreakable && !this.cell._leftEndingCell._isBottomInUnbreakable;
               const bottomY = this.bottomY + (isBlockCompleted ? this.y : 0);
-              if (this.cell.positions[0].pageNumber !== this.cell._leftEndingCell._lastPageNumber) {
-                return bottomY - this.cell._leftEndingCell._bottomY;
+              if (isOnMorePages) {
+                const bottoms = tableNode._rowBottoms.slice(rowIndex, rowIndex + this.cell.rowSpan).map(row => row && row[pageIndex]).filter(isNumber);
+                const topY = this.movedTo ? this.movedTo.y : this.cell._rowTopPageY + (isBlockCompleted ? this.y : 0);
+                return Math.max(...bottoms) - topY;
               }
               return this.viewHeight + this.cell._leftEndingCell._bottomY - bottomY;
             }
@@ -37647,6 +37776,9 @@ class LayoutBuilder {
   processTable(tableNode) {
     this.nestedLevel++;
     let processor = new src_TableProcessor(tableNode);
+    tableNode._rowBottoms = processor.rowBottoms;
+    tableNode._rowEnds = [];
+    tableNode._transactionLevel = this.writer.transactionLevel;
     processor.beginTable(this.writer);
     let rowHeights = tableNode.table.heights;
     for (let i = 0, l = tableNode.table.body.length; i < l; i++) {
@@ -37694,6 +37826,15 @@ class LayoutBuilder {
         }
       }
       processor.endRow(i, this.writer, result.pageBreaks);
+      if (this.writer.transactionLevel === tableNode._transactionLevel) {
+        // rows before it are in the same block
+        while (tableNode._rowEnds.length <= i) {
+          tableNode._rowEnds.push({
+            page: this.writer.context().page,
+            y: this.writer.context().y
+          });
+        }
+      }
     }
     processor.endTable(this.writer);
     this.nestedLevel--;
