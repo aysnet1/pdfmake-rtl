@@ -1,9 +1,10 @@
 var path = require('path');
 var fs = require('fs');
 var TerserPlugin = require('terser-webpack-plugin');
-var StringReplacePlugin = require("string-replace-webpack-plugin");
 var webpack = require('webpack');
 var pkg = require('./package.json');
+
+var stringReplaceLoader = path.join(__dirname, './build-tools/string-replace-loader.js');
 
 var banner = '/*! ' + pkg.name + ' v' + pkg.version + ', @license ' + pkg.license + ', @link ' + pkg.homepage + ' */';
 
@@ -49,6 +50,8 @@ module.exports = {
 				use: {
 					loader: 'babel-loader',
 					options: {
+						// polyfills are added with require() to CommonJS files, "import" would disable their module.exports
+						sourceType: 'unambiguous',
 						presets: [
 							[
 								"@babel/preset-env",
@@ -70,16 +73,15 @@ module.exports = {
 				enforce: 'pre',
 				test: /pdfkit[/\\]js[/\\]/,
 				use: {
-					loader: StringReplacePlugin.replace({
+					loader: stringReplaceLoader,
+					options: {
 						replacements: [
 							{
 								pattern: "import fs from 'fs';",
-								replacement: function () {
-									return "var fs = require('fs');";
-								}
+								replacement: "var fs = require('fs');"
 							}
 						]
-					})
+					}
 				}
 			},
 			// transpile to inline only required file
@@ -87,17 +89,15 @@ module.exports = {
 				enforce: 'pre',
 				test: /pdfkit[/\\]js[/\\]/,
 				use: {
-					loader: StringReplacePlugin.replace({
+					loader: stringReplaceLoader,
+					options: {
 						replacements: [
 							{
 								pattern: "fs.readFileSync(`${__dirname}/data/sRGB_IEC61966_2_1.icc`)",
-								replacement: function () {
-									const data = fs.readFileSync('node_modules/pdfkit/js/data/sRGB_IEC61966_2_1.icc');
-									return `Buffer("` + data.toString('base64') + `","base64");`;
-								}
+								replacement: `Buffer("${fs.readFileSync('node_modules/pdfkit/js/data/sRGB_IEC61966_2_1.icc').toString('base64')}","base64");`
 							}
 						]
-					})
+					}
 				}
 			},
 			{
@@ -107,7 +107,8 @@ module.exports = {
 			},
 			{
 				test: /\.js$/,
-				include: /(pdfkit|linebreak|fontkit|saslprep|restructure|unicode-trie|unicode-properties|dfa|buffer|png-js|crypto-js)/,
+				// match names of packages only: core-js must not be transpiled, its files like "array-buffer.js" would import themselves
+				include: /[/\\]node_modules[/\\](pdfkit|linebreak|fontkit|saslprep|restructure|unicode-trie|unicode-properties|dfa|buffer|png-js|crypto-js)[/\\]/,
 				use: {
 					loader: 'babel-loader',
 					options: {
@@ -143,16 +144,15 @@ module.exports = {
 			{
 				test: /FileSaver.min.js$/,
 				use: {
-					loader: StringReplacePlugin.replace({
+					loader: stringReplaceLoader,
+					options: {
 						replacements: [
 							{
 								pattern: '"download"in HTMLAnchorElement.prototype',
-								replacement: function () {
-									return '(typeof HTMLAnchorElement !== "undefined" && "download" in HTMLAnchorElement.prototype)';
-								}
+								replacement: '(typeof HTMLAnchorElement !== "undefined" && "download" in HTMLAnchorElement.prototype)'
 							}
 						]
-					})
+					}
 				}
 			},
 		]
@@ -181,7 +181,6 @@ module.exports = {
 			process: 'process/browser', // require "process" library, fix "process is not defined" error, source: https://stackoverflow.com/a/64553486
 			Buffer: ['buffer', 'Buffer'] // require "buffer" library, fix "Buffer is not defined" error, source: https://github.com/webpack/changelog-v5/issues/10#issuecomment-615877593
 		}),
-		new StringReplacePlugin(),
 		new webpack.BannerPlugin({
 			banner: banner,
 			raw: true
