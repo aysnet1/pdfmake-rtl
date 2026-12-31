@@ -4,9 +4,9 @@
       "@babel/preset-env",
       {
         "targets": {
-          "node": "20.9"
+          "node": "22.13"
         },
-        "loose": true
+        "modules": "commonjs"
       }
     ]
   ]

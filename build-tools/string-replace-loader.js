@@ -11,6 +11,9 @@ module.exports = function (source, map) {
 	const { replacements } = this.getOptions();
 
 	for (const { pattern, replacement } of replacements) {
+		if (!source.includes(pattern)) {
+			this.emitError(new Error(`Text to replace was not found: ${pattern}`));
+		}
 		source = source.split(pattern).join(replacement);
 	}
 

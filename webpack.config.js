@@ -1,5 +1,4 @@
 var path = require('path');
-var fs = require('fs');
 var TerserPlugin = require('terser-webpack-plugin');
 var webpack = require('webpack');
 var pkg = require('./package.json');
@@ -13,6 +12,16 @@ var supportedBrowsers = {
 	"edge": "109",
 	"firefox": "102",
 	"safari": "14"
+};
+
+var babel = {
+	loader: 'babel-loader',
+	options: {
+		sourceType: 'unambiguous', // some packages are CommonJS
+		presets: [
+			['@babel/preset-env', { targets: supportedBrowsers, modules: false }]
+		]
+	}
 };
 
 module.exports = {
@@ -35,10 +44,7 @@ module.exports = {
 		fallback: {
 			crypto: false,
 			buffer: require.resolve('buffer/'),
-			util: require.resolve('util/'),
-			stream: require.resolve('stream-browserify'),
-			zlib: require.resolve('browserify-zlib'),
-			assert: require.resolve('assert/')
+			stream: require.resolve('stream-browserify')
 		}
 	},
 	module: {
@@ -47,54 +53,23 @@ module.exports = {
 				enforce: 'pre',
 				test: /\.js$/,
 				exclude: /node_modules/,
-				use: {
-					loader: 'babel-loader',
-					options: {
-						// polyfills are added with require() to CommonJS files, "import" would disable their module.exports
-						sourceType: 'unambiguous',
-						presets: [
-							[
-								"@babel/preset-env",
-								{
-									targets: supportedBrowsers,
-									modules: false,
-									useBuiltIns: 'usage',
-									// TODO: after fix in babel remove corejs version and remove core-js dependency in package.json
-									corejs: "3.0.0",
-									loose: true
-								}
-							]
-						]
-					}
-				}
+				use: babel
 			},
-			// for fs don't use babel _interopDefault command
+			// color profile is included in pdfkit.browser.mjs, its path is only a name
 			{
 				enforce: 'pre',
-				test: /pdfkit[/\\]js[/\\]/,
+				test: /pdfkit[/\\]js[/\\]pdfkit\.browser\.mjs$/,
 				use: {
 					loader: stringReplaceLoader,
 					options: {
 						replacements: [
 							{
-								pattern: "import fs from 'fs';",
-								replacement: "var fs = require('fs');"
-							}
-						]
-					}
-				}
-			},
-			// transpile to inline only required file
-			{
-				enforce: 'pre',
-				test: /pdfkit[/\\]js[/\\]/,
-				use: {
-					loader: stringReplaceLoader,
-					options: {
-						replacements: [
+								pattern: "new URL('./data/sRGB_IEC61966_2_1.icc', import.meta.url).href",
+								replacement: "'data/sRGB_IEC61966_2_1.icc'"
+							},
 							{
-								pattern: "fs.readFileSync(`${__dirname}/data/sRGB_IEC61966_2_1.icc`)",
-								replacement: `Buffer("${fs.readFileSync('node_modules/pdfkit/js/data/sRGB_IEC61966_2_1.icc').toString('base64')}","base64");`
+								pattern: 'import.meta.url == null',
+								replacement: 'false'
 							}
 						]
 					}
@@ -106,28 +81,10 @@ module.exports = {
 				use: ["source-map-loader"],
 			},
 			{
-				test: /\.js$/,
+				test: /\.m?js$/,
 				// match names of packages only: core-js must not be transpiled, its files like "array-buffer.js" would import themselves
-				include: /[/\\]node_modules[/\\](pdfkit|linebreak|fontkit|saslprep|restructure|unicode-trie|unicode-properties|dfa|buffer|png-js|crypto-js)[/\\]/,
-				use: {
-					loader: 'babel-loader',
-					options: {
-						presets: [
-							[
-								"@babel/preset-env",
-								{
-									targets: supportedBrowsers,
-									modules: false,
-									useBuiltIns: 'usage',
-									// TODO: after fix in babel remove corejs version and remove core-js dependency in package.json
-									corejs: "3.0.0",
-									loose: true
-								}
-							]
-						],
-						plugins: ["@babel/plugin-transform-modules-commonjs"]
-					}
-				}
+				include: /[/\\]node_modules[/\\](@noble|brotli|buffer|dfa|fflate|fontkit|linebreak|pdfkit|png-js|restructure|sax|unicode-properties|unicode-trie|xmldoc)[/\\]/,
+				use: babel
 			},
 			{
 				test: /pdfMake.js$/,

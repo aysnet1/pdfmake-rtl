@@ -4,7 +4,6 @@ class OutputDocument {
 	 * @param {Promise<object>} pdfDocumentPromise
 	 */
 	constructor(pdfDocumentPromise) {
-		this.bufferSize = 1073741824;
 		this.pdfDocumentPromise = pdfDocumentPromise;
 		this.bufferPromise = null;
 	}
@@ -22,14 +21,12 @@ class OutputDocument {
 	getBuffer() {
 		const getBufferInternal = (async () => {
 			const stream = await this.getStream();
-			return new Promise((resolve) => {
+			return new Promise((resolve, reject) => {
 				let chunks = [];
-				stream.on('readable', () => {
-					let chunk;
-					while ((chunk = stream.read(this.bufferSize)) !== null) {
-						chunks.push(chunk);
-					}
+				stream.on('data', chunk => {
+					chunks.push(chunk);
 				});
+				stream.on('error', reject);
 				stream.on('end', () => {
 					resolve(Buffer.concat(chunks));
 				});

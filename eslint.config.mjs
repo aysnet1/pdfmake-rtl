@@ -48,5 +48,12 @@ export default [
 			"jsdoc/require-returns-type": 1,
 			"jsdoc/valid-types": 1,
 		},
+	},
+
+	{
+		files: ["tests/**/*.js"],
+		rules: {
+			"no-unassigned-vars": 0, // tests pass undefined arguments by name
+		},
 	}
 ];

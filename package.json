@@ -18,41 +18,36 @@
     "test": "tests"
   },
   "dependencies": {
-    "linebreak": "^1.1.0",
-    "pdfkit": "^0.17.2",
-    "xmldoc": "^2.0.3"
+    "linebreak": "^2.2.0",
+    "pdfkit": "^0.21.0",
+    "xmldoc": "^3.0.0"
   },
   "devDependencies": {
-    "@babel/cli": "^7.28.6",
-    "@babel/core": "^7.28.6",
-    "@babel/plugin-transform-modules-commonjs": "^7.28.6",
-    "@babel/preset-env": "^7.28.6",
-    "@eslint/js": "^9.39.2",
-    "assert": "^2.1.0",
-    "babel-loader": "^10.0.0",
+    "@babel/cli": "^8.1.8",
+    "@babel/core": "^8.1.9",
+    "@babel/preset-env": "^8.1.5",
+    "@eslint/js": "^10.0.1",
+    "babel-loader": "^10.1.1",
     "brfs": "^2.0.2",
-    "browserify-zlib": "^0.2.0",
     "buffer": "^6.0.3",
-    "core-js": "^3.47.0",
-    "eslint": "^9.39.2",
-    "eslint-plugin-jsdoc": "^62.1.0",
+    "core-js": "^3.52.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-jsdoc": "^65.12.1",
     "expose-loader": "^5.0.1",
     "file-saver": "^2.0.5",
-    "globals": "^17.0.0",
+    "globals": "^17.15.1",
     "mocha": "^12.0.3",
     "npm-run-all": "^4.1.5",
     "process": "^0.11.10",
     "rewire": "^9.0.1",
     "shx": "^0.4.0",
-    "sinon": "^21.0.1",
+    "sinon": "^22.1.0",
     "source-map-loader": "^5.0.0",
     "stream-browserify": "^3.0.0",
     "svg-to-pdfkit": "github:alafr/SVG-to-PDFKit#b091ebd4e7b7d2310eb1003511cd5de480f7e0e1",
-    "terser-webpack-plugin": "^5.3.16",
-    "transform-loader": "^0.2.4",
-    "util": "^0.12.5",
-    "webpack": "^5.104.1",
-    "webpack-cli": "^6.0.1"
+    "terser-webpack-plugin": "^5.6.1",
+    "webpack": "^5.114.5",
+    "webpack-cli": "^8.0.0"
   },
   "overrides": {
     "mocha": {
@@ -61,7 +56,7 @@
     }
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "scripts": {
     "test": "run-s build mocha lint",
@@ -72,7 +67,7 @@
     "build:browser": "webpack",
     "build:vfs": "node build-vfs.js \"./examples/fonts\"",
     "build:examples": "node build-examples.js",
-    "build:standard-fonts": "shx mkdir -p build/standard-fonts && brfs \"./src/browser-extensions/standard-fonts/Courier.js\" > build/standard-fonts/Courier.js && brfs \"./src/browser-extensions/standard-fonts/Helvetica.js\" > build/standard-fonts/Helvetica.js && brfs \"./src/browser-extensions/standard-fonts/Times.js\" > build/standard-fonts/Times.js && brfs \"./src/browser-extensions/standard-fonts/Symbol.js\" > build/standard-fonts/Symbol.js && brfs \"./src/browser-extensions/standard-fonts/ZapfDingbats.js\" > build/standard-fonts/ZapfDingbats.js",
+    "build:standard-fonts": "node build-standard-fonts.js",
     "build:fonts": "shx mkdir -p build/fonts && shx mkdir -p build/fonts/Roboto && shx cp -r fonts/Roboto/*.* build/fonts/Roboto && brfs \"./src/browser-extensions/fonts/Roboto.js\" > build/fonts/Roboto.js",
     "build:cairo": "shx mkdir -p build/fonts && shx mkdir -p build/fonts/Cairo && shx cp -r fonts/Cairo/*.* build/fonts/Cairo && brfs \"./src/browser-extensions/fonts/Cairo.js\" > build/fonts/Cairo.js",
     "lint": "eslint \"./src/**/*.js\" \"./tests/**/*.js\" \"./examples/**/*.js\" \"./standard-fonts/**/*.js\" \"./fonts/**/*.js\"",

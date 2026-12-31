@@ -1,12 +1,8 @@
 import pdfmakeBase from '../base';
 import OutputDocumentBrowser from './OutputDocumentBrowser';
 import fs from 'fs';
-import configurator from 'core-js/configurator';
-
-// core-js: Polyfills will be used only if natives completely unavailable.
-configurator({
-	useNative: ['Promise']
-});
+import 'core-js/es/object/has-own'; // for Safari 14 and Firefox before 92
+import { registerStdFonts } from 'pdfkit';
 
 let defaultClientFonts = {
 	Roboto: {
@@ -30,7 +26,12 @@ class pdfmake extends pdfmakeBase {
 	}
 
 	addFontContainer(fontContainer) {
-		this.addVirtualFileSystem(fontContainer.vfs);
+		if (fontContainer.standardFonts) {
+			registerStdFonts(...fontContainer.standardFonts);
+		}
+		if (fontContainer.vfs) {
+			this.addVirtualFileSystem(fontContainer.vfs);
+		}
 		this.addFonts(fontContainer.fonts);
 	}
 

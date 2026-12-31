@@ -27,7 +27,7 @@ const parseSVG = (svgString) => {
 	try {
 		doc = new XmlDocument(svgString);
 	} catch (err) {
-		throw new Error('Invalid svg document (' + err + ')');
+		throw new Error('Invalid svg document (' + err + ')', { cause: err });
 	}
 
 	if (doc.name !== "svg") {

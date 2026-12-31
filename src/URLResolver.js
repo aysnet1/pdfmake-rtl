@@ -41,7 +41,7 @@ async function fetchUrl(url, headers, validateUrlAccessPolicy) {
 
 			return await response.arrayBuffer();
 		} catch (error) {
-			throw new Error(`Network request failed (url: "${currentUrl}", error: ${error.message})`);
+			throw new Error(`Network request failed (url: "${currentUrl}", error: ${error.message})`, { cause: error });
 		}
 	}
 
