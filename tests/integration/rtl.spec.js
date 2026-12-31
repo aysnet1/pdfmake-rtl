@@ -95,6 +95,86 @@ describe('Integration test: right-to-left', function () {
 		});
 	});
 
+	describe('mathDirection', function () {
+		const math = (value, options = {}) => text(value, { mathDirection: 'rtl', ...options });
+
+		it('should turn order of numbers and operators, but not the numbers', async function () {
+			const expected = {
+				'3 + 5 = 8': '8 = 5 + 3',
+				'3+5=8': '8=5+3',
+				'12 - 4 = 8': '8 = 4 - 12',
+				'(2 + 3) × 4 = 20': '20 = 4 × (3 + 2)',
+				'3,5 + 1.25 = 4,75': '4,75 = 1.25 + 3,5',
+				'1 250,50 + 49,50 = 1 300': '1 300 = 49,50 + 1 250,50',
+				'3/4 + 1/4 = 1': '1 = 1/4 + 3/4',
+				'50% × 8 = 4': '4 = 8 × 50%',
+				'3 < 5': '5 > 3',
+				'3 x 4 = 12': '12 = 4 x 3',
+				'2x² - 3 = 5': '5 = 3 - 2x²',
+				'5 + 3 = ...': '... = 3 + 5',
+				'5 + 3 =': '= 3 + 5'
+			};
+			for (const value in expected) {
+				assert.strictEqual(await math(value), expected[value]);
+				assert.strictEqual(await math(`ناتج ${value}`), visual(expected[value], 'ناتج '));
+			}
+		});
+
+		it('should have the sign on the right of a negative number', async function () {
+			assert.strictEqual(await math('-2,5 + 4 = 1,5'), '1,5 = 4 + 2,5-');
+			assert.strictEqual(await math('4 + (-2,5) = 1,5'), '1,5 = (2,5-) + 4');
+			assert.strictEqual(await math('الحرارة -5'), visual('5-', 'الحرارة '));
+		});
+
+		it('should not turn dates, phone numbers, ranges, times and scores', async function () {
+			for (const value of ['2026/12/31', '2026/2027', '12-05-2026', '31 / 12 / 2026', '12 - 05 - 2026', '71 234 567', '+216 20 123 456', '10-15', '3-2', '1 250,50']) {
+				assert.strictEqual(await math(`نص ${value}`), visual(value, 'نص '));
+			}
+			assert.strictEqual(await math('من 10:30 - 12:00'), visual('12:00 - 10:30', 'من '));
+			assert.strictEqual(await math('The sum is 3 + 5 = 8'), 'The sum is 3 + 5 = 8');
+		});
+
+		it('should be ltr for Latin digits and rtl for Arabic digits by default', async function () {
+			const sum = '٣٫٥ + ١٫٢٥ = ٤٫٧٥';
+			assert.strictEqual(await text('ناتج 3 + 5 = 8'), visual('3 + 5 = 8', 'ناتج '));
+			assert.strictEqual(await text('من 10:30 - 12:00'), visual('12:00 - 10:30', 'من '));
+			const order = async options => (await render({ content: [{ text: sum, ...options }] }))[0].inlines.map(inline => inline.text).join('').replace(/[^=+]/g, '');
+			assert.strictEqual(await order({}), '=+');
+			assert.strictEqual(await order({ mathDirection: 'ltr' }), '+=');
+			assert.strictEqual(await order({ direction: 'ltr' }), '+=');
+		});
+
+		it('should not turn a part of an equation with an Arabic variable', async function () {
+			for (const mathDirection of [undefined, 'ltr', 'rtl']) {
+				assert.strictEqual(await math('س + 3 = 7', { mathDirection }), visual('7', ' = ', '3', ' + ', 'س'));
+				assert.strictEqual(await math('3 + س = 7', { mathDirection }), visual('7', ' = ', 'س', ' + ', '3'));
+			}
+		});
+
+		it('should be a setting of the document, of a style or of a part of the text', async function () {
+			const lines = await render({
+				mathDirection: 'rtl',
+				rtl: true,
+				header: '1 + 1 = 2',
+				styles: { science: { mathDirection: 'ltr' } },
+				content: [
+					'2 + 1 = 3',
+					{ ol: ['3 + 1 = 4'] },
+					{ table: { body: [['4 + 1 = 5']] } },
+					{ text: '5 + 1 = 6', style: 'science' },
+					{ text: ['6 + ', { text: '1', bold: true }, ' = 7'] },
+					{ text: ['7 + 1 = 8 ', { text: '8 + 1 = 9', mathDirection: 'ltr' }] }
+				]
+			});
+			const drawn = texts(lines);
+			for (const expected of ['2 = 1 + 1', '3 = 1 + 2', '4 = 1 + 3', '5 = 1 + 4', '5 + 1 = 6', '7 = 1 + 6']) {
+				assert.ok(drawn.includes(expected), `${expected} is not in ${drawn}`);
+			}
+			assertPosition(lines.find(line => line.text === '3 = 1 + 2').right, RIGHT);
+			assert.ok(drawn.includes('8 + 1 = 9 8 = 1 + 7'), `${drawn}`);
+		});
+	});
+
 	describe('brackets and punctuation', function () {
 		it('should mirror brackets', async function () {
 			assert.strictEqual(await text('نص (قوس) نهاية.'), visual('.', 'نهاية', ' ', '(', 'قوس', ')', 'نص '));

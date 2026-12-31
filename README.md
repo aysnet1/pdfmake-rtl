@@ -9,7 +9,7 @@
 
 **PDFMake RTL** is an enhanced version of [PDFMake](https://www.npmjs.com/package/pdfmake) with **automatic RTL (Right-to-Left) language support** for Arabic, Persian (Farsi) and Urdu. No manual configuration needed, just write your content and the library automatically detects and handles RTL text!
 
-Documents written for PDFMake work here too, with automatic RTL support added.
+Documents written for PDFMake work here too, with automatic RTL support added. The code is based on pdfmake **0.3.16**.
 
 > Coming from version 2? Version 3 fixes the order of digits, brackets and table columns, so remove workarounds for these bugs. See the [changelog](CHANGELOG.md).
 
@@ -47,7 +47,7 @@ The document definition is the one of pdfmake, see its documentation at [pdfmake
 - **Proper text alignment** — RTL text automatically aligns right, LTR aligns left
 - **List bullet positioning** — bullets and numbers positioned correctly for RTL lists
 - **Mixed content handling** — Arabic, Latin text, numbers and brackets in one paragraph are ordered with the [Unicode Bidirectional Algorithm](https://www.unicode.org/reports/tr9/)
-- **Numbers and maths** — phone numbers, amounts and expressions such as `(5 + 3) × 2 = 16` stay readable inside of Arabic text
+- **Numbers and maths** — phone numbers, amounts and expressions such as `(5 + 3) × 2 = 16` stay readable inside of Arabic text, and [`mathDirection`](#maths-from-right-to-left) writes maths from right to left
 - **Unicode script detection** — supports Arabic, Persian, Urdu characters and extensions
 
 #### 🗒️ Supported RTL Languages
@@ -67,6 +67,7 @@ The document definition is the one of pdfmake, see its documentation at [pdfmake
   - auto/fixed/star-sized widths,
   - col-spans and row-spans,
   - headers automatically repeated in case of a page-break,
+  - horizontal and vertical alignment (`tableAlignment`, `verticalAlignment`),
   - **automatic column reversal for RTL content**,
 - images and vector graphics,
 - convenient styling and style inheritance,
@@ -77,6 +78,8 @@ The document definition is the one of pdfmake, see its documentation at [pdfmake
 - page dimensions and orientations,
 - margins,
 - document sections,
+- columns with text that continues in the next one (`snakingColumns`),
+- outlines (bookmarks),
 - custom page breaks,
 - font embedding (Cairo font included for RTL support),
 - support for complex, multi-level (nested) structures,
@@ -242,12 +245,35 @@ The direction is detected from the content. Use these properties when you need a
 
 ```js
 { rtl: false, table: { body: [["1", "الأول"], ["2", "الثاني"]] } } // columns from left to right
-{ text: ["ناتج ", { text: "5 + 3 = 8", direction: "rtl" }] } // maths from right to left
+{ text: "سلام pdfmake", direction: "ltr" } // the sentence begins on the left
 ```
 
 A paragraph is right-to-left if its first letter is Arabic or if most of its letters are Arabic. A table or a list is right-to-left if at least 30% of its cells or items have Arabic text.
 
 See [`examples/arabic-mixed.js`](examples/arabic-mixed.js) for tables with `colSpan` and `rowSpan`, numbers, brackets and maths.
+
+### Maths from right to left
+
+Maths with Latin digits is written from left to right, also inside of Arabic text. In countries where pupils write it from right to left, set `mathDirection` for the document, a style, a node or a part of the text:
+
+```js
+pdfmake.createPdf({
+	mathDirection: "rtl",
+	content: [
+		"ناتج 3 + 5 = 8", //            8 = 5 + 3 ناتج
+		"-2,5 + 4 = 1,5", //            1,5 = 4 + 2,5-
+		{ text: "3 + 5 = 8", mathDirection: "ltr" },
+	],
+});
+```
+
+- Only the order of numbers and operators changes. Digits of a number stay as they are: `3,5`, `1 250,50`, `50%`, `3/4`, `2x²`.
+- The sign of a negative number is on its right, and `<` and brackets are mirrored.
+- Dates, times, phone numbers, page ranges (`10-15`) and scores (`3-2`) do not change. Write a division with spaces, `15 / 3`, because `3/4` is a fraction.
+- A paragraph with nothing but maths begins on the right. Maths in a Latin sentence does not change.
+- Without `mathDirection`, maths with Arabic digits (`٣ + ٥ = ٨`) and equations with Arabic letters (`س + 3 = 7`) are written from right to left. `mathDirection: "ltr"` changes the first of them.
+
+See [`examples/math-direction.js`](examples/math-direction.js).
 
 ### Lists with Arabic letters
 

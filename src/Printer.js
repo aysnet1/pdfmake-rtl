@@ -100,6 +100,9 @@ class PdfPrinter {
 		if (typeof docDefinition.rtl === 'boolean') {
 			defaultStyle = { ...defaultStyle, rtl: docDefinition.rtl };
 		}
+		if (docDefinition.mathDirection) {
+			defaultStyle = { ...defaultStyle, mathDirection: docDefinition.mathDirection };
+		}
 
 		let pages = builder.layoutDocument(docDefinition.content, this.pdfKitDoc, docDefinition.styles || {}, defaultStyle, docDefinition.background, docDefinition.header, docDefinition.footer, docDefinition.watermark, docDefinition.pageBreakBefore);
 		let maxNumberPages = docDefinition.maxPagesNumber || -1;

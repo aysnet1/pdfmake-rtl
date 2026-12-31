@@ -28,9 +28,26 @@ const PHONE_NUMBER = /\+\p{Nd}+(?:[ \u00A0.-]?\(?\p{Nd}+\)?)+/gu;
 const GROUPED_NUMBER = /[+\-\u2212]?\p{Nd}{1,3}(?:[ \u00A0\u202F]\p{Nd}{3})+(?:[.,]\p{Nd}+)?(?!\p{Nd})/gu;
 const NUMBER_WITH_SIGN = /[+\-\u2212\u00B1$\u20AC\u00A3]\d(?:[\d.,]*\d)?[%\u2030]?/gu;
 const NUMBER_WITH_UNIT = /\d(?:[\d.,]{0,30}\d)?[%\u2030$\u20AC\u00A3]/gu;
-const OPERAND = '\\({0,9}[+\\-\\u2212\\u221A]?\\({0,9}(?:\\d{1,30}(?:[.,]\\d{1,30}){0,9}%?|[?\u061F\u2026\u25A1]|_{2,30}|\\.{2,30})\\){0,9}[\u00B2\u00B3]?';
+const OPERAND = '\\({0,9}[+\\-\\u2212\\u221A]?\\({0,9}(?:\\d{1,30}(?:[.,]\\d{1,30}){0,9}[%\u2030]?[$\u20AC\u00A3]?|[?\u061F\u2026\u25A1]|_{2,30}|\\.{2,30})\\){0,9}[\u00B2\u00B3]?';
 const OPERATOR = '\\s{0,9}[+\\-\\u2212\u00B1\u00D7*\u00F7/=<>\u2264\u2265\u2260\u2248^]\\s{0,9}';
 const MATH_EXPRESSION = new RegExp(`${OPERAND}(?:${OPERATOR}${OPERAND})+(?![\\p{L}\\p{Nd}])`, 'gu');
+
+// Maths with "mathDirection" can have digits of any script, variables and powers. A unit is never turned: 3,5 or 1 250,50
+// or 3/4 or 2x² or 50%, its sign is not a part of it. Division has to be written with spaces: 15 / 3, 3/4 is a fraction.
+const NUMBER = '(?:\\p{Nd}{1,3}(?:[ \u00A0\u202F]\\p{Nd}{3}){1,9}(?!\\p{Nd})|\\p{Nd}{1,30})(?:[.,\u066B\u066C]\\p{Nd}{1,30}){0,3}';
+const DATE = '(?:\\p{Nd}{4}-\\p{Nd}{1,2}-\\p{Nd}{1,2}|\\p{Nd}{1,2}-\\p{Nd}{1,2}-\\p{Nd}{4})(?!\\p{Nd})';
+const POWER = `(?:\\^${NUMBER}|[\u2070\u00B9\u00B2\u00B3\u2074-\u2079]{1,9})?`;
+const UNIT = `(?:${DATE}|\u221A?${NUMBER}(?:\\/${NUMBER}){0,2}[%\u2030\u066A]?${POWER}[$\u20AC\u00A3]?(?![A-Za-z])|\\p{Nd}{0,9}[A-Za-z]${POWER}(?![A-Za-z])|[?\u061F\u2026\u25A1]|_{1,30}|\\.{2,30})`;
+const RELATION = '[=<>\u2264\u2265\u2260\u2248]';
+const UNIT_OPERATOR = `(?:\\s{0,9}(?:[+\\-\u2212\u00B1\u00D7*\u00F7]|${RELATION})\\s{0,9}|\\s{1,9}[:/xX]\\s{1,9})`;
+const SIGNED_UNIT = `\\({0,9}[+\\-\u2212\u00B1]?\\({0,9}${UNIT}\\){0,9}${POWER}`;
+const UNITS = new RegExp(UNIT, 'gu');
+const SUM = new RegExp(`${SIGNED_UNIT}(?:${UNIT_OPERATOR}${SIGNED_UNIT})+(?:\\s{0,9}${RELATION})?(?![\\p{L}\\p{Nd}])`, 'gu');
+const SIGNED_NUMBER = new RegExp(`[+\\-\u2212\u00B1]${NUMBER}[%\u2030\u066A]?(?![\\p{L}\\p{Nd}])`, 'gu');
+
+// equations with Arabic variables like "\u0633 + 3 = 7" already run from right to left, no part of them can be turned
+const AFTER_ARABIC_VARIABLE = new RegExp(`(?:^|[^\\p{L}])[\u0621-\u064A]${UNIT_OPERATOR}\\({0,9}$`, 'u');
+const BEFORE_ARABIC_VARIABLE = new RegExp(`^${UNIT_OPERATOR}\\({0,9}\\p{Nd}{0,9}[\u0621-\u064A](?!\\p{L})`, 'u');
 
 const isWhitespace = text => /^\s+$/.test(text);
 
@@ -102,10 +119,27 @@ const trimUnpairedBrackets = (text, begin, end) => {
 };
 
 /**
+ * Page range "10-15", score "3-2", season "2026/2027" and date "31 / 12 / 2026" look like maths, but they are not
+ *
  * @param {string} text
- * @returns {Array} parts of the text with numbers which are always written from left to right
+ * @returns {boolean}
  */
-const findNumericParts = text => {
+const isSum = text => {
+	const operators = text.replace(UNITS, '#').replace(/^\(*[+\-\u2212\u00B1]/, '');
+	if (/[+\u2212\u00B1\u00D7*\u00F7=<>\u2264\u2265\u2260\u2248]|\s[:xX]\s/.test(operators) || /\p{Nd} [xX] \p{Nd}/u.test(text)) {
+		return true;
+	}
+
+	return /\s-\s/.test(operators) && !/^\p{Nd}{4} - \p{Nd}{1,2} - \p{Nd}{1,2}$|^\p{Nd}{1,2} - \p{Nd}{1,2} - \p{Nd}{4}$/u.test(text);
+};
+
+/**
+ * @param {string} text
+ * @param {(position: number) => ?string} getMathDirection direction of maths which begins at the position, null for the default one
+ * @param {(position: number) => boolean} isOnlyMath is the direction of other numbers already chosen by the property "direction"?
+ * @returns {Array} parts of the text with numbers and their direction
+ */
+const findNumericParts = (text, getMathDirection, isOnlyMath) => {
 	const parts = [];
 	const isUsed = new Uint8Array(text.length);
 
@@ -118,18 +152,53 @@ const findNumericParts = text => {
 		}
 	}
 
-	[MATH_EXPRESSION, PHONE_NUMBER, GROUPED_NUMBER, NUMBER_WITH_SIGN, NUMBER_WITH_UNIT].forEach(pattern => {
+	const addPart = (begin, end, properties) => {
+		if (!isUsed.subarray(begin, end).includes(1)) {
+			isUsed.fill(1, begin, end);
+			parts.push({ begin: begin, end: end, ...properties });
+		}
+	};
+	// begins or ends in the middle of a longer number, date or time
+	const isIncomplete = (begin, end) => /[\p{Nd}.,:/]$/u.test(text.slice(Math.max(0, begin - 1), begin)) || /^[:/.,]?\p{Nd}/u.test(text.slice(end, end + 2));
+	const hasArabicVariable = (begin, end) => AFTER_ARABIC_VARIABLE.test(text.slice(Math.max(0, begin - 40), begin)) || BEFORE_ARABIC_VARIABLE.test(text.slice(end, end + 40));
+	const getUnits = (begin, end) => Array.from(text.slice(begin, end).matchAll(UNITS), unit => ({ begin: begin + unit.index, end: begin + unit.index + unit[0].length }));
+
+	for (const match of text.matchAll(SUM)) {
+		const direction = getMathDirection(match.index);
+		if (!direction || !isSum(match[0]) || (/^[A-Za-z]/.test(match[0]) && /\p{L}$/u.test(text.slice(Math.max(0, match.index - 1), match.index)))) {
+			continue;
+		}
+
+		const [begin, end] = trimUnpairedBrackets(text, match.index, match.index + match[0].length);
+		if (!isIncomplete(begin, end) && (direction === 'rtl' || !hasArabicVariable(begin, end))) {
+			addPart(begin, end, { direction: direction, isSum: true, units: direction === 'rtl' ? getUnits(begin, end) : null });
+		}
+	}
+
+	[MATH_EXPRESSION, PHONE_NUMBER, GROUPED_NUMBER, SIGNED_NUMBER, NUMBER_WITH_SIGN, NUMBER_WITH_UNIT].forEach(pattern => {
 		for (const match of text.matchAll(pattern)) {
+			if (pattern === SIGNED_NUMBER && getMathDirection(match.index) !== 'rtl') {
+				continue;
+			}
+			if (pattern !== GROUPED_NUMBER && pattern !== SIGNED_NUMBER && isOnlyMath(match.index)) {
+				continue;
+			}
+
 			// negative lookbehind in regular expressions is not supported by older browsers
 			const previous = text.slice(Math.max(0, match.index - 1), match.index);
-			if (/[\p{Nd}.,]$/u.test(previous) || (pattern === NUMBER_WITH_SIGN && /[\p{L})%]$/u.test(previous))) {
+			if (/[\p{Nd}.,]$/u.test(previous) || ((pattern === NUMBER_WITH_SIGN || pattern === SIGNED_NUMBER) && /[\p{L})%]$/u.test(previous))) {
 				continue;
 			}
 
 			const [begin, end] = trimUnpairedBrackets(text, match.index, match.index + match[0].length);
-			if (!isAfterLatin[begin] && !isUsed.subarray(begin, end).includes(1)) {
-				isUsed.fill(1, begin, end);
-				parts.push({ begin: begin, end: end, direction: 'ltr' });
+			if (pattern === MATH_EXPRESSION && (isIncomplete(begin, end) || hasArabicVariable(begin, end))) {
+				continue;
+			}
+
+			if (pattern === SIGNED_NUMBER) { // the sign is on the right of the number
+				addPart(begin, end, { direction: 'rtl', units: getUnits(begin, end) });
+			} else if (!isAfterLatin[begin]) {
+				addPart(begin, end, { direction: 'ltr' });
 			}
 		}
 	});
@@ -140,30 +209,50 @@ const findNumericParts = text => {
 /**
  * @param {string} text
  * @param {string} direction direction of the paragraph
- * @param {Array} isolates parts of the text which are isolated from the text around
+ * @param {Array} isolates parts of the text which are isolated from the text around, they can be nested
  * @returns {Array} embedding level of every character
  */
 const getLevels = (text, direction, isolates) => {
 	let isolatedText = '';
 	const positions = [];
-	const begins = new Map(isolates.map(isolate => [isolate.begin, isolate.direction]));
-	const ends = new Set(isolates.map(isolate => isolate.end));
+	const initiators = new Map();
+	const begins = new Map();
+	const ends = new Map();
+	isolates.forEach(isolate => {
+		begins.set(isolate.begin, [...(begins.get(isolate.begin) || []), isolate]);
+		ends.set(isolate.end, (ends.get(isolate.end) || 0) + 1);
+	});
 
 	for (let i = 0; i < text.length; i++) {
-		if (ends.has(i)) {
-			isolatedText += POP_DIRECTIONAL_ISOLATE;
-		}
-		if (begins.has(i)) {
-			isolatedText += begins.get(i) === 'rtl' ? RIGHT_TO_LEFT_ISOLATE : LEFT_TO_RIGHT_ISOLATE;
-		}
+		isolatedText += POP_DIRECTIONAL_ISOLATE.repeat(ends.get(i) || 0);
+		(begins.get(i) || []).sort((a, b) => b.end - a.end).forEach(isolate => {
+			initiators.set(isolate, isolatedText.length);
+			isolatedText += isolate.direction === 'rtl' ? RIGHT_TO_LEFT_ISOLATE : LEFT_TO_RIGHT_ISOLATE;
+		});
 		positions.push(isolatedText.length);
 		isolatedText += text[i];
 	}
 
-	const { levels } = bidi.getEmbeddingLevels(isolatedText, direction);
+	const isolatedLevels = bidi.getEmbeddingLevels(isolatedText, direction).levels;
+	const levels = positions.map(position => isolatedLevels[position]);
 
-	return positions.map(position => levels[position]);
+	// order of numbers and operators is known, the algorithm would split "1 250" or turn maths with Arabic digits
+	isolates.filter(isolate => isolate.isNumeric).forEach(isolate => {
+		const parentLevel = isolatedLevels[initiators.get(isolate)];
+		const level = isolate.direction === 'rtl' ? (parentLevel + 1) | 1 : (parentLevel + 2) & ~1;
+		levels.fill(level, isolate.begin, isolate.end);
+		(isolate.units || []).forEach(unit => levels.fill(level + 1, unit.begin, unit.end));
+	});
+
+	return levels;
 };
+
+/**
+ * @param {Array} items
+ * @param {StyleContextStack} styleContextStack
+ * @returns {boolean}
+ */
+const hasRTLMath = (items, styleContextStack) => items.some(item => StyleContextStack.getStyleProperty(item, styleContextStack, 'mathDirection', null) === 'rtl');
 
 /**
  * @param {Array} items inlines of one paragraph
@@ -173,7 +262,8 @@ const getLevels = (text, direction, isolates) => {
 const splitParagraph = (items, styleContextStack) => {
 	const text = items.map(item => item.text).join('');
 	const paragraphDirection = StyleContextStack.getStyleProperty({}, styleContextStack, 'direction', null);
-	const direction = getParagraphDirection(text, paragraphDirection);
+	const isNeutral = value => getTextDirection(value) === 'neutral';
+	let direction = getParagraphDirection(text, paragraphDirection);
 
 	// parts of the paragraph with their own direction
 	let isolates = [];
@@ -195,15 +285,44 @@ const splitParagraph = (items, styleContextStack) => {
 		}
 	});
 
-	if (direction === 'ltr' && !containsRTL(text) && !isolates.some(isolate => isolate.direction === 'rtl')) {
+	const getItemIndex = position => {
+		let index = positions.findIndex(begin => begin > position);
+		return (index < 0 ? items.length : index) - 1;
+	};
+	// text without letters which has the property "direction", it is stronger than "mathDirection"
+	const chosenDirections = isolates.map(isolate => isNeutral(text.slice(isolate.begin, isolate.end)) ? isolate.direction : null);
+	const chosenParagraphDirection = paragraphDirection && isNeutral(text) ? paragraphDirection : null;
+	const getChosenDirection = position => {
+		const index = isolates.findIndex(isolate => isolate.begin <= position && isolate.end > position);
+		return index < 0 ? chosenParagraphDirection : chosenDirections[index];
+	};
+	const getMathDirection = position => {
+		const value = getChosenDirection(position) || StyleContextStack.getStyleProperty(items[getItemIndex(position)], styleContextStack, 'mathDirection', null);
+		return value === 'rtl' || value === 'ltr' ? value : null;
+	};
+
+	let numericParts = [];
+	if (hasRTLMath(items, styleContextStack) || (/\p{Nd}/u.test(text) && (containsRTL(text) || isolates.length > 0))) {
+		numericParts = findNumericParts(text, getMathDirection, position => getChosenDirection(position) !== null).filter(part =>
+			isolates.every(isolate => part.end <= isolate.begin || part.begin >= isolate.end || (part.begin >= isolate.begin && part.end <= isolate.end))
+		);
+	}
+
+	const sums = numericParts.filter(part => part.isSum && part.direction === 'rtl');
+	if (direction === 'ltr' && !containsRTL(text)) {
+		const isMathOnly = isNeutral(sums.reduceRight((value, sum) => value.slice(0, sum.begin) + value.slice(sum.end), text));
+		if (isMathOnly && sums.length > 0 && !paragraphDirection) {
+			direction = 'rtl';
+		} else if (!isMathOnly) { // sentence in Latin script
+			numericParts = numericParts.filter(part => getChosenDirection(part.begin) === 'rtl');
+		}
+	}
+
+	if (direction === 'ltr' && !containsRTL(text) && !isolates.concat(numericParts).some(isolate => isolate.direction === 'rtl')) {
 		return items;
 	}
 
-	if (!paragraphDirection || getTextDirection(text) !== 'neutral') {
-		isolates = isolates.concat(findNumericParts(text).filter(part =>
-			!isolates.some(isolate => part.begin < isolate.end && part.end > isolate.begin)
-		));
-	}
+	isolates = isolates.concat(numericParts.map(part => ({ ...part, isNumeric: true })));
 
 	const levels = getLevels(text, direction, isolates);
 	const result = [];
@@ -243,7 +362,7 @@ const splitParagraph = (items, styleContextStack) => {
  * @returns {Array}
  */
 export function splitByDirection(items, styleContextStack) {
-	const hasDirection = items.some(item =>
+	const hasDirection = hasRTLMath(items, styleContextStack) || items.some(item =>
 		containsRTL(item.text) || StyleContextStack.getStyleProperty(item, styleContextStack, 'direction', null) === 'rtl'
 	);
 	if (!hasDirection) {
