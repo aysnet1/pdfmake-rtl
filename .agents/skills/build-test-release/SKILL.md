@@ -13,13 +13,14 @@ description: How to build, test, lint and prepare a release of pdfmake-rtl. Use 
 | `build/pdfmake*.js` | `src/` and `node_modules` by webpack, `npm run build:browser` | yes | yes, `browser` |
 | `build/fonts`, `build/standard-fonts`, `build/vfs_fonts.js` | `src/browser-extensions/fonts`, `src/browser-extensions/standard-fonts` with metrics from `pdfkit`, `examples/fonts/` | yes | yes |
 
-The tests load `js/`, not `src/`. If a change has no effect, `js/` is old.
+The tests of `unit` and `integration` load `src/`, the tests of `browser` load `build/`. Examples and the dev playground load `js/`, so if a change has no effect there, `js/` is old.
 
 ## While you work
 
 ```bash
 npm ci --ignore-scripts
-npm run build:node && npx mocha tests/unit/LayoutBuilder.spec.js
+npx vitest run tests/unit/LayoutBuilder.spec.js
+npm run test:src # all tests which do not need a build
 ```
 
 Before you finish, run everything as CI does. `npm test` deletes `js/` and `build/` and creates them again:
@@ -28,13 +29,13 @@ Before you finish, run everything as CI does. `npm test` deletes `js/` and `buil
 npm test
 ```
 
-- `tests/unit` covers single classes, `tests/integration` covers positions on a page.
-- `tests/integration/browserBundle.spec.js` creates a PDF with the browser files. It exists because every other test passed while the browser files were broken by a new version of `core-js`.
+- `tests/unit` covers single classes, `tests/integration` covers positions on a page. Most files are the ones of pdfmake, so put tests for this fork into files of their own (`rtl`, `movedRows`, `AccessPolicy`, `addFont`, `browserBundle`): the next sync replaces the others.
+- `tests/browser/browserBundle.spec.js` creates a PDF with the browser files. It exists because every other test passed while the browser files were broken by a new version of `core-js`.
 - Examples write to `examples/pdfs`, so run them from the root: `node examples/tables-rtl.js`. Some need internet access.
 
 ## webpack.config.js
 
-- `sourceType: 'unambiguous'` and the anchored `include` pattern are needed. Without them babel adds polyfills to `core-js` itself, or turns the CommonJS file of `svg-to-pdfkit` into a module without exports.
+- `sourceType: 'unambiguous'` and the anchored `include` pattern are needed. Without them babel adds polyfills to `core-js` itself, or turns CommonJS packages into modules without exports.
 - `build-tools/string-replace-loader.js` replaces strings in `pdfkit.browser.mjs`. The build fails if a string is missing, for example after an update of `pdfkit`.
 - `pdfkit` has a build of its own for browsers with a simple stream: only the events `data` and `end` work in both, not `readable` and `read()`.
 
