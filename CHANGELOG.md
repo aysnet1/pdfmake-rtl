@@ -15,6 +15,7 @@ Version 3 changes how existing documents look: text, tables and alignment that w
 - Phone numbers, amounts with spaces, signed numbers, percent and maths with Latin digits are written from left to right inside of Arabic text. Use `direction: 'rtl'` on a part of the text for the opposite
 - `alignment: 'left'` is respected for Arabic text
 - `rtl: false` keeps the order of table columns and the left alignment, also when it is set on a parent `stack` or `columns`
+- `rtl` of the document applies to the whole document, header and footer included. Before, `rtl: true` changed only the default font. Remove it if Latin paragraphs and tables of your document have to stay on the left
 - Formatted cells (`text: [...]`) count in the automatic detection of table direction
 - Cairo is used automatically only when it is registered. Documents without `defaultStyle` do not fail when only Roboto is registered
 - Removed the root file `index.js`, which could not be loaded, and unused functions of `rtlUtils`

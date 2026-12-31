@@ -152,7 +152,7 @@ class LayoutBuilder {
 			return false;
 		}
 
-		this.docPreprocessor = new DocPreprocessor();
+		this.docPreprocessor = new DocPreprocessor(defaultStyle && defaultStyle.rtl);
 		this.docMeasure = new DocMeasure(pdfDocument, styleDictionary, defaultStyle, this.svgMeasure, this.tableLayouts);
 
 		function resetXYs(result) {

@@ -36,9 +36,13 @@ const cloneNode = value => {
 };
 
 class DocPreprocessor {
-	constructor() {
+	/**
+	 * @param {?boolean} rtl direction of the whole document, or null to detect it for every node
+	 */
+	constructor(rtl = null) {
 		this.processedNodes = new Set();
-		this.rtl = null;
+		this.documentRTL = rtl;
+		this.rtl = rtl;
 	}
 
 	preprocessDocument(docStructure) {
@@ -46,7 +50,7 @@ class DocPreprocessor {
 		this.tocs = [];
 		this.nodeReferences = [];
 		this.processedNodes = new Set();
-		this.rtl = null; // property "rtl" of the closest parent node
+		this.rtl = this.documentRTL; // property "rtl" of the closest parent node
 
 		return this.preprocessNode(docStructure, true);
 	}
@@ -56,7 +60,7 @@ class DocPreprocessor {
 		this.tocs = [];
 		this.nodeReferences = [];
 		this.processedNodes = new Set();
-		this.rtl = null; // property "rtl" of the closest parent node
+		this.rtl = this.documentRTL; // property "rtl" of the closest parent node
 		return this.preprocessNode(node);
 	}
 

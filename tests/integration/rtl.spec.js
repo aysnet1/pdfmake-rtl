@@ -277,6 +277,32 @@ describe('Integration test: right-to-left', function () {
 		});
 	});
 
+	describe('document', function () {
+		it('should be whole right-to-left with rtl: true', async function () {
+			const lines = await render({ rtl: true, header: 'Header', content: ['Hello', { table: { body: [['a', 'b']] } }, { ol: ['one'] }] });
+			const line = value => lines.find(item => item.text === value);
+
+			assertPosition(line('Hello').right, RIGHT);
+			assertPosition(line('Header').right, RIGHT + 40);
+			assert.ok(line('a').x > line('b').right);
+			assertPosition(line('.1').right, RIGHT);
+		});
+
+		it('should be whole left-to-right with rtl: false, but text keeps its order', async function () {
+			const lines = await render({ rtl: false, content: ['مرحبا 1', table()] });
+
+			assert.strictEqual(lines[0].text, visual('1', 'مرحبا '));
+			assertPosition(lines[0].x, LEFT);
+			assert.deepStrictEqual(texts(lines).slice(1), originalTable);
+		});
+
+		it('should respect rtl of nodes', async function () {
+			const lines = await render({ rtl: true, content: [{ rtl: false, stack: [table()] }] });
+
+			assert.deepStrictEqual(texts(lines), originalTable);
+		});
+	});
+
 	describe('other', function () {
 		it('should support document which starts with section', async function () {
 			assert.deepStrictEqual(texts(await render({ content: [{ section: ['abc'] }, { section: ['def'] }] })), ['abc', 'def']);

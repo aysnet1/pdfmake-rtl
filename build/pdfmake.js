@@ -23238,16 +23238,23 @@ const cloneNode = value => {
   }));
 };
 class DocPreprocessor {
-  constructor() {
+  /**
+   * @param {?boolean} rtl direction of the whole document, or null to detect it for every node
+   */
+  constructor(rtl) {
+    if (rtl === void 0) {
+      rtl = null;
+    }
     this.processedNodes = new Set();
-    this.rtl = null;
+    this.documentRTL = rtl;
+    this.rtl = rtl;
   }
   preprocessDocument(docStructure) {
     this.parentNode = null;
     this.tocs = [];
     this.nodeReferences = [];
     this.processedNodes = new Set();
-    this.rtl = null; // property "rtl" of the closest parent node
+    this.rtl = this.documentRTL; // property "rtl" of the closest parent node
 
     return this.preprocessNode(docStructure, true);
   }
@@ -23256,7 +23263,7 @@ class DocPreprocessor {
     this.tocs = [];
     this.nodeReferences = [];
     this.processedNodes = new Set();
-    this.rtl = null; // property "rtl" of the closest parent node
+    this.rtl = this.documentRTL; // property "rtl" of the closest parent node
     return this.preprocessNode(node);
   }
   preprocessNode(node, isSectionAllowed) {
@@ -30472,7 +30479,7 @@ class LayoutBuilder {
       }
       return false;
     }
-    this.docPreprocessor = new src_DocPreprocessor();
+    this.docPreprocessor = new src_DocPreprocessor(defaultStyle && defaultStyle.rtl);
     this.docMeasure = new src_DocMeasure(pdfDocument, styleDictionary, defaultStyle, this.svgMeasure, this.tableLayouts);
     function resetXYs(result) {
       result.linearNodeList.forEach(node => {
@@ -32335,12 +32342,18 @@ class PdfPrinter {
     // documents is chosen in TextInlines, so Arabic text only in header, footer or image caption is readable too.
     const isRTL = docDefinition.rtl === true || this._containsRTLContent(docDefinition.content);
     const isCairoAvailable = this.pdfKitDoc.getFontFile('Cairo', false, false) !== null;
-    const defaultStyle = docDefinition.defaultStyle || (isRTL && isCairoAvailable ? {
+    let defaultStyle = docDefinition.defaultStyle || (isRTL && isCairoAvailable ? {
       fontSize: 14,
       font: 'Cairo'
     } : {
       fontSize: 12
     });
+    if (typeof docDefinition.rtl === 'boolean') {
+      defaultStyle = {
+        ...defaultStyle,
+        rtl: docDefinition.rtl
+      };
+    }
     let pages = builder.layoutDocument(docDefinition.content, this.pdfKitDoc, docDefinition.styles || {}, defaultStyle, docDefinition.background, docDefinition.header, docDefinition.footer, docDefinition.watermark, docDefinition.pageBreakBefore);
     let maxNumberPages = docDefinition.maxPagesNumber || -1;
     if (isNumber(maxNumberPages) && maxNumberPages > -1) {

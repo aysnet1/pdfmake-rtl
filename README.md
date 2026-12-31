@@ -99,8 +99,7 @@ npm install pdfmake-rtl
 
 <script>
 	var dd = {
-		rtl: true,
-		// Cairo is the default font of the document. Without rtl: true it is used only when the content has Arabic text
+		rtl: true, // the whole document is right-to-left, also its Latin text and tables
 		content: [
 			// RTL paragraph — auto-detected, no configuration needed
 			{ text: "مرحباً بكم في مكتبة pdfmake-rtl", fontSize: 20, bold: true },
@@ -165,7 +164,7 @@ var Cairo = require("pdfmake-rtl/fonts/Cairo");
 pdfmake.addFonts(Cairo);
 
 var dd = {
-	rtl: true, // Cairo is the default font of the document. Without it, it is used only when the content has Arabic text
+	rtl: true, // the whole document is right-to-left, also its Latin text and tables
 	content: [
 		{ text: "مرحباً بكم في مكتبة pdfmake-rtl", fontSize: 20, bold: true },
 		{
@@ -195,7 +194,7 @@ The direction is detected from the content. Use these properties when you need a
 
 | Property | Where | Effect |
 | --- | --- | --- |
-| `rtl: true` or `rtl: false` | any node, also a parent `stack` or `columns` | default alignment, order of table columns and side of list markers |
+| `rtl: true` or `rtl: false` | the document, or any node, also a parent `stack` or `columns` | default alignment, order of table columns and side of list markers |
 | `rtl: true` or `rtl: false` | `table` | order of columns of this table |
 | `alignment` | any node or style | always wins over the automatic alignment |
 | `direction: 'rtl'` or `'ltr'` | text or a part of it | order of words in the text |
