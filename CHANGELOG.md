@@ -58,7 +58,7 @@ Node.js 22.13 or newer is required.
 - Fixed Emoji sequences and Hindi treated as right-to-left text
 - Fixed wrapped lines that were one space outside of the right margin
 - Fixed order of words in Arabic watermarks and columns of a right-to-left table of contents
-- Fixed vertical alignment of cells with `rowSpan` in the rows kept with the header by `keepWithHeaderRows`
+- Fixed `verticalAlignment` of table cells which move to the next page, and of cells with `rowSpan` which end on another page, or in rows with `dontBreakRows` or `keepWithHeaderRows`
 - Fixed links with Arabic letters, which PDF readers could not open
 - Fixed attachments loaded from the virtual file system or from a URL
 - Fixed TrueType Collection fonts loaded from the virtual file system failing in the second document

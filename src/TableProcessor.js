@@ -4,6 +4,7 @@ import { isNumber, isPositiveInteger } from './helpers/variableType';
 class TableProcessor {
 	constructor(tableNode) {
 		this.tableNode = tableNode;
+		this.rowBottoms = [];
 	}
 
 	beginTable(writer) {
@@ -463,6 +464,10 @@ class TableProcessor {
 			if (rowBreakWithoutHeader && this.layout.hLineWhenBroken !== false) {
 				this.drawHorizontalLine(rowIndex, writer, y1);
 			}
+
+			// bottom of the row on every page, for cells with rowSpan which end on another page
+			this.rowBottoms[rowIndex] = this.rowBottoms[rowIndex] || {};
+			this.rowBottoms[rowIndex][ys[yi].page] = y2 - this.rowPaddingBottom;
 
 			for (let i = 0, l = xs.length; i < l; i++) {
 				let leftCellBorder = false;

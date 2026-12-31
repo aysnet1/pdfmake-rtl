@@ -483,10 +483,30 @@ class LayoutBuilder {
 			var prevTop = this.writer.context().getCurrentPosition().top;
 		}
 
+		// Content which does not fit on the page moves to the next one, so its alignment has to begin there too
+		const isAligned = isVerticalAlignmentAllowed && !!node.verticalAlignment;
+		const firstPageIndex = this.writer.context().page;
+		let verticalAlignmentStart = null;
+		let alignedHeight = null;
+		const updateVerticalAlignmentStart = () => {
+			const context = this.writer.context();
+			const page = context.getCurrentPage();
+			if (verticalAlignmentStart && verticalAlignmentStart.page.items.at(-1) === verticalAlignmentStart.lastItem) {
+				verticalAlignmentStart = { page, pageIndex: context.page, lastItem: page.items.at(-1), y: context.y, isMoved: true };
+			} else {
+				verticalAlignmentStart = null; // content is on more pages
+			}
+		};
+
 		applyMargins(() => {
 			let verticalAlignment = node.verticalAlignment;
-			if (isVerticalAlignmentAllowed && verticalAlignment) {
+			if (isAligned) {
+				var verticalAlignmentFirstPage = this.writer.context().getCurrentPage();
 				var verticalAlignmentBegin = this.writer.beginVerticalAlignment(verticalAlignment);
+				const { page, y } = this.writer.context();
+				// top margin can move the content too
+				verticalAlignmentStart = { page: verticalAlignmentFirstPage, pageIndex: page, lastItem: verticalAlignmentBegin, y, isMoved: page !== firstPageIndex };
+				this.writer.addListener('pageChanged', updateVerticalAlignmentStart);
 			}
 
 			let unbreakable = node.unbreakable;
@@ -544,7 +564,26 @@ class LayoutBuilder {
 				this.writer.commitUnbreakableBlock();
 			}
 
-			if (isVerticalAlignmentAllowed && verticalAlignment) {
+			if (isAligned) {
+				this.writer.removeListener('pageChanged', updateVerticalAlignmentStart);
+
+				const start = verticalAlignmentStart;
+				if (start) { // content is on one page
+					alignedHeight = this.writer.context().y - start.y;
+					if (start.page !== verticalAlignmentFirstPage) {
+						const items = verticalAlignmentFirstPage.items;
+						items.splice(items.indexOf(verticalAlignmentBegin), 1);
+						start.page.items.splice(start.page.items.indexOf(start.lastItem) + 1, 0, verticalAlignmentBegin);
+					}
+					if (this.writer.transactionLevel === 0) { // otherwise the page is not known yet
+						verticalAlignmentBegin.item.pageIndex = start.pageIndex;
+					}
+					verticalAlignmentBegin.item.contentY = start.y;
+					if (start.isMoved) {
+						verticalAlignmentBegin.item.movedTo = start;
+					}
+				}
+
 				this.verticalAlignmentItemStack.push({
 					begin: verticalAlignmentBegin,
 					end: this.writer.endVerticalAlignment(verticalAlignment)
@@ -555,6 +594,14 @@ class LayoutBuilder {
 		if (prevTop !== undefined) {
 			// TODO: for vertical alignment and does not work (at least) when page break in node
 			node.__height = this.writer.context().getCurrentPosition().top - prevTop;
+
+			if (alignedHeight !== null && this.writer.context().page !== firstPageIndex) {
+				// margins which stayed on the previous page or did not fit on this one do not count
+				const [, marginTop, , marginBottom] = node._margin || [0, 0, 0, 0];
+				const top = verticalAlignmentStart.isMoved ? 0 : marginTop;
+				const bottom = this.writer.context().page === verticalAlignmentStart.pageIndex ? marginBottom : 0;
+				node.__height = top + alignedHeight + bottom;
+			}
 		}
 	}
 
@@ -1007,23 +1054,38 @@ class LayoutBuilder {
 				itemBegin.cell = cell;
 				itemBegin.bottomY = this.writer.context().y;
 				itemBegin.isBottomInUnbreakable = this.writer.transactionLevel > 0;
-				itemBegin.isCellContentMultiPage = !itemBegin.cell.positions.every(item => item.pageNumber === itemBegin.cell.positions[0].pageNumber);
+				const movedTo = itemBegin.movedTo;
+				if (movedTo) {
+					const bottomY = movedTo.pageIndex === this.writer.context().page ? itemBegin.bottomY : bottomByPage[movedTo.pageIndex];
+					itemBegin.viewHeight = bottomY - movedTo.y;
+				}
+				itemBegin.isCellContentMultiPage = !movedTo && !itemBegin.cell.positions.every(item => item.pageNumber === itemBegin.cell.positions[0].pageNumber);
 				itemBegin.getViewHeight = function () {
-					if (this.cell._willBreak) {
+					if (this.cell._willBreak && !this.movedTo) {
 						return this.cell._bottomY - this.cell._rowTopPageY;
 					}
 
 					if (this.cell.rowSpan && this.cell.rowSpan > 1) {
-						if (dontBreakRows) {
-							let rowTopPageY = this.cell._leftEndingCell._startingRowSpanY + this.cell._leftEndingCell._rowTopPageYPadding;
-							return this.cell._leftEndingCell._rowTopPageY - rowTopPageY + this.cell._leftEndingCell._bottomY;
+						const lastRow = tableNode._rowEnds[rowIndex + this.cell.rowSpan - 1];
+						const pageIndex = this.pageIndex ?? tableNode._rowEnds[rowIndex].page;
+						const isOnMorePages = tableNode._transactionLevel === 0 && pageIndex !== lastRow.page;
+						if (dontBreakRows && isOnMorePages) {
+							return this.nodeHeight; // rows are not positioned on the page yet, keep the text at the top
+						} else if (dontBreakRows) {
+							const lastRowIndex = rowIndex + this.cell.rowSpan - 1;
+							const bottomY = lastRow.y - tableNode._layout.paddingBottom(lastRowIndex, tableNode) - tableNode._layout.hLineWidth(lastRowIndex + 1, tableNode);
+							const marginTop = this.movedTo || !this.cell._margin ? 0 : this.cell._margin[1];
+							const blockY = tableNode._transactionLevel === 0 ? this.y || 0 : 0; // the row was in a block of its own
+							return bottomY - (this.contentY - marginTop + blockY);
 						} else {
 							// the first row can be in an unbreakable block with the header, "y" is then the position of the block on the page
 							const isBlockCompleted = this.isBottomInUnbreakable && !this.cell._leftEndingCell._isBottomInUnbreakable;
 							const bottomY = this.bottomY + (isBlockCompleted ? this.y : 0);
 
-							if (this.cell.positions[0].pageNumber !== this.cell._leftEndingCell._lastPageNumber) {
-								return bottomY - this.cell._leftEndingCell._bottomY;
+							if (isOnMorePages) {
+								const bottoms = tableNode._rowBottoms.slice(rowIndex, rowIndex + this.cell.rowSpan).map(row => row && row[pageIndex]).filter(isNumber);
+								const topY = this.movedTo ? this.movedTo.y : this.cell._rowTopPageY + (isBlockCompleted ? this.y : 0);
+								return Math.max(...bottoms) - topY;
 							}
 
 							return this.viewHeight + this.cell._leftEndingCell._bottomY - bottomY;
@@ -1118,6 +1180,9 @@ class LayoutBuilder {
 	processTable(tableNode) {
 		this.nestedLevel++;
 		let processor = new TableProcessor(tableNode);
+		tableNode._rowBottoms = processor.rowBottoms;
+		tableNode._rowEnds = [];
+		tableNode._transactionLevel = this.writer.transactionLevel;
 
 		processor.beginTable(this.writer);
 
@@ -1175,6 +1240,12 @@ class LayoutBuilder {
 			}
 
 			processor.endRow(i, this.writer, result.pageBreaks);
+
+			if (this.writer.transactionLevel === tableNode._transactionLevel) { // rows before it are in the same block
+				while (tableNode._rowEnds.length <= i) {
+					tableNode._rowEnds.push({ page: this.writer.context().page, y: this.writer.context().y });
+				}
+			}
 		}
 
 		processor.endTable(this.writer);
