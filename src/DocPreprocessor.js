@@ -35,6 +35,21 @@ const cloneNode = value => {
 		.map(([key, item]) => [key, cloneNode(item)]));
 };
 
+/**
+ * The same array of items can be used by more nodes, each one needs items of its own
+ *
+ * @param {Array} items
+ * @param {Set} processed
+ * @returns {Array}
+ */
+const copySharedArray = (items, processed) => {
+	if (processed.has(items)) {
+		items = items.slice();
+	}
+	processed.add(items);
+	return items;
+};
+
 class DocPreprocessor {
 	/**
 	 * @param {?boolean} rtl direction of the whole document, or null to detect it for every node
@@ -136,7 +151,7 @@ class DocPreprocessor {
 	}
 
 	preprocessColumns(node) {
-		let columns = node.columns;
+		let columns = node.columns = copySharedArray(node.columns, this.processedNodes);
 
 		for (let i = 0, l = columns.length; i < l; i++) {
 			columns[i] = this.preprocessNode(columns[i]);
@@ -146,7 +161,7 @@ class DocPreprocessor {
 	}
 
 	preprocessVerticalContainer(node, isSectionAllowed) {
-		let items = node.stack;
+		let items = node.stack = copySharedArray(node.stack, this.processedNodes);
 
 		for (let i = 0, l = items.length; i < l; i++) {
 			items[i] = this.preprocessNode(items[i], isSectionAllowed);
@@ -156,7 +171,8 @@ class DocPreprocessor {
 	}
 
 	preprocessList(node) {
-		let items = node.ul || node.ol;
+		const property = node.ul ? 'ul' : 'ol';
+		let items = node[property] = copySharedArray(node[property], this.processedNodes);
 
 		for (let i = 0, l = items.length; i < l; i++) {
 			items[i] = this.preprocessNode(items[i]);

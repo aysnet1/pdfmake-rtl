@@ -6,8 +6,12 @@ import { isString, isNumber, isObject } from './helpers/variableType.js';
 import { stringifyNode, getNodeId, getNodeMargin } from './helpers/node.js';
 import { pack } from './helpers/tools.js';
 import qrEncoder from './qrEnc.js';
-import { isListRTL, getArabicFont } from './rtlUtils.js';
+import { containsArabic, isListRTL, getArabicFont } from './rtlUtils.js';
 import { getVisualParts } from './bidi.js';
+
+// "هـ" is the usual form of the letter in lists, alone it looks like the digit 5
+const ARABIC_LETTERS = Array.from('أبتثجحخدذرزسشصضطظعغفقكلمن').concat(['هـ', 'و', 'ي']);
+const ARABIC_ABJAD_LETTERS = Array.from('أبجد').concat(['هـ'], Array.from('وزحطيكلمنسعفصقرشتثخذضظغ'));
 
 class DocMeasure {
 	constructor(
@@ -367,6 +371,15 @@ class DocMeasure {
 			return counter.toString();
 		}
 
+		// after the last letter it continues with two letters, as latin letters do
+		function prepareArabic(counter, letters) {
+			if (counter < 1) {
+				return counter.toString();
+			}
+			const rest = Math.floor((counter - 1) / letters.length);
+			return (rest > 0 ? prepareArabic(rest, letters) : '') + letters[(counter - 1) % letters.length];
+		}
+
 		let counterText;
 		switch (type) {
 			case 'none':
@@ -379,6 +392,14 @@ class DocMeasure {
 
 			case 'lower-alpha':
 				counterText = prepareAlpha(counter);
+				break;
+
+			case 'arabic-alpha':
+				counterText = prepareArabic(counter, ARABIC_LETTERS);
+				break;
+
+			case 'arabic-abjad':
+				counterText = prepareArabic(counter, ARABIC_ABJAD_LETTERS);
 				break;
 
 			case 'upper-roman':
@@ -421,6 +442,12 @@ class DocMeasure {
 			color: markerColor
 		};
 
+		const isArabicMarker = containsArabic(counterText);
+		if (isArabicMarker) {
+			styleStack = styleStack.clone();
+			styleStack.push({ direction: 'rtl' }); // the marker has to be one inline
+		}
+
 		// numbers look the same as digits in the text of items
 		if (isRTL && !StyleContextStack.getStyleProperty(item, styleStack, 'font', null) && getArabicFont(this.pdfDocument)) {
 			textArray.font = getArabicFont(this.pdfDocument);
@@ -430,6 +457,12 @@ class DocMeasure {
 		if (isRTL) { // lines of markers are not reordered, so the text is already in visual order here
 			inlines.forEach(inline => {
 				inline.text = getVisualParts(inline.text, null, 'rtl').join('');
+			});
+		} else if (isArabicMarker) { // the font engine turns the whole marker, brackets have to stay around the letter
+			inlines.forEach(inline => {
+				// the space would be on the left, it stays only in the width
+				inline.text = getVisualParts(inline.text.trimEnd(), null, 'ltr').reverse()
+					.map(part => containsArabic(part) ? part : Array.from(part).reverse().join('')).join('');
 			});
 		}
 

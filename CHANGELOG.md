@@ -15,6 +15,7 @@ Node.js 22.13 or newer is required.
 
 - `addFont(name, source, options)` defines a font from a URL, a file, binary data, or an object with styles. Missing styles use the closest one
 - `setArabicFont(name)` and the option `arabic: true` of `addFont()` choose the font for Arabic, Persian and Urdu text, instead of Cairo
+- Ordered lists with Arabic letters: `type: 'arabic-alpha'` (أ ب ت ث) and `type: 'arabic-abjad'` (أ ب ج د)
 
 ### Changed
 
@@ -51,7 +52,7 @@ Node.js 22.13 or newer is required.
 - Fixed reversed Arabic and Persian digits (`٢٠٢٦`) and digits next to Arabic letters (`بـ50`)
 - Fixed missing space after a number and wrong brackets and punctuation in mixed text
 - Fixed tables with reversed columns when the document definition is used again, in a header function which returns the same object, after `pageBreakBefore`, and inside of `stack` or `columns` with `rtl: true`
-- Fixed empty table when the same object is used more times in one document
+- Fixed empty table when the same object is used more times in one document, and lists, stacks and columns with the same array of items
 - Fixed documents that start with a `section`
 - Fixed Arabic text drawn as empty boxes in header, footer and nested `text` arrays
 - Fixed position of markers of right-to-left lists, and brackets of `separator`

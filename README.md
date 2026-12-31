@@ -249,6 +249,28 @@ A paragraph is right-to-left if its first letter is Arabic or if most of its let
 
 See [`examples/arabic-mixed.js`](examples/arabic-mixed.js) for tables with `colSpan` and `rowSpan`, numbers, brackets and maths.
 
+### Lists with Arabic letters
+
+Ordered lists have two more types than pdfmake, also in nested lists and as `listType` of one item:
+
+| `type` | Markers |
+| --- | --- |
+| `arabic-alpha` | أ ب ت ث ج ح خ … |
+| `arabic-abjad` | أ ب ج د هـ و ز … |
+
+```js
+{
+	type: "arabic-alpha",
+	ol: [
+		"السؤال الأول",
+		{ type: "arabic-abjad", separator: ["(", ")"], ol: ["الجزء الأول", "الجزء الثاني"] },
+		"السؤال الثاني",
+	],
+}
+```
+
+After the last letter it continues with أأ, أب and so on. `start`, `reversed`, `counter` and `separator` work as for the other types.
+
 ### Untrusted document definitions
 
 A document definition can read local files and URLs. If any part of it comes from users, restrict both:

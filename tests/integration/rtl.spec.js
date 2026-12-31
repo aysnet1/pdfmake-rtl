@@ -277,6 +277,37 @@ describe('Integration test: right-to-left', function () {
 		});
 	});
 
+	describe('list with Arabic letters', function () {
+		const markers = async list => {
+			const lines = await render({ content: [list] });
+			return texts(lines).filter((text, index) => index % 2 === 1);
+		};
+		const items = count => Array(count).fill('بند');
+
+		it('should use the alphabet', async function () {
+			const result = await markers({ type: 'arabic-alpha', ol: items(30) });
+			assert.strictEqual(result.slice(0, 28).map(text => reverse(text.replace(/[. ]/g, ''))).map(reverse).join(' ').replace(/ـ/g, ''), 'أ ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي');
+			assert.deepStrictEqual(result.slice(28), ['.أأ', '.بأ']);
+		});
+
+		it('should use the order abjad', async function () {
+			const result = await markers({ type: 'arabic-abjad', ol: items(28) });
+			assert.strictEqual(result.map(text => text.replace(/[. ـ]/g, '')).join(' '), 'أ ب ج د ه و ز ح ط ي ك ل م ن س ع ف ص ق ر ش ت ث خ ذ ض ظ غ');
+		});
+
+		it('should support start, reversed, separator and listType of an item', async function () {
+			assert.deepStrictEqual(await markers({ type: 'arabic-alpha', start: 3, ol: items(2) }), ['.ت', '.ث']);
+			assert.deepStrictEqual(await markers({ type: 'arabic-abjad', reversed: true, ol: items(3) }), ['.ج', '.ب', '.أ']);
+			assert.deepStrictEqual(await markers({ ol: [{ text: 'بند', listType: 'arabic-alpha' }, 'بند'] }), ['.أ', '.2']);
+		});
+
+		it('should have the marker on the left of left-to-right items', async function () {
+			const lines = await render({ content: [{ type: 'arabic-alpha', ol: ['one', 'two'] }] });
+			assertPosition(lines[1].x, LEFT);
+			assert.deepStrictEqual(texts(lines), ['one', 'أ.', 'two', 'ب.']);
+		});
+	});
+
 	describe('document', function () {
 		it('should be whole right-to-left with rtl: true', async function () {
 			const lines = await render({ rtl: true, header: 'Header', content: ['Hello', { table: { body: [['a', 'b']] } }, { ol: ['one'] }] });
@@ -304,6 +335,13 @@ describe('Integration test: right-to-left', function () {
 	});
 
 	describe('other', function () {
+		it('should support the same array in more lists, stacks and columns', async function () {
+			const items = ['a', 'b'];
+
+			assert.deepStrictEqual(texts(await render({ content: [{ ul: items }, { ol: items }] })), ['a', 'b', 'a', '1.', 'b', '2.']);
+			assert.deepStrictEqual(texts(await render({ content: [{ stack: items }, { columns: items }, { stack: items }] })), ['a', 'b', 'a', 'b', 'a', 'b']);
+		});
+
 		it('should support document which starts with section', async function () {
 			assert.deepStrictEqual(texts(await render({ content: [{ section: ['abc'] }, { section: ['def'] }] })), ['abc', 'def']);
 		});
