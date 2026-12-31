@@ -5,7 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.0.0] - Unreleased
+
+Version 3 changes how existing documents look: text, tables and alignment that were wrong in version 2 are now right. If a document definition works around these bugs, for example with reversed digits, remove the workaround.
+
+### Changed
+
+- Order of text follows the Unicode Bidirectional Algorithm ([bidi-js](https://github.com/lojjic/bidi-js), included in the source). Direction belongs to the whole paragraph, not to every line: a Latin sentence with an Arabic word stays left-to-right
+- Phone numbers, amounts with spaces, signed numbers, percent and maths with Latin digits are written from left to right inside of Arabic text. Use `direction: 'rtl'` on a part of the text for the opposite
+- `alignment: 'left'` is respected for Arabic text
+- `rtl: false` keeps the order of table columns and the left alignment, also when it is set on a parent `stack` or `columns`
+- Formatted cells (`text: [...]`) count in the automatic detection of table direction
+- Cairo is used automatically only when it is registered. Documents without `defaultStyle` do not fail when only Roboto is registered
+- Removed the root file `index.js`, which could not be loaded, and unused functions of `rtlUtils`
 
 ### Security
 
@@ -20,6 +32,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed reversed Arabic and Persian digits (`٢٠٢٦`) and digits next to Arabic letters (`بـ50`)
+- Fixed missing space after a number and wrong brackets and punctuation in mixed text
+- Fixed tables with reversed columns when the document definition is used again, in a header function which returns the same object, after `pageBreakBefore`, and inside of `stack` or `columns` with `rtl: true`
+- Fixed empty table when the same object is used more times in one document
+- Fixed documents that start with a `section`
+- Fixed Arabic text drawn as empty boxes in header, footer and nested `text` arrays
+- Fixed position of markers of right-to-left lists, and brackets of `separator`
+- Fixed Emoji sequences and Hindi treated as right-to-left text
+- Fixed wrapped lines that were one space outside of the right margin
+- Fixed order of words in Arabic watermarks and columns of a right-to-left table of contents
 - Fixed attachments loaded from the virtual file system or from a URL
 - Fixed TrueType Collection fonts loaded from the virtual file system failing in the second document
 - Fixed `{ url, headers }` definitions losing their headers after the first document

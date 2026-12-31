@@ -97,13 +97,13 @@
 						widths: ['*', '*', '*'],
 						body: [
 							[
-								{ text: 'الراتب', bold: true },
+								{ text: 'الاسم', bold: true },
 								{ text: 'القسم', bold: true },
-								{ text: 'الاسم', bold: true }
+								{ text: 'الراتب', bold: true }
 							],
-							['5000', 'تكنولوجيا', 'أحمد محمد'],
-							['6000', 'تسويق', 'فاطمة علي'],
-							['4500', 'مالية', 'خالد حسن']
+							['أحمد محمد', 'تكنولوجيا', '5000'],
+							['فاطمة علي', 'تسويق', '6000'],
+							['خالد حسن', 'مالية', '4500']
 						]
 					}
 				},
@@ -114,17 +114,17 @@
 					table: {
 						rtl: true,
 						headerRows: 1,
-						widths: [60, '*', '*', 40],
+						widths: [40, '*', '*', 60],
 						body: [
 							[
-								{ text: 'Status', bold: true },
-								{ text: 'Department', bold: true },
+								{ text: '#', bold: true },
 								{ text: 'Name', bold: true },
-								{ text: '#', bold: true }
+								{ text: 'Department', bold: true },
+								{ text: 'Status', bold: true }
 							],
-							['Active', 'Engineering', 'Ali Hassan', '1'],
-							['Active', 'Marketing', 'Sara Ahmed', '2'],
-							['Leave', 'Finance', 'Omar Khalil', '3']
+							['1', 'Ali Hassan', 'Engineering', 'Active'],
+							['2', 'Sara Ahmed', 'Marketing', 'Active'],
+							['3', 'Omar Khalil', 'Finance', 'Leave']
 						]
 					}
 				},
@@ -136,12 +136,12 @@
 						widths: ['*', '*'],
 						body: [
 							[
-								{ text: 'القيمة / Value', bold: true },
-								{ text: 'الحقل / Field', bold: true }
+								{ text: 'الحقل / Field', bold: true },
+								{ text: 'القيمة / Value', bold: true }
 							],
-							['أحمد (Ahmed)', 'الاسم / Name'],
-							['القاهرة / Cairo', 'المدينة / City'],
-							['ahmed@email.com', 'البريد / Email']
+							['الاسم / Name', 'أحمد (Ahmed)'],
+							['المدينة / City', 'القاهرة / Cairo'],
+							['البريد / Email', 'ahmed@email.com']
 						]
 					}
 				}

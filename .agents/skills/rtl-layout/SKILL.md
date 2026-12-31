@@ -11,17 +11,23 @@ RTL support is what this fork adds to pdfmake. It is spread over the whole pipel
 
 | Stage | File | What RTL adds |
 | --- | --- | --- |
-| Default font | `src/Printer.js` | `_containsRTLContent()` picks Cairo 14 or Roboto 12, only when the document has no `defaultStyle` |
-| Preprocess | `src/DocPreprocessor.js`, `src/rtlUtils.js` | sets `alignment`, reverses table columns, marks `table._rtl` |
-| Measure | `src/TextInlines.js`, `src/DocMeasure.js` | font per text, `isRTL` and `direction` per inline, list markers |
+| Default font | `src/Printer.js` | without `defaultStyle`, Cairo 14 for documents with Arabic text, if Cairo is registered |
+| Preprocess | `src/DocPreprocessor.js`, `src/rtlUtils.js` | decides the direction of tables and reverses their columns, marks `_rtl` |
+| Measure text | `src/TextInlines.js`, `src/bidi.js` `splitByDirection()` | direction of the paragraph, one embedding level per inline, font and default alignment |
+| Measure lists | `src/DocMeasure.js` `setListDirection()` | direction of lists, markers, table of contents |
 | Build | `src/LayoutBuilder.js`, `src/TableProcessor.js` | shifts RTL tables to the right, puts list markers on the right |
-| Write line | `src/ElementWriter.js` `adjustRTLInlines()` | reorders the inlines of a line (simplified bidi) |
+| Write line | `src/ElementWriter.js` `alignLine()`, `src/bidi.js` `reorderLine()` | puts the inlines of a finished line into visual order |
 | Draw | `fontkit` through `pdfkit` | shapes letters, and reverses the glyphs of a whole Arabic inline |
 
-Two facts explain most bugs:
+`src/3rd-party/bidi-js` is a copy of the package `bidi-js` (Unicode Bidirectional Algorithm). Do not write rules for brackets or punctuation by hand, the algorithm has them.
 
-- **Order is decided twice.** `adjustRTLInlines()` orders inlines, then `fontkit` reverses every glyph inside an inline whose script is Arabic. Digits inside such an inline are reversed too, so digits need an inline of their own.
-- **Preprocessing changes the document definition of the user.** Running it twice on the same object must give the same result. Anything that reverses or replaces has to leave a mark and check it.
+Facts that explain most bugs:
+
+- **Levels belong to the paragraph, order belongs to the line.** `splitByDirection()` sees the whole paragraph and stores `_bidi.level` in each inline. `reorderLine()` runs after line breaking and only sorts. A rule that needs the text around belongs to the first one.
+- **`fontkit` reverses every glyph of an inline with Arabic letters**, digits included, and depending on its Unicode data also inlines with only Arabic digits. `getDrawnText()` compensates for it, so numbers always have an inline of their own.
+- **Numbers and maths are an exception to the algorithm.** `findNumericParts()` isolates phone numbers, grouped numbers and maths with Latin digits as left-to-right. `direction: 'rtl'` on the part switches it off.
+- **Preprocessing changes the document definition of the user** and runs more than once on it: for the next document, for every page of a header, and again with `pageBreakBefore`. Reversed rows are remembered in a `WeakSet`, so each row is reversed once.
+- **`rtl` is what the user asked for, `_rtl` is what was detected.** An explicit `rtl` of the closest parent wins, `alignment` wins over both.
 
 ## Workflow
 
@@ -42,11 +48,11 @@ Two facts explain most bugs:
 
 - Arabic only, Latin only, one Arabic word in a Latin sentence, one Latin word in an Arabic sentence
 - Latin, Arabic-Indic (`٢٠٢٦`) and Persian (`۱۲۳`) digits: alone, next to letters (`بـ50`), dates, phone numbers, percent
-- Brackets, a dot after a number, a slash between scripts
+- Brackets, a dot after a number, a slash between scripts, maths with brackets and `=`
 - A paragraph that wraps, with every `alignment`, `justify` included
 - Tables: automatic, `rtl: true` on the node, on `table` and on a parent `stack` or `columns`, `colSpan`, `rowSpan`, `widths`
 - The same document definition used for two PDFs, and a header function that returns the same object for every page
 - Text only in `header`, `footer` or a nested `text` array
 - Emoji and Hindi, which use the zero width joiner without being RTL
 
-Read [references/known-issues.md](references/known-issues.md) before you start: the problem may be listed there with its cause. Remove an entry when you fix it.
+Read [references/known-issues.md](references/known-issues.md) before you start: the problem may be a known limit. `tests/integration/rtl.spec.js` has a test for every case above, add yours there. `examples/arabic-mixed.js` creates one PDF with all of them, look at it before you finish.

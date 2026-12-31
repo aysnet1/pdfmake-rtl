@@ -210,7 +210,7 @@ class DocMeasure {
 				});
 			}
 
-			const isRTL = this.isListRTL(node.toc._items.map(item => item._textNodeRef));
+			const isRTL = this.styleStack.getProperty('rtl') ?? isListRTL(node.toc._items.map(item => item._textNodeRef));
 
 			for (let i = 0, l = node.toc._items.length; i < l; i++) {
 				let item = node.toc._items[i];
@@ -414,10 +414,6 @@ class DocMeasure {
 			}
 		}
 
-		if (isRTL) { // marker is only one inline, so its text is directly in visual order
-			counterText = getVisualParts(counterText, null, 'rtl').join('');
-		}
-
 		let markerColor = StyleContextStack.getStyleProperty(item, styleStack, 'markerColor', undefined) || styleStack.getProperty('color') || 'black';
 
 		let textArray = {
@@ -430,23 +426,34 @@ class DocMeasure {
 			textArray.font = 'Cairo';
 		}
 
-		return { _inlines: this.textInlines.buildInlines(textArray, styleStack).items };
+		const inlines = this.textInlines.buildInlines(textArray, styleStack).items;
+		if (isRTL) { // lines of markers are not reordered, so the text is already in visual order here
+			inlines.forEach(inline => {
+				inline.text = getVisualParts(inline.text, null, 'rtl').join('');
+			});
+		}
+
+		return { _inlines: inlines };
 	}
 
 	/**
-	 * Direction of the list: its property "rtl", property "rtl" of parent nodes or direction of its items
+	 * Direction of the list: its property "rtl", property "rtl" of parent nodes, direction of its items or of the parent list
 	 *
+	 * @param {object} node
 	 * @param {Array} items
-	 * @returns {boolean}
 	 */
-	isListRTL(items) {
-		return this.styleStack.getProperty('rtl') ?? (isListRTL(items) || this.styleStack.getProperty('_rtl') === true);
+	setListDirection(node, items) {
+		node._rtl = this.styleStack.getProperty('rtl') ?? (isListRTL(items) || node._isInRTLList === true);
+
+		items.filter(item => item.ul || item.ol).forEach(item => {
+			item._isInRTLList = node._rtl;
+		});
 	}
 
 	measureUnorderedList(node) {
 		let style = this.styleStack.clone();
 		let items = node.ul;
-		node._rtl = this.isListRTL(items);
+		this.setListDirection(node, items);
 		node.type = node.type || 'disc';
 		node._gapSize = this.gapSizeForList();
 		node._minWidth = 0;
@@ -469,7 +476,7 @@ class DocMeasure {
 	measureOrderedList(node) {
 		let style = this.styleStack.clone();
 		let items = node.ol;
-		node._rtl = this.isListRTL(items);
+		this.setListDirection(node, items);
 		node.type = node.type || 'decimal';
 		node.separator = node.separator || '.';
 		node.reversed = node.reversed || false;

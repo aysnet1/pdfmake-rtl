@@ -1058,9 +1058,9 @@ class LayoutBuilder {
 					let vector = marker.canvas[0];
 
 					if (isRTLList) {
-						// RTL: place marker in the right gap area
-						// availableWidth is the right edge of content area, marker goes just past it
-						offsetVector(vector, this.writer.context().availableWidth + 10, 0);
+						// mirrored position of the marker in the gap on the right side
+						const width = vector.type === 'rect' ? 2 * vector.x + vector.w : 2 * vector.x;
+						offsetVector(vector, this.writer.context().availableWidth + marker._minWidth - width, 0);
 					} else {
 						offsetVector(vector, -marker._minWidth, 0);
 					}
@@ -1070,8 +1070,7 @@ class LayoutBuilder {
 					markerLine.addInline(marker._inlines[0]);
 					markerLine.listMarker = true;
 					if (isRTLList) {
-						// RTL: place text marker (number) in the right gap area with spacing
-						markerLine.x = this.writer.context().availableWidth + 3;
+						markerLine.x = this.writer.context().availableWidth + marker._minWidth - marker._inlines[0].width;
 					} else {
 						markerLine.x = -marker._minWidth;
 					}

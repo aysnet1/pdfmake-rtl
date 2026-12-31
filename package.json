@@ -1,6 +1,6 @@
 {
   "name": "pdfmake-rtl",
-  "version": "2.1.2",
+  "version": "3.0.0",
   "description": "Enhanced PDFMake with comprehensive RTL (Arabic/Persian/Urdu) support - Production ready package",
   "main": "js/index.js",
   "esnext": "src/index.js",
@@ -12,7 +12,6 @@
     "fonts",
     "standard-fonts",
     "build-vfs.js",
-    "index.js",
     "CHANGELOG.md"
   ],
   "directories": {
@@ -88,19 +87,6 @@
     "url": "https://github.com/aysnet1/pdfmake-rtl/issues"
   },
   "homepage": "https://github.com/aysnet1/pdfmake-rtl#readme",
-  "rtlFeatures": {
-    "automaticTableColumnReversal": true,
-    "arabicTextSupport": true,
-    "hebrewTextSupport": true,
-    "bidirectionalTextProcessing": true,
-    "unicodeRanges": [
-      "0x0590-0x05FF",
-      "0x0600-0x06FF",
-      "0x0750-0x077F",
-      "0xFB1D-0xFB4F",
-      "0xFE70-0xFEFF"
-    ]
-  },
   "keywords": [
     "pdf-rtl",
     "pdf",

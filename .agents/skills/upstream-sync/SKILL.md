@@ -19,7 +19,7 @@ diff -ru --strip-trailing-cr 0.3.4/package/src <repository>/src
 
 This difference is the RTL layer. Keep it in view while you merge:
 
-- Only here: `src/rtlUtils.js`, `src/browser-extensions/fonts/Cairo.js`
+- Only here: `src/rtlUtils.js`, `src/bidi.js`, `src/3rd-party/bidi-js`, `src/browser-extensions/fonts/Cairo.js`
 - Changed most: `ElementWriter.js`, `LayoutBuilder.js`, `DocMeasure.js`
 - Changed a little: `TextInlines.js`, `Printer.js`, `TableProcessor.js`, `DocPreprocessor.js`, `Line.js`
 
@@ -34,6 +34,6 @@ A bug that also happens with the same version of the original pdfmake, with an R
 
 ## Copied and patched code
 
-`src/3rd-party/svg-to-pdfkit/source.js` is a copy with local patches in the same folder. `npm run build:3rdparty` copies the original again and applies them, so change the file only together with a patch. pdfmake replaced this copy with the package `@pdfmake/svg-to-pdfkit` in 0.3.15.
+`src/3rd-party/svg-to-pdfkit/source.js` is a copy with local patches in the same folder. `npm run build:3rdparty` copies the original again and applies them, so change the file only together with a patch. `src/3rd-party/bidi-js/bidi.js` is an unchanged copy of `dist/bidi.mjs` of the package, replace it as a whole. pdfmake replaced this copy with the package `@pdfmake/svg-to-pdfkit` in 0.3.15.
 
 `pdfkit` is at 0.17 here and 0.21 there. The newer one has a different import and file layout, so `src/PDFDocument.js`, `webpack.config.js` and the standard fonts must change with it.

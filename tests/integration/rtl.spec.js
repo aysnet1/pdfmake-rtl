@@ -1,0 +1,296 @@
+const assert = require('assert');
+
+const Printer = require('../../js/Printer').default;
+const Renderer = require('../../js/Renderer').default;
+const { splitByDirection, reorderLine, getVisualParts } = require('../../js/bidi');
+const { getTextDirection } = require('../../js/rtlUtils');
+const Roboto = require('../../fonts/Roboto');
+const Cairo = require('../../fonts/Cairo');
+
+describe('Integration test: right-to-left', function () {
+
+	const ARABIC = /[\u0600-\u06FF]/;
+	const reverse = text => Array.from(text).reverse().join('');
+
+	/*
+	 * Lines as a reader sees them: x is the left edge, right is the right edge and text is in order from left to right
+	 */
+	async function render(docDefinition, fonts = { ...Roboto, ...Cairo }) {
+		let pages;
+		const renderPages = Renderer.prototype.renderPages;
+		Renderer.prototype.renderPages = function (result) {
+			pages = result;
+			return renderPages.call(this, result);
+		};
+		try {
+			const pdf = await new Printer(fonts).createPdfKitDocument(docDefinition);
+			pdf.end();
+		} finally {
+			Renderer.prototype.renderPages = renderPages;
+		}
+
+		return pages.flatMap((page, index) => page.items.filter(item => item.type === 'line').map(({ item: line }) => ({
+			page: index + 1,
+			x: line.x + Math.min(...line.inlines.map(inline => inline.x)),
+			right: line.x + Math.max(...line.inlines.map(inline => inline.x + inline.width)),
+			text: line.inlines.map(inline => ARABIC.test(inline.text) ? reverse(inline.text) : inline.text).join('').trim(),
+			fonts: [...new Set(line.inlines.map(inline => inline.font.name))],
+			inlines: line.inlines
+		})));
+	}
+
+	const text = async (value, options = {}) => (await render({ content: [{ text: value, ...options }] }))[0].text;
+	const texts = lines => lines.map(line => line.text);
+
+	/*
+	 * Arabic letters are easier to read in tests in logical order, so the expected line is a list of parts from left to right
+	 */
+	const visual = (...parts) => parts.map(part => /[\u0621-\u064A]/.test(part) ? reverse(part) : part).join('');
+
+	const LEFT = 40;
+	const RIGHT = 595.28 - 40;
+	const assertPosition = (actual, expected) => assert.ok(Math.abs(actual - expected) < 0.1, `${actual} is not ${expected}`);
+	const table = () => ({ table: { body: [['الاسم', 'القسم', 'العمر'], ['أحمد', 'تقنية', '30']] } });
+	const reversedTable = [reverse('العمر'), reverse('القسم'), reverse('الاسم'), '30', reverse('تقنية'), reverse('أحمد')];
+	const originalTable = [reverse('الاسم'), reverse('القسم'), reverse('العمر'), reverse('أحمد'), reverse('تقنية'), '30'];
+
+	describe('numbers', function () {
+		it('should keep order of Arabic and Persian digits', async function () {
+			const lines = await render({ content: ['السنة ٢٠٢٦', 'السنة ۱۲۳۴', '٣١/١٢/٢٠٢٦'] });
+
+			lines.forEach((line, index) => {
+				const drawn = line.inlines.find(inline => /[\u0660-\u0669\u06F0-\u06F9]/.test(inline.text));
+				const isReversedByFont = drawn.font.font.layout(drawn.text).direction === 'rtl';
+				assert.strictEqual(isReversedByFont ? reverse(drawn.text) : drawn.text, ['٢٠٢٦', '۱۲۳۴', '٣١/١٢/٢٠٢٦'][index]);
+			});
+		});
+
+		it('should keep order of digits next to letters', async function () {
+			assert.strictEqual(await text('الثمن بـ50 دينار و2026'), visual('2026', 'و', 'دينار ', ' ', '50', 'بـ', 'الثمن ').replace(/ {2}/, ' '));
+		});
+
+		it('should keep space after number', async function () {
+			assert.strictEqual(await text('المبلغ 1250 دينار'), visual('دينار', ' ', '1250', 'المبلغ '));
+		});
+
+		it('should write phone number, grouped number, negative number and percent from left to right', async function () {
+			assert.strictEqual(await text('الهاتف +216 20 123 456'), visual('+216 20 123 456', 'الهاتف '));
+			assert.strictEqual(await text('المبلغ 1 250 000 دينار'), visual('دينار', ' ', '1 250 000', 'المبلغ '));
+			assert.strictEqual(await text('الحرارة -5'), visual('-5', 'الحرارة '));
+			assert.strictEqual(await text('النسبة 50%'), visual('50%', 'النسبة '));
+		});
+
+		it('should write maths from left to right', async function () {
+			assert.strictEqual(await text('ناتج (5 + 3) × 2 = 16'), visual('(5 + 3) × 2 = 16', 'ناتج '));
+			assert.strictEqual(await text('(راجع 5 + 3 = 8)'), visual('(', '5 + 3 = 8', 'راجع ', ')'));
+			assert.strictEqual(await text('فاتورة Invoice #2026-001'), visual('Invoice #2026-001', 'فاتورة '));
+			assert.strictEqual(await text('احسب 5 + 3 = ؟'), visual('5 + 3 = ؟', 'احسب '));
+		});
+
+		it('should respect direction of a part of the text', async function () {
+			assert.strictEqual(await text(['ناتج ', { text: '5 + 3 = 8', direction: 'rtl' }]), visual('8 = 3 + 5', 'ناتج '));
+		});
+	});
+
+	describe('brackets and punctuation', function () {
+		it('should mirror brackets', async function () {
+			assert.strictEqual(await text('نص (قوس) نهاية.'), visual('.', 'نهاية', ' ', '(', 'قوس', ')', 'نص '));
+			assert.strictEqual(await text('المادة (3) والبند 2)'), visual('(', '2', 'والبند ', ' ', '(3)', 'المادة ').replace(/ {2}/, ' '));
+		});
+
+		it('should be the same as the reference algorithm', function () {
+			const bidi = require('../../js/3rd-party/bidi-js/bidi');
+			const { getEmbeddingLevels, getReorderedString } = (bidi.default || bidi)();
+			const font = { font: { layout: value => ({ direction: ARABIC.test(value) ? 'rtl' : 'ltr' }) } };
+
+			[
+				'مرحبا (abc) نص', 'abc (مرحبا) def', 'نص [1] و {2}', 'a, ب. c', 'قال: "hello"، ثم', '٢٠٢٦ abc نص 12.5', 'نص A-12/B', 'x نص 3/4 نص y'
+			].forEach(value => {
+				const direction = getTextDirection(value);
+				const inlines = splitByDirection([{ text: value }], null).map(inline => ({ ...inline, width: 1, font: font }));
+				const line = { inlines: inlines, leadingCut: 0, trailingCut: 0 };
+				reorderLine(line, 0, () => 1);
+
+				assert.strictEqual(
+					line.inlines.map(inline => ARABIC.test(inline.text) ? reverse(inline.text) : inline.text).join(''),
+					getReorderedString(value, getEmbeddingLevels(value, direction))
+				);
+			});
+		});
+	});
+
+	describe('direction of paragraph', function () {
+		it('should be left-to-right for a Latin sentence with an Arabic word', async function () {
+			const [line] = await render({ content: ['The word سلام means peace.'] });
+
+			assert.strictEqual(line.text, visual('The word ', 'سلام', ' means peace.'));
+			assertPosition(line.x, LEFT);
+		});
+
+		it('should be right-to-left if the text starts with Arabic', async function () {
+			const [line] = await render({ content: ['استعمل pdfmake-rtl (version 3) مع React.'] });
+
+			assert.strictEqual(line.text, visual('.', 'React', 'مع ', ' ', 'pdfmake-rtl (version 3)', 'استعمل ').replace(/ {2}/, ' '));
+			assertPosition(line.right, RIGHT);
+		});
+
+		it('should be the same for all lines', async function () {
+			const lines = await render({ content: ['السلام عليكم ' + 'only english words here '.repeat(12) + 'نهاية'] });
+
+			assert.ok(lines.length > 2);
+			lines.forEach(line => assertPosition(line.right, RIGHT));
+		});
+
+		it('should not take emoji and Hindi as right-to-left', async function () {
+			const lines = await render({ content: ['Family \u{1F468}\u200D\u{1F469} here', '\u0915\u094D\u200D\u0937 hello'] });
+
+			lines.forEach(line => assertPosition(line.x, LEFT));
+		});
+
+		it('should respect alignment', async function () {
+			const lines = await render({
+				content: [
+					{ text: 'مرحبا بكم', alignment: 'left' },
+					{ text: 'مرحبا بكم', rtl: false },
+					{ text: 'Hello', rtl: true },
+					{ text: 'نص طويل '.repeat(30), alignment: 'justify' }
+				]
+			});
+
+			assertPosition(lines[0].x, LEFT);
+			assertPosition(lines[1].x, LEFT);
+			assertPosition(lines[2].right, RIGHT);
+			assertPosition(lines[3].x + lines[3].inlines[0].trailingCut, LEFT);
+			assertPosition(lines[3].right, RIGHT);
+		});
+
+		it('should not overflow the margins when the text is wrapped', async function () {
+			const lines = await render({ content: ['هذا نص طويل '.repeat(40)] });
+
+			lines.forEach(line => assert.ok(line.right < RIGHT + 0.1));
+		});
+	});
+
+	describe('font', function () {
+		it('should be Cairo for Arabic text in header and nested texts', async function () {
+			const lines = await render({ header: 'مرحبا', content: ['Hi', { text: [{ text: 'مرحبا' }] }] });
+
+			lines.filter(line => ARABIC.test(line.text)).forEach(line => assert.deepStrictEqual(line.fonts, ['Cairo-Regular']));
+			assert.strictEqual(lines.length, 3);
+		});
+
+		it('should stay Roboto if Cairo is not available', async function () {
+			const lines = await render({ content: ['مرحبا', { ol: ['نص'] }] }, Roboto);
+
+			lines.forEach(line => assert.deepStrictEqual(line.fonts, ['Roboto-Regular']));
+		});
+	});
+
+	describe('table', function () {
+		it('should have the first column on the right', async function () {
+			assert.deepStrictEqual(texts(await render({ content: [table()] })), reversedTable);
+		});
+
+		it('should be reversed only once', async function () {
+			const docDefinition = { content: [table()] };
+			await render(docDefinition);
+			assert.deepStrictEqual(texts(await render(docDefinition)), reversedTable);
+
+			const header = table();
+			const lines = await render({ pageMargins: [40, 120, 40, 40], header: () => header, content: ['a', { text: 'b', pageBreak: 'before' }] });
+			assert.deepStrictEqual(texts(lines.filter(line => line.page === 2 && line.text !== 'b')), reversedTable);
+
+			assert.deepStrictEqual(texts(await render({ content: [{ rtl: true, stack: [table()] }] })), reversedTable);
+			assert.deepStrictEqual(texts(await render({ content: [{ rtl: true, columns: [table()] }] })), reversedTable);
+
+			const isBreakBefore = node => node.id === 'last' && node.pageNumbers[0] === 1; // creates the layout twice
+			assert.deepStrictEqual(texts(await render({ content: [table(), { text: 'x', id: 'last' }], pageBreakBefore: isBreakBefore })), [...reversedTable, 'x']);
+		});
+
+		it('should be complete if the same object is used twice', async function () {
+			const shared = table();
+			const lines = await render({ content: [shared, shared] });
+
+			assert.deepStrictEqual(texts(lines), [...reversedTable, ...reversedTable]);
+		});
+
+		it('should reverse rows added after the first use', async function () {
+			const docDefinition = { content: [table()] };
+			await render(docDefinition);
+			docDefinition.content[0].table.body.push(['سارة', 'تسويق', '28']);
+
+			assert.deepStrictEqual(texts(await render(docDefinition)).slice(-3), ['28', reverse('تسويق'), reverse('سارة')]);
+		});
+
+		it('should not be reversed with rtl: false', async function () {
+			assert.deepStrictEqual(texts(await render({ content: [{ ...table(), rtl: false }] })), originalTable);
+			assert.deepStrictEqual(texts(await render({ content: [{ rtl: false, stack: [table()] }] })), originalTable);
+		});
+
+		it('should support colSpan, rowSpan and widths', async function () {
+			const lines = await render({
+				content: [{
+					table: {
+						widths: [100, 50, 60],
+						body: [
+							[{ text: 'أ', rowSpan: 2 }, { text: 'ب', colSpan: 2 }, ''],
+							['', 'ج', 'د']
+						]
+					}
+				}]
+			});
+			const right = value => lines.find(line => line.text === value).right;
+
+			assert.ok(right('أ') > right('ب'));
+			assertPosition(right('ب'), right('ج'));
+			assert.ok(right('ج') > right('د'));
+			assert.ok(right('أ') - right('ج') > 100);
+		});
+	});
+
+	describe('list', function () {
+		it('should have markers on the right', async function () {
+			const lines = await render({ content: [{ rtl: true, ol: ['one'] }, { ol: ['واحد'], separator: ['(', ')'] }] });
+
+			assert.deepStrictEqual(texts(lines), ['one', '.1', reverse('واحد'), '(1)']);
+			assert.ok(lines[1].x >= lines[0].right - 0.1);
+			assert.ok(lines[3].x >= lines[2].right - 0.1);
+			assertPosition(lines[1].right, RIGHT);
+			assertPosition(lines[3].right, RIGHT);
+		});
+
+		it('should have direction of its items in a right-to-left table, nested list has direction of its parent', async function () {
+			const [item, marker] = await render({ content: [{ table: { rtl: true, body: [[{ ol: ['one'] }]] } }] });
+			assert.ok(marker.right <= item.x + 0.1);
+
+			const lines = await render({ content: [{ ol: ['واحد', { ol: ['one'] }] }] });
+			assert.deepStrictEqual(texts(lines).slice(2), ['one', '.1']);
+		});
+
+		it('should have markers on the left with rtl: false', async function () {
+			const lines = await render({ content: [{ rtl: false, ol: ['واحد'] }] });
+
+			assert.ok(lines[1].right <= lines[0].x + 0.1);
+			assert.strictEqual(lines[1].text, '1.');
+		});
+	});
+
+	describe('other', function () {
+		it('should support document which starts with section', async function () {
+			assert.deepStrictEqual(texts(await render({ content: [{ section: ['abc'] }, { section: ['def'] }] })), ['abc', 'def']);
+		});
+
+		it('should have page numbers of table of contents on the left', async function () {
+			const lines = await render({ content: [{ toc: {} }, { text: 'الفصل الأول', tocItem: true, pageBreak: 'before' }] });
+
+			assert.strictEqual(lines[0].text, '2');
+			assertPosition(lines[0].x, LEFT);
+			assertPosition(lines[1].right, RIGHT);
+		});
+
+		it('should order parts of watermark', function () {
+			assert.deepStrictEqual(getVisualParts('نسخة 2026 سرية'), ['سرية', ' ', '2026', 'نسخة ']);
+		});
+	});
+
+});

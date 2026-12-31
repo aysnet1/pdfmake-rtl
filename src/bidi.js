@@ -109,7 +109,9 @@ const findNumericParts = text => {
 	[MATH_EXPRESSION, PHONE_NUMBER, GROUPED_NUMBER, NUMBER_WITH_SIGN].forEach(pattern => {
 		for (const match of text.matchAll(pattern)) {
 			const [begin, end] = trimUnpairedBrackets(text, match.index, match.index + match[0].length);
-			if (!parts.some(part => begin < part.end && end > part.begin)) {
+			const previousLetters = text.slice(0, begin).match(/\p{L}/gu);
+			const isAfterLatin = !!previousLetters && !containsRTL(previousLetters[previousLetters.length - 1]); // already left-to-right
+			if (!isAfterLatin && !parts.some(part => begin < part.end && end > part.begin)) {
 				parts.push({ begin: begin, end: end, direction: 'ltr' });
 			}
 		}
@@ -371,7 +373,7 @@ export function reorderLine(line, justifiedSpace, widthOfText) {
  * @returns {Array}
  */
 export function getVisualParts(text, font = null, direction = null) {
-	const items = splitByDirection([{ text: text, direction: direction }], null);
+	const items = splitByDirection([{ text: text }], new StyleContextStack({}, { direction: direction }));
 	if (!items[0]._bidi) {
 		return [text];
 	}

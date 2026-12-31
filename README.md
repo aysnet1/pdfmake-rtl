@@ -9,7 +9,7 @@
 
 <!-- [cndjs_url]: https://cdnjs.com/libraries/pdfmake-rtl -->
 
-**PDFMake RTL** is an enhanced version of [PDFMake](https://www.npmjs.com/package/pdfmake) with **automatic RTL (Right-to-Left) language support** for Arabic, Persian (Farsi), Urdu, and other RTL scripts. No manual configuration needed—just write your content and the library automatically detects and handles RTL text!
+**PDFMake RTL** is an enhanced version of [PDFMake](https://www.npmjs.com/package/pdfmake) with **automatic RTL (Right-to-Left) language support** for Arabic, Persian (Farsi) and Urdu. No manual configuration needed—just write your content and the library automatically detects and handles RTL text!
 
 All existing PDFMake code works unchanged, with automatic RTL support added!
 
@@ -40,12 +40,13 @@ For comprehensive guides, API references, and usage examples, visit the official
 
 #### 🔤 RTL Language Support
 
-- **Automatic RTL detection** for Arabic, Persian (Farsi), Urdu, and other RTL scripts
+- **Automatic RTL detection** for Arabic, Persian (Farsi) and Urdu
 - **Smart table column reversal** — columns automatically reverse for RTL content
 - **Automatic font selection** — uses Cairo font for Arabic, Persian, and Urdu text
 - **Proper text alignment** — RTL text automatically aligns right, LTR aligns left
 - **List bullet positioning** — bullets and numbers positioned correctly for RTL lists
-- **Mixed content handling** — seamlessly handles Arabic/Persian/Urdu/English in the same document
+- **Mixed content handling** — Arabic, Latin text, numbers and brackets in one paragraph are ordered with the [Unicode Bidirectional Algorithm](https://www.unicode.org/reports/tr9/)
+- **Numbers and maths** — phone numbers, amounts and expressions such as `(5 + 3) × 2 = 16` stay readable inside of Arabic text
 - **Unicode script detection** — supports Arabic, Persian, Urdu characters and extensions
 
 #### 🗒️ Supported RTL Languages
@@ -55,7 +56,6 @@ For comprehensive guides, API references, and usage examples, visit the official
 | Arabic            | العربية | Cairo     |
 | Persian (Farsi)   | فارسی   | Cairo     |
 | Urdu              | اردو    | Cairo     |
-| Other RTL scripts | —       | Cairo     |
 
 #### 📄 General Features
 
@@ -85,9 +85,9 @@ For comprehensive guides, API references, and usage examples, visit the official
 
 ## 📦 Installation
 
-````bash
+```bash
 npm install pdfmake-rtl
-```markdown
+```
 
 ## ⚡ Quick Start — Browser (Client-Side)
 
@@ -100,7 +100,7 @@ npm install pdfmake-rtl
 <script>
 	var dd = {
 		rtl: true,
-		// If Cairo font isn't applied automatically, set `rtl: true` to force RTL mode or add defaultStyle:{font:'Cairo'}
+		// Cairo is the default font of the document. Without rtl: true it is used only when the content has Arabic text
 		content: [
 			// RTL paragraph — auto-detected, no configuration needed
 			{ text: "مرحباً بكم في مكتبة pdfmake-rtl", fontSize: 20, bold: true },
@@ -109,19 +109,18 @@ npm install pdfmake-rtl
 				margin: [0, 0, 0, 15],
 			},
 
-			// RTL table — columns auto-reverse for Arabic content
+			// RTL table — write columns in reading order, the first one is drawn on the right
 			{
 				table: {
-					// rtl:true
 					widths: ["*", "*", "*"],
 					body: [
 						[
-							{ text: "الراتب", bold: true },
-							{ text: "القسم", bold: true },
 							{ text: "الاسم", bold: true },
+							{ text: "القسم", bold: true },
+							{ text: "الراتب", bold: true },
 						],
-						["5000", "تكنولوجيا", "أحمد محمد"],
-						["6000", "تسويق", "فاطمة علي"],
+						["أحمد محمد", "تكنولوجيا", "5000"],
+						["فاطمة علي", "تسويق", "6000"],
 					],
 				},
 			},
@@ -133,12 +132,12 @@ npm install pdfmake-rtl
 					widths: ["*", "*", "*"],
 					body: [
 						[
-							{ text: "Status", bold: true },
-							{ text: "Name", bold: true },
 							{ text: "#", bold: true },
+							{ text: "Name", bold: true },
+							{ text: "Status", bold: true },
 						],
-						["Active", "Ali Hassan", "1"],
-						["Active", "Sara Ahmed", "2"],
+						["1", "Ali Hassan", "Active"],
+						["2", "Sara Ahmed", "Active"],
 					],
 				},
 			},
@@ -147,7 +146,7 @@ npm install pdfmake-rtl
 
 	pdfMake.createPdf(dd).open();
 </script>
-````
+```
 
 > 📄 See the full working example: [`examples/simple-rtl-table.html`](examples/simple-rtl-table.html)
 
@@ -166,8 +165,7 @@ var Cairo = require("pdfmake-rtl/fonts/Cairo");
 pdfmake.addFonts(Cairo);
 
 var dd = {
-	// If Cairo font isn't applied automatically, set `rtl: true` to force RTL mode or add defaultStyle Cairo
-	rtl: true, // Forces RTL layout direction for the entire document
+	rtl: true, // Cairo is the default font of the document. Without it, it is used only when the content has Arabic text
 	content: [
 		{ text: "مرحباً بكم في مكتبة pdfmake-rtl", fontSize: 20, bold: true },
 		{
@@ -175,12 +173,12 @@ var dd = {
 				widths: ["*", "*", "*"],
 				body: [
 					[
-						{ text: "الراتب", bold: true },
-						{ text: "القسم", bold: true },
 						{ text: "الاسم", bold: true },
+						{ text: "القسم", bold: true },
+						{ text: "الراتب", bold: true },
 					],
-					["5000", "تكنولوجيا", "أحمد محمد"],
-					["6000", "تسويق", "فاطمة علي"],
+					["أحمد محمد", "تكنولوجيا", "5000"],
+					["فاطمة علي", "تسويق", "6000"],
 				],
 			},
 		},
@@ -190,6 +188,26 @@ var dd = {
 var pdf = pdfmake.createPdf(dd);
 pdf.write("output.pdf").then(() => console.log("PDF created!"));
 ```
+
+### Direction
+
+The direction is detected from the content. Use these properties when you need another result:
+
+| Property | Where | Effect |
+| --- | --- | --- |
+| `rtl: true` or `rtl: false` | any node, also a parent `stack` or `columns` | default alignment, order of table columns and side of list markers |
+| `rtl: true` or `rtl: false` | `table` | order of columns of this table |
+| `alignment` | any node or style | always wins over the automatic alignment |
+| `direction: 'rtl'` or `'ltr'` | text or a part of it | order of words in the text |
+
+```js
+{ rtl: false, table: { body: [["1", "الأول"], ["2", "الثاني"]] } } // columns from left to right
+{ text: ["ناتج ", { text: "5 + 3 = 8", direction: "rtl" }] } // maths from right to left
+```
+
+A paragraph is right-to-left if its first letter is Arabic or if most of its letters are Arabic. A table or a list is right-to-left if at least 30% of its cells or items have Arabic text.
+
+See [`examples/arabic-mixed.js`](examples/arabic-mixed.js) for tables with `colSpan` and `rowSpan`, numbers, brackets and maths.
 
 ### Untrusted document definitions
 
