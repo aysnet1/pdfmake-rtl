@@ -1,6 +1,7 @@
 ---
 slug: fix-arabic-pdf
 number: 15
+group: Help
 nav: Common problems
 title: Arabic text reversed or disconnected in a PDF: the fix
 heading: Arabic text is reversed, disconnected or shows boxes

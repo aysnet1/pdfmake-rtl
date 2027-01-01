@@ -1,6 +1,7 @@
 ---
 slug: page-layout
 number: 6
+group: Write
 nav: Page layout
 title: PDF columns and page breaks in JavaScript
 heading: Page layout

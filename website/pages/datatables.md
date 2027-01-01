@@ -1,6 +1,7 @@
 ---
 slug: datatables-arabic-pdf
 number: 13
+group: Use it with
 nav: DataTables
 title: DataTables PDF export in Arabic, right to left
 heading: DataTables export in Arabic

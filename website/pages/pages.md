@@ -1,6 +1,7 @@
 ---
 slug: headers-footers-contents
 number: 7
+group: Write
 nav: Headers, footers and contents
 title: Arabic headers, page numbers and contents in a PDF
 heading: Headers, footers and contents

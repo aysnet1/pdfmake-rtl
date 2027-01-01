@@ -1,6 +1,7 @@
 ---
 slug: persian-urdu-pdf
 number: 12
+group: Fonts and languages
 nav: Persian and Urdu
 title: Persian (Farsi) and Urdu PDF files with JavaScript
 heading: Persian and Urdu

@@ -1,5 +1,6 @@
 /*
  * Builds the documentation site into website/dist, and with --single one HTML file with all pages inside.
+ * --single=rtl,tables puts only the home page and these pages in the file, the others are links to the site.
  * The pictures are made by running the examples with the files of build/. Needs nothing but the development
  * dependencies of the project.
  */
@@ -38,7 +39,7 @@ globalThis.pdfMakeMarkdown = require('../build/extensions/node/markdown.js');
 globalThis.pdfMakeHtml = require('../build/extensions/node/html.js');
 globalThis.pdfMakeLatex = require('../build/extensions/latex.js');
 
-const { draw, createDocument, isShort } = globalThis.PdfPreview;
+const { draw, createDocument } = globalThis.PdfPreview;
 
 async function runExample(id) {
 	const code = read('examples', `${id}.js`).trimEnd();
@@ -48,7 +49,7 @@ async function runExample(id) {
 }
 
 /* Figure which connects the typed order of a sentence with its printed order */
-async function orderFigure(tokens, alt) {
+async function orderFigure(tokens, alt, name = 'order') {
 	const arabic = /[\u0600-\u06ff]/;
 	const marker = i => `#${(i + 1).toString(16).padStart(2, '0')}0000`;
 	const text = tokens.flatMap((token, i) => [...(i ? [' '] : []), { text: token, color: marker(i) }]);
@@ -61,7 +62,7 @@ async function orderFigure(tokens, alt) {
 		const trailing = Math.max(...parts.map(part => part.x + part.width - (part.trailingCut || 0)));
 		return { left: Math.min(...parts.map(part => part.x)), right: trailing };
 	});
-	const { svg } = draw(stream, 'order')[0];
+	const { svg } = draw(stream, name)[0];
 	const defs = /<defs>(.*?)<\/defs>/s.exec(svg)[1];
 	const baseline = [];
 	const words = tokens.map((token, i) => {
@@ -90,14 +91,14 @@ async function orderFigure(tokens, alt) {
 		const from = x + size / 2;
 		const to = shift + box.left + size / 2;
 		typed += `<g fill="var(--${side})" transform="translate(${(x - box.left).toFixed(1)} 47)">${words[i]}</g>` +
-			`<text x="${from.toFixed(1)}" y="28" text-anchor="middle" class="index" font-size="11" font-family="STIX Two Text, serif">${i + 1}</text>`;
-		lines += `<path d="M${from.toFixed(1)} 58C${from.toFixed(1)} 92 ${to.toFixed(1)} 84 ${to.toFixed(1)} 118" stroke="var(--${side})"/>`;
+			`<text x="${from.toFixed(1)}" y="28" text-anchor="middle" class="index" font-size="11">${i + 1}</text>`;
+		lines += `<path d="M${from.toFixed(1)} 58C${from.toFixed(1)} 92 ${to.toFixed(1)} 84 ${to.toFixed(1)} 118" pathLength="1" stroke="var(--${side})"/>`;
 		output += `<g fill="var(--${side})" transform="translate(${shift.toFixed(1)} 136)">${words[i]}</g>`;
 		x += size + gap;
 	});
 	return `<svg viewBox="0 0 ${width} 168" role="img" aria-label="${escape(alt)}"><defs>${defs}</defs>` +
-		`<text x="${width / 2}" y="12" text-anchor="middle" class="row" font-size="12" font-family="STIX Two Text, serif">Typed</text>${typed}<g fill="none" stroke-width="1.1">${lines}</g>${output}` +
-		`<text x="${width / 2}" y="163" class="row" font-size="12" font-family="STIX Two Text, serif" text-anchor="middle">Printed</text></svg>`;
+		`<text x="${width / 2}" y="12" text-anchor="middle" class="row" font-size="12">Typed</text>${typed}<g fill="none" stroke-width="1.1">${lines}</g>${output}` +
+		`<text x="${width / 2}" y="163" class="row" font-size="12" text-anchor="middle">Printed</text></svg>`;
 }
 
 /* Pages */
@@ -115,11 +116,14 @@ function parsePage(file) {
 }
 
 const pages = fs.readdirSync(path.join(here, 'pages')).filter(file => file.endsWith('.md')).map(parsePage).sort((a, b) => a.number - b.number);
-const single = process.argv.includes('--single');
+const single = process.argv.some(argument => argument.startsWith('--single'));
 const home = pages[0];
+const names = (process.argv.find(argument => argument.startsWith('--single=')) || '').split('=')[1];
+const shown = names ? [home, ...pages.filter(page => names.split(',').includes(path.basename(page.file, '.md')))] : pages;
+const pageUrl = page => `${siteUrl}${page.slug ? `${page.slug}/` : ''}`;
 
 const pageLink = (page, base, fragment = '') => single ?
-	`#page-${page.number}${fragment ? `-${fragment}` : ''}` :
+	(shown.includes(page) ? `#page-${page.number}${fragment ? `-${fragment}` : ''}` : `${pageUrl(page)}${fragment && `#${fragment}`}`) :
 	`${base}${page.slug ? `${page.slug}/` : ''}${fragment && `#${fragment}`}` || './';
 const anchor = (page, id) => single ? `page-${page.number}-${id}` : id;
 
@@ -145,7 +149,7 @@ const inline = (text, base) => marked.parseInline(text).replace(/href="([^"]+)"/
 const markdown = (text, base) => marked.parse(text)
 	.replace(/<table>/g, '<div class="table"><table>').replace(/<\/table>/g, '</table></div>')
 	.replace(/<pre><code class="language-(\w+)">([\s\S]*?)\n?<\/code><\/pre>/g, (match, language, code) =>
-		`<pre class="code"><code>${language === 'js' ? globalThis.highlightCode(plainCode(code)) : code}</code></pre>`)
+		`<div class="code"><pre><code>${language === 'js' ? globalThis.highlightCode(plainCode(code)) : code}</code></pre></div>`)
 	.replace(/href="([^"]+)"/g, (match, href) => {
 		const target = findPage(href);
 		return target ? `href="${pageLink(target.page, base, target.fragment)}"` : match;
@@ -157,7 +161,7 @@ const blocks = page => page.body.split(/^(::: [\s\S]*?\n:::)$/m).map(part => {
 		return { kind: 'text', text: part };
 	}
 	const field = name => (new RegExp(`^${name}: (.*)$`, 'm').exec(block[3]) || [])[1];
-	return { kind: block[1], id: block[2], lines: block[3].split('\n'), caption: field('caption'), alt: field('alt') };
+	return { kind: block[1], id: block[2], lines: block[3].split('\n'), caption: field('caption'), alt: field('alt'), focus: field('focus'), lead: field('lead') };
 });
 
 const exampleCache = new Map();
@@ -172,60 +176,103 @@ async function getExample(id) {
 	return exampleCache.get(id);
 }
 
-const exampleFigure = (example, caption, sheets, attributes = '') => `<figure class="example" id="${example.id}"${attributes}><div class="frame">` +
-	`<div class="source"><div class="scroll"><pre><code>${globalThis.highlightCode(example.code)}</code></pre></div>` +
-	'<div class="tools"><button type="button" data-action="download">Download PDF</button><button type="button" data-action="copy">Copy</button>' +
-	'<button type="button" data-action="reset" hidden>Reset</button><span class="state" role="status"></span></div></div>' +
-	`<div class="sheets${isShort(example.pages) ? ' short' : ''}">${sheets}</div></div>${caption}</figure>`;
+const icon = path => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+const icons = {
+	menu: icon('M4 7h16M4 12h16M4 17h16'),
+	theme: icon('M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z'),
+	previous: icon('m14 6-6 6 6 6'),
+	next: icon('m10 6 6 6-6 6'),
+	github: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 2.9.9.1-.7.4-1.1.6-1.4-2.2-.2-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.2-.4-1.2.1-2.6 0 0 .9-.3 2.8 1a9.600 9.600 0 0 1 5 0c1.900-1.300 2.800-1 2.800-1 .5 1.400.2 2.400.1 2.600.6.7 1 1.600 1 2.700 0 3.900-2.300 4.700-4.600 5 .4.300.7.900.7 1.900V21c0 .3.200.6.700.5A10 10 0 0 0 12 2Z"/></svg>'
+};
+
+const exampleFigure = (example, caption, sheets, { focus = '', attributes = '' } = {}) => {
+	const count = example.pages.length;
+	return `<figure class="example" id="${example.id}" data-view="page"${focus ? ` data-focus="${focus}"` : ''}${attributes}>${caption}<div class="frame">` +
+		'<div class="tools"><div class="tabs" role="group" aria-label="View"><button type="button" data-view="page" aria-pressed="true">Page</button><button type="button" data-view="code" aria-pressed="false">Code</button></div>' +
+		'<span class="state" role="status"></span>' +
+		'<button type="button" data-action="reset" hidden>Reset</button><button type="button" class="only-code" data-action="copy">Copy</button>' +
+		'<button type="button" class="only-page enlarge" data-action="enlarge">Enlarge</button><button type="button" class="only-page main" data-action="download">Download<span class="wide-only"> PDF</span></button></div>' +
+		`<div class="panes"><div class="source"><div class="scroll"><pre><code>${globalThis.highlightCode(example.code, focus)}</code></pre></div></div>` +
+		`<div class="paper"><div class="sheets">${sheets}</div>` +
+		`<div class="pager"${count > 1 ? '' : ' hidden'}><button type="button" class="plain" data-action="previous" aria-label="Previous page" disabled>${icons.previous}</button><span class="pages">Page 1 of ${count}</span><button type="button" class="plain" data-action="next" aria-label="Next page">${icons.next}</button></div></div></div></div></figure>`;
+};
 
 const dataUrl = (type, data) => `data:${type};base64,${Buffer.from(data).toString('base64')}`;
+const picture = (example, i, alt, base, lazy) => {
+	const sheet = example.pages[i];
+	return `<img src="${single ? dataUrl('image/svg+xml', sheet.svg) : `${base}img/${example.id}-${i + 1}.svg`}" width="${Math.round(sheet.width)}" height="${Math.round(sheet.height)}" alt="${escape(alt)}"${lazy ? ' loading="lazy"' : ''}>`;
+};
 const pictures = (example, alt, base, lazy) => example.pages.map((sheet, i) =>
-	`<img src="${single ? dataUrl('image/svg+xml', sheet.svg) : `${base}img/${example.id}-${i + 1}.svg`}" width="${Math.round(sheet.width)}" height="${Math.round(sheet.height)}" ` +
-	`alt="${escape(example.pages.length > 1 ? `${alt} Page ${i + 1}.` : alt)}"${lazy ? ' loading="lazy"' : ''}>`).join('');
+	picture(example, i, example.pages.length > 1 ? `${alt} Page ${i + 1}.` : alt, base, lazy)).join('');
+const playgroundLink = base => single ? `${siteUrl}playground/` : `${base}playground/`;
 
 async function renderBody(page, base) {
 	let count = 0;
-	let section = 0;
 	const html = [];
-	const heading = single && page !== home ? 'h2 class="chapter"' : 'h1';
-	html.push(`<${heading} id="${single ? `page-${page.number}` : 'title'}">${page.heading}</${heading.split(' ')[0]}>`);
+	html.push(`<h1 id="${single ? `page-${page.number}` : 'title'}">${page.heading}</h1>`);
 	let isFirst = true;
 	for (const block of blocks(page)) {
+		if (block.kind === 'text' && !block.text.trim()) {
+			continue;
+		}
 		if (block.kind === 'text') {
-			html.push(markdown(block.text, base).replace(/<h2>(.+?) \{#([\w-]+)\}<\/h2>/g, (match, title, id) =>
-				`<h2 id="${anchor(page, id)}"><span class="n">${page.number}.${++section}</span>${title}</h2>`));
+			html.push(markdown(block.text, base).replace(/^<p><strong>No right/m, '<p class="advice"><strong>No right').replace(/<h2>(.+?) \{#([\w-]+)\}<\/h2>/g, (match, title, id) =>
+				`<h2 id="${anchor(page, id)}">${title}</h2>`));
 			if (isFirst && page.references.length) {
-				html.push(`<p class="reference">Reference in the official pdfmake documentation: ${page.references.map(item => `<a href="${item.url}">${item.name}</a>`).join(', ')}.</p>`);
+				const [intro, ...rest] = html.pop().split(/(?=<h2 )/);
+				html.push(`${intro}<p class="reference">Official reference: ${page.references.map(item => `<a href="${item.url}">${item.name}</a>`).join(', ')}.</p>\n${rest.join('')}`);
 			}
 			isFirst = false;
 			continue;
 		}
-		const caption = `<figcaption><span class="number">Figure ${page.number}.${++count}</span> ${inline(block.caption, base)}</figcaption>`;
+		const caption = `<figcaption>${inline(block.caption || '', base)}</figcaption>`;
+		count++;
+		const rows = () => block.lines.map(line => line.split(' | ').map(cell => cell.trim()));
+		const link = href => {
+			const target = findPage(href);
+			return pageLink(target.page, base, target.fragment);
+		};
+		if (block.kind === 'features') {
+			html.push(`<ul class="features">${rows().map(([name, href, code]) => `<li><a href="${link(href)}">${name}</a><code>${escape(code)}</code></li>`).join('')}</ul>`);
+			continue;
+		}
+		if (block.kind === 'gallery') {
+			const items = await Promise.all(rows().map(async ([id, name, href]) => {
+				const example = await getExample(id);
+				return `<li><a href="${link(href)}">${picture(example, 0, '', base, true)}<span>${name}</span></a></li>`;
+			}));
+			html.push(`<ul class="gallery">${items.join('')}</ul>`);
+			continue;
+		}
+		if (block.kind === 'hero') {
+			const heading = html.pop();
+			const figure = await orderFigure(block.lines[0].split('|').map(token => token.trim()), block.alt, 'hero');
+			html.push(`<div class="hero"><div>${heading}<p>${block.lead}</p><p class="actions"><a class="action" href="${playgroundLink(base)}">Open the playground</a>` +
+				`<span class="install"><code>npm install pdfmake-rtl</code></span></p></div><figure class="order">${figure}${caption}</figure></div>`);
+			continue;
+		}
 		if (block.kind === 'order') {
 			html.push(`<figure class="order" id="order">${await orderFigure(block.lines[0].split('|').map(token => token.trim()), block.alt)}${caption}</figure>`);
 			continue;
 		}
 		const example = await getExample(block.id);
 		page.examples.push({ example, block });
-		html.push(exampleFigure(example, caption, pictures(example, block.alt, base, count > 1)));
+		html.push(exampleFigure(example, caption, pictures(example, block.alt, base, count > 1), { focus: block.focus }));
 	}
 	return html.join('\n');
 }
 
 function navigation(current, base) {
-	const list = pages.map(page => {
-		const isCurrent = !single && page === current;
-		const inner = isCurrent && page.sections.length ? `<ol>${page.sections.map(s => `<li><a href="#${s.id}"><span>${s.number}</span><span>${s.title}</span></a></li>`).join('')}</ol>` : '';
-		return `<li><a href="${isCurrent ? '#top' : pageLink(page, base)}"${isCurrent ? ' aria-current="page"' : ''}><span>${page.number}</span><span>${page.nav}</span></a>${inner}</li>`;
-	});
-	if (!single) {
-		const isCurrent = current.slug === 'playground';
-		list.push(`<li><a href="${isCurrent ? '#top' : `${base}playground/`}"${isCurrent ? ' aria-current="page"' : ''}><span></span><span>Playground</span></a></li>`);
-	}
-	return `<ol>${list.join('')}</ol>`;
+	const entry = page => {
+		const isCurrent = page === current;
+		const hasSections = (isCurrent || (single && shown.includes(page))) && page.sections.length;
+		const sections = hasSections ? `<ul>${page.sections.map(s => `<li><a href="#${anchor(page, s.id)}">${s.title}</a></li>`).join('')}</ul>` : '';
+		return `<li><a href="${isCurrent && !single ? '#top' : pageLink(page, base)}"${isCurrent ? ' aria-current="page"' : ''}>${page.nav}</a>${sections}</li>`;
+	};
+	const groups = Map.groupBy(pages, page => page.group);
+	return `<div class="pages">${Array.from(groups, ([name, items]) => `<p>${name}</p><ul>${items.map(entry).join('')}` +
+		(name === 'Start' ? `<li><a href="${current.slug === 'playground' ? '#top' : playgroundLink(base)}"${current.slug === 'playground' ? ' aria-current="page"' : ''}>Playground</a></li>` : '') + '</ul>').join('')}</div>`;
 }
-
-const pageUrl = page => `${siteUrl}${page.slug ? `${page.slug}/` : ''}`;
 
 function structuredData(page) {
 	const author = { '@type': 'Person', name: 'Aysser Jbili', url: 'https://github.com/aysnet1' };
@@ -238,6 +285,24 @@ function structuredData(page) {
 	];
 	return `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })}</script>`;
 }
+
+const shell = (page, { body, base, around = '' }) => `<header class="top">
+<button type="button" class="plain menu-button" aria-label="Contents" aria-expanded="false">${icons.menu}</button>
+<a class="name" href="${page === home && !single ? '#top' : pageLink(home, base)}"><img src="${single ? dataUrl('image/svg+xml', read('assets/favicon.svg')) : `${base}favicon.svg`}" alt="" width="28" height="28">pdfmake-rtl <span class="version">${version}</span></a>
+<a class="wide" href="${playgroundLink(base)}">Playground</a> <a class="wide" href="https://www.npmjs.com/package/pdfmake-rtl">npm</a>
+<a class="wide plain" href="https://github.com/aysnet1/pdfmake-rtl" aria-label="GitHub">${icons.github}</a>
+<button type="button" class="plain theme-button" aria-label="Dark colours" aria-pressed="false">${icons.theme}</button>
+</header>
+<div class="shell">
+<nav class="contents" aria-label="Contents">
+<div class="search"><input type="search" placeholder="Search" aria-label="Search the documentation" autocomplete="off"><ul class="results" aria-live="polite"></ul></div>
+${navigation(page, base)}
+</nav>
+<main id="content">
+${body}
+${around && `<footer>${around}</footer>`}
+</main>
+</div>`;
 
 function layout(page, { body, base, head, scripts, around = '' }) {
 	return `<!doctype html>
@@ -258,21 +323,14 @@ function layout(page, { body, base, head, scripts, around = '' }) {
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="An Arabic sentence with a sum and the word Node.js, printed in the right order">
 <meta name="twitter:card" content="summary_large_image">
-<script>document.documentElement.className = 'js'</script>
+<meta name="color-scheme" content="light dark">
+<script>(r => { r.className = 'js'; let t; try { t = localStorage.getItem('theme'); } catch {} r.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); })(document.documentElement)</script>
 ${head}
 ${page.nav && structuredData(page)}
 </head>
 <body>
 <a class="skip" href="#content">Skip to the text</a>
-<div class="side">
-<div class="bar"><a class="name" href="${page === home || single ? '#top' : base}">pdfmake-rtl</a><button type="button" class="menu-button" aria-expanded="false" aria-controls="contents">Contents</button></div>
-<nav class="contents" id="contents" aria-label="Contents">${navigation(page, base)}
-<p class="links"><a href="https://github.com/aysnet1/pdfmake-rtl">GitHub</a> <a href="https://www.npmjs.com/package/pdfmake-rtl">npm</a> <span>${version}</span></p></nav>
-</div>
-<main id="content">
-${body}
-${around && `<footer>${around}</footer>`}
-</main>
+${shell(page, { body, base, around })}
 ${scripts}
 </body>
 </html>
@@ -289,10 +347,16 @@ function toMarkdown(page) {
 		if (block.kind === 'text') {
 			return absolute(block.text.replace(/^(## .+?) \{#[\w-]+\}$/gm, '$1')).trim();
 		}
+		if (block.kind === 'gallery') {
+			return '';
+		}
+		if (block.kind === 'features') {
+			return block.lines.map(line => line.split(' | ')).map(([name, href, code]) => `- ${absolute(`[${name}](${href})`)}: \`${code}\``).join('\n');
+		}
 		const caption = absolute(block.caption.replace(/<\/?b[^>]*>/g, ''));
-		if (block.kind === 'order') {
+		if (block.kind === 'order' || block.kind === 'hero') {
 			const tokens = block.lines[0].split('|').map(token => token.trim());
-			return `The sentence \`${tokens.join(' ')}\` is typed in reading order and printed from right to left. The sum and \`Node.js\` keep their own order from left to right.`;
+			return `${block.lead ? `${block.lead}\n\n` : ''}The sentence \`${tokens.join(' ')}\` is typed in reading order and printed from right to left. The sum and \`Node.js\` keep their own order from left to right.`;
 		}
 		return `${caption}\n\n\`\`\`js\n${read('examples', `${block.id}.js`).trimEnd()}\n\`\`\`\n\nResult: ${block.alt}`;
 	}).filter(Boolean).join('\n\n');
@@ -302,11 +366,24 @@ function toMarkdown(page) {
 
 const clientCode = () => ['highlight', 'preview', 'site'].map(name => read('assets', `${name}.js`)).join('\n');
 
+/* What the search looks through: one entry for each section */
+function searchIndex(base) {
+	const words = text => Array.from(new Set(text.replace(/"(?:[^"\\]|\\.)*"/g, ' ').match(/[A-Za-z][\w-]{2,}/g) || [])).join(' ');
+	return JSON.stringify(pages.flatMap(page => {
+		const [intro, ...parts] = page.body.split(/^## /m);
+		const entry = (title, text, fragment) => {
+			const examples = Array.from(text.matchAll(/^::: example ([\w-]+)/gm), match => read('examples', `${match[1]}.js`)).join('\n');
+			return [title, page.nav, pageLink(page, base, fragment), words(`${text}\n${examples}`)];
+		};
+		return [entry(page.nav, intro), ...parts.map((part, i) => entry(page.sections[i].title, part, page.sections[i].id))];
+	}));
+}
+
 /* One file with all pages, to look at the site without a server */
 async function buildSingle() {
 	const body = [];
-	for (const page of pages) {
-		body.push(await renderBody(page, ''));
+	for (const page of shown) {
+		body.push(`<article${page === home ? '' : ' hidden'}>${await renderBody(page, '')}</article>`);
 	}
 	const css = read('assets/site.css').replace(/url\("(fonts\/[^"]+)"\)/g, (match, file) => `url("${dataUrl('font/woff2', fs.readFileSync(path.join(here, 'assets', file)))}")`);
 	const script = name => `<script type="text/plain" id="file:${name}">${fs.readFileSync(path.join(project, 'build', name), 'utf8').replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--')}</script>`;
@@ -314,6 +391,7 @@ async function buildSingle() {
 	const scripts = [
 		...['pdfmake.min.js', 'extensions/markdown.js', 'extensions/html.js', 'extensions/latex.js'].map(script),
 		binary('Cairo-Regular.ttf', normal), binary('Cairo-Bold.ttf', bold), binary('tiles.png', fs.readFileSync(path.join(here, 'assets/tiles.png'))),
+		`<script type="text/plain" id="file:search.json">${searchIndex('')}</script>`,
 		`<script>${clientCode()}</script>`
 	].join('\n');
 	write('pdfmake-rtl-docs.html', layout(home, { body: body.join('\n'), base: '', head: `<style>${css}</style>`, scripts }));
@@ -328,7 +406,7 @@ async function buildSite() {
 	write('site.js', js);
 	write('site.css', css);
 	const tag = data => createHash('sha256').update(data).digest('hex').slice(0, 8);
-	const head = (base, extra = '') => `<link rel="preload" href="${base}fonts/stix-two-text-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+	const head = (base, extra = '') => `<link rel="preload" href="${base}fonts/readex-pro-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${base}site.css?${tag(css)}">
 <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">${extra}`;
 	const scripts = base => `<script src="${base}site.js?${tag(js)}" defer></script>`;
@@ -353,7 +431,7 @@ async function buildSite() {
 	write('playground/index.html', layout(playground, {
 		base: '../', head: head('../'), scripts: scripts('../'),
 		body: `<h1>Playground</h1>\n<p>The PDF is created in this page. Nothing is uploaded.</p>\n<p class="choose"><label for="example">Example</label> <select id="example">${groups.replace(`value="${first.example.id}"`, `value="${first.example.id}" selected`)}</select></p>\n` +
-			exampleFigure(first.example, '', pictures(first.example, first.block.alt, '../'), ' data-playground')
+			exampleFigure(first.example, '', pictures(first.example, first.block.alt, '../'), { attributes: ' data-playground' })
 	}));
 	const moved = target => `<!doctype html><html lang="en"><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="${siteUrl}${target}"><meta http-equiv="refresh" content="0; url=${target || './'}"><p><a href="${target || './'}">This page has moved</a></p></html>\n`;
 	write('playground.html', moved('playground/')); // address of the previous site
@@ -377,6 +455,7 @@ async function buildSite() {
 	for (const name of ['markdown.js', 'html.js', 'latex.js', 'THIRD-PARTY-LICENSES.md']) {
 		copy(`build/extensions/${name}`, `lib/extensions/${name}`);
 	}
+	write('search.json', searchIndex(''));
 	write('.nojekyll', '');
 
 	const addresses = [...pages.map(pageUrl), `${siteUrl}playground/`];

@@ -1,6 +1,7 @@
 ---
 slug: server-security
 number: 16
+group: Help
 nav: Content from users
 title: Create PDF files on a server from user content
 heading: Content from users

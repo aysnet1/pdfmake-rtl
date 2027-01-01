@@ -1,6 +1,7 @@
 ---
 slug: arabic-rtl-text
 number: 2
+group: Write
 nav: Right-to-left text
 title: Arabic and right-to-left text in PDF with JavaScript
 heading: Arabic and right-to-left text

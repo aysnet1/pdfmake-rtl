@@ -1,6 +1,7 @@
 ---
 slug: latex-formulas-pdf
 number: 10
+group: Convert
 nav: LaTeX formulas
 title: LaTeX formulas in a PDF with JavaScript
 heading: LaTeX formulas

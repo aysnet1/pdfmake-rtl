@@ -307,13 +307,8 @@
 		});
 	}
 
-	/** Page and font of the examples which do not define their own */
-	const withDefaults = doc => ({
-		pageSize: { width: 320, height: 'auto' },
-		pageMargins: 20,
-		...doc,
-		defaultStyle: { font: 'Cairo', ...doc.defaultStyle }
-	});
+	/** Only Cairo is loaded here, so it is used for Latin text too. Everything else is as in a program: A4, margins of 40 */
+	const withDefaults = doc => ({ ...doc, defaultStyle: { font: 'Cairo', ...doc.defaultStyle } });
 
 	/** Files of the library which the code of an example needs, besides pdfmake.min.js and Cairo */
 	const neededFiles = code => [
@@ -329,8 +324,5 @@
 		return pdfMake.createPdf(withDefaults(doc), { bufferPages: true });
 	};
 
-	/** One small page, which stays in view while the code below it is edited */
-	const isShort = pages => pages.length === 1 && pages[0].height < pages[0].width * 0.8;
-
-	root.PdfPreview = { draw, neededFiles, createDocument, isShort };
+	root.PdfPreview = { draw, neededFiles, createDocument };
 })(typeof globalThis === 'object' ? globalThis : self);

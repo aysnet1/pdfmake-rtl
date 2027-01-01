@@ -1,11 +1,24 @@
-const body = [["الاسم", "القسم"], ["أحمد", "خامسة أ"], ["سارة", "خامسة ب"]];
-const show = layout => ({
-  stack: [
-    { text: layout, alignment: "left", color: "#55606c", margin: [0, 8, 0, 2] },
-    { layout, table: { headerRows: 1, widths: ["*", "*"], body: body.map(row => [...row]) } }
-  ]
-});
+const body = [
+  ["المدينة", "المسافة", "مدة السفر"],
+  ["بنزرت", "66 كم", "1:05"],
+  ["سوسة", "143 كم", "1:45"],
+  ["صفاقس", "270 كم", "3:00"]
+];
+const show = layout => [
+  { text: layout, alignment: "left", bold: true, margin: [0, 22, 0, 6] },
+  {
+    layout,
+    table: { headerRows: 1, widths: ["*", "*", "*"], body: body.map(row => [...row]) }
+  }
+];
 
 const doc = {
-  content: ["noBorders", "headerLineOnly", "lightHorizontalLines"].map(show)
+  content: [
+    { text: "المسافات من تونس العاصمة", fontSize: 26, bold: true },
+    show("default"),
+    show("noBorders"),
+    show("headerLineOnly"),
+    show("lightHorizontalLines")
+  ],
+  defaultStyle: { fontSize: 14 }
 };

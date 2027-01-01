@@ -1,6 +1,7 @@
 ---
 slug: arabic-fonts-pdf
 number: 11
+group: Fonts and languages
 nav: Fonts
 title: Add an Arabic font to a PDF in JavaScript
 heading: Fonts

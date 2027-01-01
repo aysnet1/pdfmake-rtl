@@ -1,6 +1,7 @@
 ---
 slug: text-styles
 number: 3
+group: Write
 nav: Text and styles
 title: Style Arabic text in a PDF with JavaScript
 heading: Text and styles

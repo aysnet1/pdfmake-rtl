@@ -1,6 +1,7 @@
 ---
 slug: react-vue-angular
 number: 14
+group: Use it with
 nav: React, Vue and Angular
 title: Arabic PDF in React, Next.js, Vue and Angular
 heading: React, Vue and Angular

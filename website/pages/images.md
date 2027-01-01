@@ -1,6 +1,7 @@
 ---
 slug: images-svg-qr
 number: 8
+group: Write
 nav: Images, SVG and QR codes
 title: Images, SVG and QR codes in a PDF with JavaScript
 heading: Images, SVG and QR codes

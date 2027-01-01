@@ -1,6 +1,7 @@
 ---
 slug: lists
 number: 5
+group: Write
 nav: Lists
 title: Arabic numbered lists and bullets in a PDF
 heading: Lists
