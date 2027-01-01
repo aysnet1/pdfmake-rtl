@@ -37,10 +37,10 @@ pdfmake.createPdf({
 ## Browser
 
 ```html
-<script src="https://unpkg.com/pdfmake-rtl/build/pdfmake.min.js"></script>
-<script src="https://unpkg.com/pdfmake-rtl/build/fonts/Cairo.js"></script>
-<script src="https://unpkg.com/pdfmake-rtl/build/extensions/markdown.js"></script>
-<script src="https://unpkg.com/pdfmake-rtl/build/extensions/latex.js"></script>
+<script src="https://unpkg.com/pdfmake-rtl@3/build/pdfmake.min.js"></script>
+<script src="https://unpkg.com/pdfmake-rtl@3/build/fonts/Cairo.js"></script>
+<script src="https://unpkg.com/pdfmake-rtl@3/build/extensions/markdown.js"></script>
+<script src="https://unpkg.com/pdfmake-rtl@3/build/extensions/latex.js"></script>
 
 <script>
 	pdfMake.use(pdfMakeMarkdown());
