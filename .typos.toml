@@ -20,3 +20,6 @@ extend-ignore-re = [
 	"pn",
 	"Nd" # Unicode category of digits
 ]
+
+[default.extend-words]
+ontext = "ontext" # callback of htmlparser2
