@@ -28932,6 +28932,13 @@ function reverseTableColumns(table) {
 
 
 
+
+// optional content types and files of the package which add them
+const EXTENSIONS = {
+  markdown: 'markdown',
+  html: 'html',
+  latex: 'latex'
+};
 const convertValueToString = value => {
   if (isString(value)) {
     return value.replace(/\t/g, '    '); // expand tab as spaces
@@ -28984,6 +28991,18 @@ class DocPreprocessor {
     this.processedNodes = new Set();
     this.documentRTL = rtl;
     this.rtl = rtl;
+    this.contentTypes = {};
+    this.contentTypeTools = {};
+    this.lastContentId = 0;
+  }
+
+  /**
+   * @param {object} contentTypes names of properties and functions which convert their value to a node
+   * @param {object} tools functions of the library available for the conversion
+   */
+  registerContentTypes(contentTypes, tools = {}) {
+    this.contentTypes = contentTypes;
+    this.contentTypeTools = tools;
   }
   preprocessDocument(docStructure) {
     this.parentNode = null;
@@ -29017,6 +29036,7 @@ class DocPreprocessor {
       // cast value in text property
       node.text = convertValueToString(node.text);
     }
+    node = this.convertContentType(node);
     if (this.processedNodes.has(node)) {
       // the same object is used more times in the document
       node = cloneNode(node);
@@ -29029,6 +29049,29 @@ class DocPreprocessor {
     node = this.preprocessNodeByType(node, isSectionAllowed);
     this.rtl = parentRTL;
     return node;
+  }
+
+  /**
+   * Replaces node of an extension, for example { markdown: '# Title', margin: 10 }, with nodes of the library
+   *
+   * @param {object} node
+   * @returns {object}
+   */
+  convertContentType(node) {
+    const type = Object.keys(this.contentTypes).find(name => Object.prototype.hasOwnProperty.call(node, name));
+    if (type === undefined) {
+      return node;
+    }
+    const {
+      [type]: value,
+      ...properties
+    } = node;
+    return this.contentTypes[type](value, properties, {
+      ...this.contentTypeTools,
+      contentTypes: this.contentTypes,
+      createId: () => `_content${++this.lastContentId}`,
+      isInline: this.parentNode !== null // part of a text
+    });
   }
   preprocessNodeByType(node, isSectionAllowed) {
     if (node.section) {
@@ -29063,6 +29106,10 @@ class DocPreprocessor {
     } else if (node.pageReference || node.textReference) {
       return this.preprocessText(node);
     } else {
+      const extension = Object.keys(EXTENSIONS).find(name => node[name] !== undefined);
+      if (extension) {
+        throw new Error(`Content '${extension}' needs an extension: pdfmake.use(require('pdfmake-rtl/${EXTENSIONS[extension]}')())`);
+      }
       throw new Error(`Unrecognized document structure: ${stringifyNode(node)}`);
     }
   }
@@ -29446,6 +29493,7 @@ class StyleContextStack {
 
 
 
+const OBJECT_REPLACEMENT_CHARACTER = '\uFFFC';
 
 /**
  * @param {string} text
@@ -29558,7 +29606,8 @@ class TextBreaker {
         if (item._textRef && item._textRef._textNodeRef.text) {
           item.text = item._textRef._textNodeRef.text;
         }
-        text = item.text;
+        // SVG in the text behaves like one character
+        text = item.svg ? OBJECT_REPLACEMENT_CHARACTER : item.text;
         style = src_StyleContextStack.copyStyle(item);
       }
       text = text === undefined || text === null ? '' : String(text);
@@ -31182,7 +31231,551 @@ function getVisualParts(text, font = null, direction = null) {
     font: font
   }, level));
 }
+// EXTERNAL MODULE: ./node_modules/sax/lib/sax.js
+var sax = __webpack_require__(3812);
+;// ./node_modules/xmldoc/dist/index.js
+function dist_defineProperty(r, t, o) { return (t = dist_toPropertyKey(t)) in r ? Object.defineProperty(r, t, { value: o, enumerable: !0, configurable: !0, writable: !0 }) : r[t] = o, r; }
+function dist_toPropertyKey(r) { var o = dist_toPrimitive(r, "string"); return "symbol" == typeof o ? o : o + ""; }
+function dist_toPrimitive(t, e) { if ("object" != typeof t && "function" != typeof t || !t) return t; for (var i, o, r = dist_toPrimitive.call, n = "undefined" != typeof Symbol && null != (i = t[Symbol.toPrimitive]), f = n ? 1 : 2; f--;) if ((n || "function" == typeof (i = "string" === e == !f ? t.valueOf : t.toString)) && ("object" != typeof (o = n ? r.call(i, t, e || "default") : r.call(i, t)) && "function" != typeof o || !o)) return o; throw new TypeError(n ? "@@toPrimitive must return a primitive value." : "Cannot convert object to primitive value"); }
+
+/**
+ * Represents a text node in an XML document
+ */
+class XmlTextNode {
+  /**
+   * Creates a new text node
+   * @param text The text content
+   */
+  constructor(text) {
+    dist_defineProperty(this, "text", void 0);
+    dist_defineProperty(this, "type", "text");
+    this.text = text;
+  }
+  /**
+   * Converts the text node to a string
+   * @param options Formatting options
+   * @returns String representation of the text node
+   */
+  toString(options) {
+    return formatText(dist_escapeXML(this.text), options);
+  }
+  /**
+   * Converts the text node to a string with indentation
+   * @param indent The indentation to use
+   * @param options Formatting options
+   * @returns String representation of the text node with indentation
+   */
+  toStringWithIndent(indent, options) {
+    return indent + this.toString(options);
+  }
+}
+/**
+ * Represents a CDATA node in an XML document
+ */
+class XmlCDataNode {
+  /**
+   * Creates a new CDATA node
+   * @param cdata The CDATA content
+   */
+  constructor(cdata) {
+    dist_defineProperty(this, "cdata", void 0);
+    dist_defineProperty(this, "type", "cdata");
+    this.cdata = cdata;
+  }
+  /**
+   * Converts the CDATA node to a string
+   * @param options Formatting options
+   * @returns String representation of the CDATA node
+   */
+  toString(options) {
+    return `<![CDATA[${formatText(this.cdata, options)}]]>`;
+  }
+  /**
+   * Converts the CDATA node to a string with indentation
+   * @param indent The indentation to use
+   * @param options Formatting options
+   * @returns String representation of the CDATA node with indentation
+   */
+  toStringWithIndent(indent, options) {
+    return indent + this.toString(options);
+  }
+}
+/**
+ * Represents a comment node in an XML document
+ */
+class XmlCommentNode {
+  /**
+   * Creates a new comment node
+   * @param comment The comment content
+   */
+  constructor(comment) {
+    dist_defineProperty(this, "comment", void 0);
+    dist_defineProperty(this, "type", "comment");
+    this.comment = comment;
+  }
+  /**
+   * Converts the comment node to a string
+   * @param options Formatting options
+   * @returns String representation of the comment node
+   */
+  toString(options) {
+    return `<!--${formatText(dist_escapeXML(this.comment), options)}-->`;
+  }
+  /**
+   * Converts the comment node to a string with indentation
+   * @param indent The indentation to use
+   * @param options Formatting options
+   * @returns String representation of the comment node with indentation
+   */
+  toStringWithIndent(indent, options) {
+    return indent + this.toString(options);
+  }
+}
+/**
+ * Represents an XML element node with children
+ */
+class XmlElement {
+  /**
+   * Creates a new XML element
+   * @param tag The tag name and attributes
+   * @param parser Optional SAX parser instance with position information
+   */
+  constructor(tag, parser) {
+    dist_defineProperty(this, "type", "element");
+    /** The node name, like "tat" for <tat> */
+    dist_defineProperty(this, "name", void 0);
+    /** An object containing attributes, like bookNode.attr.title for <book title="..."> */
+    dist_defineProperty(this, "attr", void 0);
+    /** The string value of the node, like "world" for <hello>world</hello> */
+    dist_defineProperty(this, "val", void 0);
+    /** Array of child nodes */
+    dist_defineProperty(this, "children", void 0);
+    /** The first child node, or null if no children */
+    dist_defineProperty(this, "firstChild", void 0);
+    /** The last child node, or null if no children */
+    dist_defineProperty(this, "lastChild", void 0);
+    /** Line number of the element in the original XML */
+    dist_defineProperty(this, "line", void 0);
+    /** Column number of the element in the original XML */
+    dist_defineProperty(this, "column", void 0);
+    /** Character position of the element in the original XML */
+    dist_defineProperty(this, "position", void 0);
+    /** Character position of the start tag in the original XML */
+    dist_defineProperty(this, "startTagPosition", void 0);
+    // If you didn't hand us a parser (common case) see if we can grab one
+    // from the current execution stack.
+    if (!parser && delegates.length) {
+      var delegate = delegates[delegates.length - 1];
+      if ("parser" in delegate) {
+        parser = delegate.parser;
+      }
+    }
+    this.name = tag.name;
+    this.attr = tag.attributes;
+    this.val = "";
+    this.children = [];
+    this.firstChild = null;
+    this.lastChild = null;
+    // Assign parse information
+    this.line = parser ? parser.line : null;
+    this.column = parser ? parser.column : null;
+    this.position = parser ? parser.position : null;
+    this.startTagPosition = parser ? parser.startTagPosition : null;
+  }
+  /**
+   * Adds a child node to this element
+   * @param child The child node to add
+   */
+  _addChild(child) {
+    // add to our children array
+    this.children.push(child);
+    // update first/last pointers
+    if (!this.firstChild) this.firstChild = child;
+    this.lastChild = child;
+  }
+  _opentag(tag) {
+    const child = new XmlElement(tag);
+    this._addChild(child);
+    delegates.unshift(child);
+  }
+  _closetag() {
+    delegates.shift();
+  }
+  _text(text) {
+    this.val += text;
+    this._addChild(new XmlTextNode(text));
+  }
+  _cdata(cdata) {
+    this.val += cdata;
+    this._addChild(new XmlCDataNode(cdata));
+  }
+  _comment(comment) {
+    this._addChild(new XmlCommentNode(comment));
+  }
+  _error(err) {
+    throw err;
+  }
+  /**
+   * Iterates through each child element of this node
+   * @param iterator Function to call for each child element
+   * @param context Optional context to use for the iterator function
+   */
+  eachChild(iterator, context) {
+    for (let i = 0, l = this.children.length; i < l; i++) {
+      const child = this.children[i];
+      if (child.type === "element") {
+        if (iterator.call(context, child, i, this.children) === false) return;
+      }
+    }
+  }
+  /**
+   * Finds the first child element with the given name
+   * @param name The name of the child element to find
+   * @returns The first matching child element, or undefined if not found
+   */
+  childNamed(name) {
+    for (let i = 0, l = this.children.length; i < l; i++) {
+      const child = this.children[i];
+      if (child.type === "element" && child.name === name) {
+        return child;
+      }
+    }
+    return undefined;
+  }
+  /**
+   * Finds all child elements with the given name
+   * @param name The name of the child elements to find
+   * @returns Array of matching child elements
+   */
+  childrenNamed(name) {
+    const matches = [];
+    for (let i = 0, l = this.children.length; i < l; i++) {
+      const child = this.children[i];
+      if (child.type === "element" && child.name === name) {
+        matches.push(child);
+      }
+    }
+    return matches;
+  }
+  /**
+   * Finds the first child element with the given attribute
+   * @param name The name of the attribute to find
+   * @param value Optional value the attribute should have
+   * @returns The first matching child element, or undefined if not found
+   */
+  childWithAttribute(name, value) {
+    for (let i = 0, l = this.children.length; i < l; i++) {
+      const child = this.children[i];
+      if (child.type === "element" && (value !== undefined && child.attr[name] === value || value === undefined && child.attr[name])) {
+        return child;
+      }
+    }
+    return undefined;
+  }
+  /**
+   * Finds all descendant elements with the given name, searching recursively
+   * @param name The name of the descendant elements to find
+   * @returns Array of matching descendant elements
+   */
+  descendantsNamed(name) {
+    const matches = [];
+    for (let i = 0, l = this.children.length; i < l; i++) {
+      const child = this.children[i];
+      if (child.type === "element") {
+        const element = child;
+        if (element.name === name) matches.push(element);
+        matches.push(...element.descendantsNamed(name));
+      }
+    }
+    return matches;
+  }
+  /**
+   * Finds a descendant element using a dot-notation path
+   * @param path The path to the descendant, e.g. "author.name"
+   * @returns The matching descendant element, or undefined if not found
+   * @example
+   * // For XML: <book><author><name>John</name></author></book>
+   * bookNode.descendantWithPath("author.name") // returns the <name> element
+   */
+  descendantWithPath(path) {
+    let descendant = this;
+    const components = path.split(".");
+    for (let i = 0, l = components.length; i < l; i++) {
+      if (descendant && descendant.type === "element") {
+        descendant = descendant.childNamed(components[i]);
+      } else {
+        return undefined;
+      }
+    }
+    return descendant;
+  }
+  /**
+   * Gets the value of a descendant element or attribute using a path
+   * @param path The path to the descendant or attribute, e.g. "author.name" or "author.name@id"
+   * @returns The value of the descendant or attribute, or undefined if not found
+   * @example
+   * // For XML: <book><author><name id="1">John</name></author></book>
+   * bookNode.valueWithPath("author.name")    // returns "John"
+   * bookNode.valueWithPath("author.name@id") // returns "1"
+   */
+  valueWithPath(path) {
+    const components = path.split("@");
+    const descendant = this.descendantWithPath(components[0]);
+    if (descendant) {
+      return components.length > 1 ? descendant.attr[components[1]] : descendant.val;
+    } else {
+      return undefined;
+    }
+  }
+  /**
+   * Converts the element to a string representation
+   * @param options Formatting options
+   * @returns String representation of the element
+   */
+  toString(options) {
+    return this.toStringWithIndent("", options);
+  }
+  /**
+   * Converts the element to a string with the specified indentation
+   * @param indent The indentation to use
+   * @param options Formatting options
+   * @returns String representation of the element with indentation
+   */
+  toStringWithIndent(indent, options) {
+    let s = `${indent}<${this.name}`;
+    const linebreak = options?.compressed ? "" : "\n";
+    for (const name in this.attr) {
+      if (Object.prototype.hasOwnProperty.call(this.attr, name)) {
+        s += ` ${name}="${dist_escapeXML(this.attr[name])}"`;
+      }
+    }
+    if (this.children.length === 1 && this.children[0].type !== "element") {
+      s += `>${this.children[0].toString(options)}</${this.name}>`;
+    } else if (this.children.length) {
+      s += `>${linebreak}`;
+      const childIndent = indent + (options?.compressed ? "" : "  ");
+      for (let i = 0, l = this.children.length; i < l; i++) {
+        s += `${this.children[i].toStringWithIndent(childIndent, options)}${linebreak}`;
+      }
+      s += `${indent}</${this.name}>`;
+    } else if (options?.html) {
+      const whiteList = ["area", "base", "br", "col", "embed", "frame", "hr", "img", "input", "keygen", "link", "menuitem", "meta", "param", "source", "track", "wbr"];
+      if (whiteList.includes(this.name)) {
+        s += "/>";
+      } else {
+        s += `></${this.name}>`;
+      }
+    } else {
+      s += "/>";
+    }
+    return s;
+  }
+}
+/**
+ * The main XML document class - the entry point for parsing XML
+ */
+class XmlDocument extends XmlElement {
+  /**
+   * Creates a new XML document from an XML string
+   * @param xml The XML string to parse
+   * @throws {Error} If the XML is empty or invalid
+   * @example
+   * ```ts
+   * import { XmlDocument } from 'xmldoc';
+   *
+   * const doc = new XmlDocument("<root><child>value</child></root>");
+   * console.log(doc.childNamed("child")?.val); // "value"
+   * ```
+   */
+  constructor(xml) {
+    // Initialize with a dummy tag that will be replaced
+    super({
+      name: "",
+      attributes: {}
+    });
+    /** The document's doctype declaration, if any */
+    dist_defineProperty(this, "doctype", void 0);
+    /** The SAX parser instance (available only during parsing) */
+    dist_defineProperty(this, "parser", void 0);
+    xml = xml.toString().trim();
+    if (!xml) {
+      throw new Error("No XML to parse!");
+    }
+    // Stores doctype (if defined)
+    this.doctype = "";
+    // Expose the parser to the other delegates while the parser is running
+    this.parser = sax.parser(true); // strict
+    addParserEvents(this.parser);
+    // Initialize delegates with this document
+    delegates = [this];
+    try {
+      this.parser.write(xml);
+    } finally {
+      // Remove the parser as it is no longer needed
+      delete this.parser;
+    }
+  }
+  _opentag(tag) {
+    if (this.name === "") {
+      // First tag becomes the root - we'll update our own properties
+      this.name = tag.name;
+      this.attr = tag.attributes;
+    } else {
+      // All other tags will be the root element's children
+      super._opentag(tag);
+    }
+  }
+  _text(text) {
+    // Ignore any text that appears before the root element (e.g. whitespace
+    // following an <?xml?> declaration) - there's no sensible place to put it.
+    if (this.name === "") return;
+    super._text(text);
+  }
+  _comment(comment) {
+    // Ignore any comment that appears before the root element - there's no
+    // sensible place to put it. See issue #27.
+    if (this.name === "") return;
+    super._comment(comment);
+  }
+  _doctype(doctype) {
+    this.doctype += doctype;
+  }
+}
+// Helper variables and functions
+let delegates = [];
+function addParserEvents(parser) {
+  parser.onopentag = tag => delegates[0]?._opentag(tag);
+  parser.onclosetag = () => delegates[0]?._closetag();
+  parser.ontext = text => delegates[0]?._text(text);
+  parser.oncdata = cdata => delegates[0]?._cdata(cdata);
+  parser.oncomment = comment => delegates[0]?._comment(comment);
+  parser.ondoctype = doctype => {
+    const doc = delegates[0];
+    if (doc._doctype) doc._doctype(doctype);
+  };
+  parser.onerror = err => delegates[0]?._error(err);
+}
+/**
+ * Escapes XML special characters
+ * @param value The string to escape
+ * @returns The escaped string
+ */
+function dist_escapeXML(value) {
+  return value.toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/'/g, "&apos;").replace(/"/g, "&quot;");
+}
+/**
+ * Formats text for display according to the given options
+ * @param text The text to format
+ * @param options Formatting options
+ * @returns The formatted text
+ */
+function formatText(text, options) {
+  let finalText = text;
+  if (options?.trimmed && text.length > 25) {
+    finalText = finalText.substring(0, 25).trim() + "…";
+  }
+  if (!options?.preserveWhitespace) {
+    finalText = finalText.trim();
+  }
+  return finalText;
+}
+// Export main classes
+/* harmony default export */ const dist = ((/* unused pure expression or super */ null && (XmlDocument)));
+;// ./src/SVGMeasure.js
+
+
+
+/**
+ * Strip unit postfix, parse number, but return undefined instead of NaN for bad input
+ *
+ * @param {string} textVal
+ * @returns {?number}
+ */
+const stripUnits = textVal => {
+  let n = parseFloat(textVal);
+  if (typeof n !== 'number' || isNaN(n)) {
+    return undefined;
+  }
+  return n;
+};
+
+/**
+ * Make sure it's valid XML and the root tag is <svg/>, returns xmldoc DOM
+ *
+ * @param {string} svgString
+ * @returns {object}
+ */
+const parseSVG = svgString => {
+  let doc;
+  try {
+    doc = new XmlDocument(svgString);
+  } catch (error) {
+    throw new Error('Invalid svg document (' + error + ')', {
+      cause: error
+    });
+  }
+  if (doc.name !== "svg") {
+    throw new Error('Invalid svg document (expected <svg>)');
+  }
+  return doc;
+};
+class SVGMeasure {
+  constructor() {}
+  measureSVG(svg) {
+    let width, height, viewBox;
+    if (isString(svg)) {
+      let doc = parseSVG(svg);
+      width = doc.attr.width;
+      height = doc.attr.height;
+      viewBox = doc.attr.viewBox;
+    } else if (typeof SVGElement !== 'undefined' && svg instanceof SVGElement && typeof getComputedStyle === 'function') {
+      width = svg.getAttribute("width");
+      height = svg.getAttribute("height");
+      viewBox = svg.getAttribute("viewBox");
+    } else {
+      throw new Error('Invalid SVG document');
+    }
+    let docWidth = stripUnits(width);
+    let docHeight = stripUnits(height);
+    if ((docWidth === undefined || docHeight === undefined) && typeof viewBox === 'string') {
+      let viewBoxParts = viewBox.split(/[,\s]+/);
+      if (viewBoxParts.length !== 4) {
+        throw new Error("Unexpected svg viewBox format, should have 4 entries but found: '" + viewBox + "'");
+      }
+      if (docWidth === undefined) {
+        docWidth = stripUnits(viewBoxParts[2]);
+      }
+      if (docHeight === undefined) {
+        docHeight = stripUnits(viewBoxParts[3]);
+      }
+    }
+    return {
+      width: docWidth,
+      height: docHeight
+    };
+  }
+  writeDimensions(svg, dimensions) {
+    if (isString(svg)) {
+      let doc = parseSVG(svg);
+      if (typeof doc.attr.viewBox !== 'string') {
+        doc.attr.viewBox = `0 0 ${stripUnits(doc.attr.width)} ${stripUnits(doc.attr.height)}`;
+      }
+      doc.attr.width = "" + dimensions.width;
+      doc.attr.height = "" + dimensions.height;
+      return doc.toString();
+    }
+    if (!svg.hasAttribute('viewBox')) {
+      svg.setAttribute('viewBox', `0 0 ${stripUnits(svg.getAttribute('width'))} ${stripUnits(svg.getAttribute('height'))}`);
+    }
+    svg.setAttribute('width', "" + dimensions.width);
+    svg.setAttribute('height', "" + dimensions.height);
+    return svg;
+  }
+}
+/* harmony default export */ const src_SVGMeasure = (SVGMeasure);
 ;// ./src/TextInlines.js
+
+
 
 
 
@@ -31196,11 +31789,13 @@ const TRAILING = /(\s)+$/g;
  */
 const flattenTextArray = array => {
   function flatten(array) {
-    return array.reduce((prev, cur) => {
-      let current = Array.isArray(cur.text) ? flatten(cur.text) : cur;
-      let more = [].concat(current).some(Array.isArray);
-      return prev.concat(more ? flatten(current) : current);
-    }, []);
+    const result = []; // filled in place, because copying it for every item is slow for long texts
+    array.forEach(item => {
+      let current = Array.isArray(item.text) ? flatten(item.text) : item;
+      let more = Array.isArray(current) && current.some(Array.isArray);
+      [].concat(more ? flatten(current) : current).forEach(part => result.push(part));
+    });
+    return result;
   }
   if (!Array.isArray(array)) {
     array = [array];
@@ -31210,6 +31805,67 @@ const flattenTextArray = array => {
 
   array = flatten(array);
   return array;
+};
+
+/**
+ * Measures SVG which is part of a text: { svg: '<svg ...>', width: 20, height: 10, descent: 3 }
+ *
+ * The bottom of the image is "descent" points below the baseline of the text. Dimensions with unit "em" are multiplied
+ * by the font size.
+ *
+ * @param {object} item
+ */
+const measureInlineSVG = item => {
+  const svgMeasure = new src_SVGMeasure();
+  const scale = item.unit === 'em' ? item.fontSize : 1;
+  const {
+    width: originalWidth,
+    height: originalHeight
+  } = svgMeasure.measureSVG(item.svg);
+  const ratio = originalWidth / originalHeight;
+  let width = isNumber(item.width) ? item.width * scale : undefined;
+  let height = isNumber(item.height) ? item.height * scale : undefined;
+  width = width ?? (height !== undefined ? height * ratio : originalWidth);
+  height = height ?? (width !== undefined ? width / ratio : originalHeight);
+  if (!isNumber(width) || !isNumber(height)) {
+    throw new Error('SVG is missing defined width and height.');
+  }
+  const descent = (isNumber(item.descent) ? item.descent : 0) * scale;
+  item._svg = {
+    width: width,
+    height: height,
+    ascent: height - descent,
+    descent: descent
+  };
+  item.svg = svgMeasure.writeDimensions(item.svg, {
+    width: width,
+    height: height
+  });
+  if (/^[\w#(),.% ]+$/.test(item.color)) {
+    item.svg = item.svg.replace(/currentColor/g, item.color);
+  }
+  item.width = width;
+  item.height = height;
+  item.naturalHeight = item.font.lineHeight(item.fontSize); // for decorations
+  item.leadingCut = item.leadingCut || 0;
+  item.trailingCut = 0;
+};
+
+/**
+ * @param {object} inline
+ * @param {number} maxWidth
+ */
+const fitInlineSVG = (inline, maxWidth) => {
+  const scale = maxWidth / inline._svg.width;
+  Object.keys(inline._svg).forEach(key => {
+    inline._svg[key] *= scale;
+  });
+  inline.svg = new src_SVGMeasure().writeDimensions(inline.svg, {
+    width: inline._svg.width,
+    height: inline._svg.height
+  });
+  inline.width = inline._svg.width;
+  inline.height = inline._svg.height;
 };
 
 /**
@@ -31311,6 +31967,11 @@ class TextInlines {
       if (item.sup || item.sub) {
         // font size reduction taken from here: https://en.wikipedia.org/wiki/Subscript_and_superscript#Desktop_publishing
         item.fontSize *= 0.58;
+      }
+      if (item.svg) {
+        item._fontName = font;
+        measureInlineSVG(item);
+        return;
       }
       let lineHeight = src_StyleContextStack.getStyleProperty(item, styleContextStack, 'lineHeight', null);
       let naturalHeight = item.font.lineHeight(item.fontSize);
@@ -35600,6 +36261,16 @@ class TableProcessor {
 }
 /* harmony default export */ const src_TableProcessor = (TableProcessor);
 ;// ./src/Line.js
+/**
+ * @param {object} inline
+ * @returns {number} height above the baseline
+ */
+const getAscender = inline => {
+  if (inline._svg) {
+    return inline._svg.ascent;
+  }
+  return inline.baseline !== undefined ? inline.baseline : inline.font.ascender / 1000 * inline.fontSize;
+};
 class Line {
   /**
    * @param {number} maxWidth Maximum width this line can have
@@ -35632,6 +36303,11 @@ class Line {
    * @returns {number}
    */
   getHeight() {
+    if (this.inlines.some(inline => inline._svg)) {
+      // text and images have a common baseline
+      const descents = this.inlines.map(inline => inline._svg ? inline._svg.descent : (inline.height || 0) - getAscender(inline));
+      return this.getAscenderHeight() + Math.max(...descents);
+    }
     let max = 0;
     this.inlines.forEach(item => {
       max = Math.max(max, item.height || 0);
@@ -35645,7 +36321,7 @@ class Line {
   getAscenderHeight() {
     let y = 0;
     this.inlines.forEach(inline => {
-      y = Math.max(y, inline.baseline !== undefined ? inline.baseline : inline.font.ascender / 1000 * inline.fontSize);
+      y = Math.max(y, getAscender(inline));
     });
     return y;
   }
@@ -35684,7 +36360,8 @@ class Line {
         let nextInline = nextInlines[i];
         inlineWidth += nextInline.width;
         inlineTrailingCut += nextInline.trailingCut || 0;
-        if (!nextInline.noNewLine) {
+        const isTooLong = this.inlineWidths + inlineWidth - this.leadingCut - inlineTrailingCut > this.maxWidth; // the rest of a long word is not needed
+        if (!nextInline.noNewLine || isTooLong) {
           break;
         }
       }
@@ -35741,12 +36418,39 @@ class LayoutBuilder {
     this.svgMeasure = svgMeasure;
     this.unbreakableOverflow = unbreakableOverflow;
     this.tableLayouts = {};
+    this.contentTypes = {};
     this.nestedLevel = 0;
     this.verticalAlignmentItemStack = [];
     this.backgroundLevel = 0;
     this.contentNodes = [];
     this.breakableBlocks = new Set();
     this.splitRowSpanGroups = new Set();
+  }
+  registerContentTypes(contentTypes) {
+    this.contentTypes = contentTypes || {};
+  }
+
+  /**
+   * Width of text for extensions, which have no access to fonts
+   *
+   * @param {string} text
+   * @param {object} style
+   * @param {?string} style.font
+   * @param {?boolean} style.bold
+   * @param {?boolean} style.italics
+   * @param {object} pdfDocument
+   * @returns {object} name of the used font and width with font size 1
+   */
+  measureText(text, {
+    font,
+    bold = false,
+    italics = false
+  }, pdfDocument) {
+    const name = font || containsArabic(text) && getArabicFont(pdfDocument, bold, italics) || 'Roboto';
+    return {
+      font: name,
+      width: pdfDocument.provideFont(name, bold, italics).widthOfString(text, 1000) / 1000
+    };
   }
   registerTableLayouts(tableLayouts) {
     this.tableLayouts = pack(this.tableLayouts, tableLayouts);
@@ -35840,6 +36544,15 @@ class LayoutBuilder {
       return false;
     }
     this.docPreprocessor = new src_DocPreprocessor(defaultStyle && defaultStyle.rtl);
+    this.docPreprocessor.registerContentTypes(this.contentTypes, {
+      defaultStyle: defaultStyle || {},
+      availableWidth: this.pageSize.width - this.pageMargins.left - this.pageMargins.right,
+      availableHeight: this.pageSize.height - this.pageMargins.top - this.pageMargins.bottom,
+      measureText: (text, style) => this.measureText(text, {
+        font: defaultStyle && defaultStyle.font,
+        ...style
+      }, pdfDocument)
+    });
     this.docMeasure = new src_DocMeasure(pdfDocument, styleDictionary, defaultStyle, this.svgMeasure, this.tableLayouts);
     function resetXYs(result) {
       result.linearNodeList.forEach(node => {
@@ -37277,6 +37990,13 @@ class LayoutBuilder {
     while (index < textNode._inlines.length && (line.hasEnoughSpaceForInline(textNode._inlines[index], textNode._inlines, index + 1) || isForceContinue)) {
       let isHardWrap = false;
       let inline = textNode._inlines[index++];
+
+      // a word with many styles can be longer than the line, and one letter or SVG cannot be divided
+      const isIndivisible = inline._svg || inline.text.length === 1;
+      if (isForceContinue && isIndivisible && !inline.noWrap && inline.width - (inline.trailingCut || 0) > line.getAvailableWidth() + 0.01) {
+        index--;
+        break;
+      }
       if (inline.isWidthPartial && inline.width <= line.getAvailableWidth()) {
         // the next line is much wider
         measureRest(inline, inline.text.length, 0);
@@ -37293,6 +38013,10 @@ class LayoutBuilder {
           textNode._inlines[--index] = newInline;
           isHardWrap = true;
         }
+      }
+      if (inline._svg && inline.width > line.maxWidth) {
+        // SVG cannot be broken into lines
+        fitInlineSVG(inline, line.maxWidth);
       }
       line.addInline(inline);
       isForceContinue = inline.noNewLine && !isHardWrap;
@@ -37369,548 +38093,6 @@ function decorateNode(node) {
   };
 }
 /* harmony default export */ const src_LayoutBuilder = (LayoutBuilder);
-// EXTERNAL MODULE: ./node_modules/sax/lib/sax.js
-var sax = __webpack_require__(3812);
-;// ./node_modules/xmldoc/dist/index.js
-function dist_defineProperty(r, t, o) { return (t = dist_toPropertyKey(t)) in r ? Object.defineProperty(r, t, { value: o, enumerable: !0, configurable: !0, writable: !0 }) : r[t] = o, r; }
-function dist_toPropertyKey(r) { var o = dist_toPrimitive(r, "string"); return "symbol" == typeof o ? o : o + ""; }
-function dist_toPrimitive(t, e) { if ("object" != typeof t && "function" != typeof t || !t) return t; for (var i, o, r = dist_toPrimitive.call, n = "undefined" != typeof Symbol && null != (i = t[Symbol.toPrimitive]), f = n ? 1 : 2; f--;) if ((n || "function" == typeof (i = "string" === e == !f ? t.valueOf : t.toString)) && ("object" != typeof (o = n ? r.call(i, t, e || "default") : r.call(i, t)) && "function" != typeof o || !o)) return o; throw new TypeError(n ? "@@toPrimitive must return a primitive value." : "Cannot convert object to primitive value"); }
-
-/**
- * Represents a text node in an XML document
- */
-class XmlTextNode {
-  /**
-   * Creates a new text node
-   * @param text The text content
-   */
-  constructor(text) {
-    dist_defineProperty(this, "text", void 0);
-    dist_defineProperty(this, "type", "text");
-    this.text = text;
-  }
-  /**
-   * Converts the text node to a string
-   * @param options Formatting options
-   * @returns String representation of the text node
-   */
-  toString(options) {
-    return formatText(dist_escapeXML(this.text), options);
-  }
-  /**
-   * Converts the text node to a string with indentation
-   * @param indent The indentation to use
-   * @param options Formatting options
-   * @returns String representation of the text node with indentation
-   */
-  toStringWithIndent(indent, options) {
-    return indent + this.toString(options);
-  }
-}
-/**
- * Represents a CDATA node in an XML document
- */
-class XmlCDataNode {
-  /**
-   * Creates a new CDATA node
-   * @param cdata The CDATA content
-   */
-  constructor(cdata) {
-    dist_defineProperty(this, "cdata", void 0);
-    dist_defineProperty(this, "type", "cdata");
-    this.cdata = cdata;
-  }
-  /**
-   * Converts the CDATA node to a string
-   * @param options Formatting options
-   * @returns String representation of the CDATA node
-   */
-  toString(options) {
-    return `<![CDATA[${formatText(this.cdata, options)}]]>`;
-  }
-  /**
-   * Converts the CDATA node to a string with indentation
-   * @param indent The indentation to use
-   * @param options Formatting options
-   * @returns String representation of the CDATA node with indentation
-   */
-  toStringWithIndent(indent, options) {
-    return indent + this.toString(options);
-  }
-}
-/**
- * Represents a comment node in an XML document
- */
-class XmlCommentNode {
-  /**
-   * Creates a new comment node
-   * @param comment The comment content
-   */
-  constructor(comment) {
-    dist_defineProperty(this, "comment", void 0);
-    dist_defineProperty(this, "type", "comment");
-    this.comment = comment;
-  }
-  /**
-   * Converts the comment node to a string
-   * @param options Formatting options
-   * @returns String representation of the comment node
-   */
-  toString(options) {
-    return `<!--${formatText(dist_escapeXML(this.comment), options)}-->`;
-  }
-  /**
-   * Converts the comment node to a string with indentation
-   * @param indent The indentation to use
-   * @param options Formatting options
-   * @returns String representation of the comment node with indentation
-   */
-  toStringWithIndent(indent, options) {
-    return indent + this.toString(options);
-  }
-}
-/**
- * Represents an XML element node with children
- */
-class XmlElement {
-  /**
-   * Creates a new XML element
-   * @param tag The tag name and attributes
-   * @param parser Optional SAX parser instance with position information
-   */
-  constructor(tag, parser) {
-    dist_defineProperty(this, "type", "element");
-    /** The node name, like "tat" for <tat> */
-    dist_defineProperty(this, "name", void 0);
-    /** An object containing attributes, like bookNode.attr.title for <book title="..."> */
-    dist_defineProperty(this, "attr", void 0);
-    /** The string value of the node, like "world" for <hello>world</hello> */
-    dist_defineProperty(this, "val", void 0);
-    /** Array of child nodes */
-    dist_defineProperty(this, "children", void 0);
-    /** The first child node, or null if no children */
-    dist_defineProperty(this, "firstChild", void 0);
-    /** The last child node, or null if no children */
-    dist_defineProperty(this, "lastChild", void 0);
-    /** Line number of the element in the original XML */
-    dist_defineProperty(this, "line", void 0);
-    /** Column number of the element in the original XML */
-    dist_defineProperty(this, "column", void 0);
-    /** Character position of the element in the original XML */
-    dist_defineProperty(this, "position", void 0);
-    /** Character position of the start tag in the original XML */
-    dist_defineProperty(this, "startTagPosition", void 0);
-    // If you didn't hand us a parser (common case) see if we can grab one
-    // from the current execution stack.
-    if (!parser && delegates.length) {
-      var delegate = delegates[delegates.length - 1];
-      if ("parser" in delegate) {
-        parser = delegate.parser;
-      }
-    }
-    this.name = tag.name;
-    this.attr = tag.attributes;
-    this.val = "";
-    this.children = [];
-    this.firstChild = null;
-    this.lastChild = null;
-    // Assign parse information
-    this.line = parser ? parser.line : null;
-    this.column = parser ? parser.column : null;
-    this.position = parser ? parser.position : null;
-    this.startTagPosition = parser ? parser.startTagPosition : null;
-  }
-  /**
-   * Adds a child node to this element
-   * @param child The child node to add
-   */
-  _addChild(child) {
-    // add to our children array
-    this.children.push(child);
-    // update first/last pointers
-    if (!this.firstChild) this.firstChild = child;
-    this.lastChild = child;
-  }
-  _opentag(tag) {
-    const child = new XmlElement(tag);
-    this._addChild(child);
-    delegates.unshift(child);
-  }
-  _closetag() {
-    delegates.shift();
-  }
-  _text(text) {
-    this.val += text;
-    this._addChild(new XmlTextNode(text));
-  }
-  _cdata(cdata) {
-    this.val += cdata;
-    this._addChild(new XmlCDataNode(cdata));
-  }
-  _comment(comment) {
-    this._addChild(new XmlCommentNode(comment));
-  }
-  _error(err) {
-    throw err;
-  }
-  /**
-   * Iterates through each child element of this node
-   * @param iterator Function to call for each child element
-   * @param context Optional context to use for the iterator function
-   */
-  eachChild(iterator, context) {
-    for (let i = 0, l = this.children.length; i < l; i++) {
-      const child = this.children[i];
-      if (child.type === "element") {
-        if (iterator.call(context, child, i, this.children) === false) return;
-      }
-    }
-  }
-  /**
-   * Finds the first child element with the given name
-   * @param name The name of the child element to find
-   * @returns The first matching child element, or undefined if not found
-   */
-  childNamed(name) {
-    for (let i = 0, l = this.children.length; i < l; i++) {
-      const child = this.children[i];
-      if (child.type === "element" && child.name === name) {
-        return child;
-      }
-    }
-    return undefined;
-  }
-  /**
-   * Finds all child elements with the given name
-   * @param name The name of the child elements to find
-   * @returns Array of matching child elements
-   */
-  childrenNamed(name) {
-    const matches = [];
-    for (let i = 0, l = this.children.length; i < l; i++) {
-      const child = this.children[i];
-      if (child.type === "element" && child.name === name) {
-        matches.push(child);
-      }
-    }
-    return matches;
-  }
-  /**
-   * Finds the first child element with the given attribute
-   * @param name The name of the attribute to find
-   * @param value Optional value the attribute should have
-   * @returns The first matching child element, or undefined if not found
-   */
-  childWithAttribute(name, value) {
-    for (let i = 0, l = this.children.length; i < l; i++) {
-      const child = this.children[i];
-      if (child.type === "element" && (value !== undefined && child.attr[name] === value || value === undefined && child.attr[name])) {
-        return child;
-      }
-    }
-    return undefined;
-  }
-  /**
-   * Finds all descendant elements with the given name, searching recursively
-   * @param name The name of the descendant elements to find
-   * @returns Array of matching descendant elements
-   */
-  descendantsNamed(name) {
-    const matches = [];
-    for (let i = 0, l = this.children.length; i < l; i++) {
-      const child = this.children[i];
-      if (child.type === "element") {
-        const element = child;
-        if (element.name === name) matches.push(element);
-        matches.push(...element.descendantsNamed(name));
-      }
-    }
-    return matches;
-  }
-  /**
-   * Finds a descendant element using a dot-notation path
-   * @param path The path to the descendant, e.g. "author.name"
-   * @returns The matching descendant element, or undefined if not found
-   * @example
-   * // For XML: <book><author><name>John</name></author></book>
-   * bookNode.descendantWithPath("author.name") // returns the <name> element
-   */
-  descendantWithPath(path) {
-    let descendant = this;
-    const components = path.split(".");
-    for (let i = 0, l = components.length; i < l; i++) {
-      if (descendant && descendant.type === "element") {
-        descendant = descendant.childNamed(components[i]);
-      } else {
-        return undefined;
-      }
-    }
-    return descendant;
-  }
-  /**
-   * Gets the value of a descendant element or attribute using a path
-   * @param path The path to the descendant or attribute, e.g. "author.name" or "author.name@id"
-   * @returns The value of the descendant or attribute, or undefined if not found
-   * @example
-   * // For XML: <book><author><name id="1">John</name></author></book>
-   * bookNode.valueWithPath("author.name")    // returns "John"
-   * bookNode.valueWithPath("author.name@id") // returns "1"
-   */
-  valueWithPath(path) {
-    const components = path.split("@");
-    const descendant = this.descendantWithPath(components[0]);
-    if (descendant) {
-      return components.length > 1 ? descendant.attr[components[1]] : descendant.val;
-    } else {
-      return undefined;
-    }
-  }
-  /**
-   * Converts the element to a string representation
-   * @param options Formatting options
-   * @returns String representation of the element
-   */
-  toString(options) {
-    return this.toStringWithIndent("", options);
-  }
-  /**
-   * Converts the element to a string with the specified indentation
-   * @param indent The indentation to use
-   * @param options Formatting options
-   * @returns String representation of the element with indentation
-   */
-  toStringWithIndent(indent, options) {
-    let s = `${indent}<${this.name}`;
-    const linebreak = options?.compressed ? "" : "\n";
-    for (const name in this.attr) {
-      if (Object.prototype.hasOwnProperty.call(this.attr, name)) {
-        s += ` ${name}="${dist_escapeXML(this.attr[name])}"`;
-      }
-    }
-    if (this.children.length === 1 && this.children[0].type !== "element") {
-      s += `>${this.children[0].toString(options)}</${this.name}>`;
-    } else if (this.children.length) {
-      s += `>${linebreak}`;
-      const childIndent = indent + (options?.compressed ? "" : "  ");
-      for (let i = 0, l = this.children.length; i < l; i++) {
-        s += `${this.children[i].toStringWithIndent(childIndent, options)}${linebreak}`;
-      }
-      s += `${indent}</${this.name}>`;
-    } else if (options?.html) {
-      const whiteList = ["area", "base", "br", "col", "embed", "frame", "hr", "img", "input", "keygen", "link", "menuitem", "meta", "param", "source", "track", "wbr"];
-      if (whiteList.includes(this.name)) {
-        s += "/>";
-      } else {
-        s += `></${this.name}>`;
-      }
-    } else {
-      s += "/>";
-    }
-    return s;
-  }
-}
-/**
- * The main XML document class - the entry point for parsing XML
- */
-class XmlDocument extends XmlElement {
-  /**
-   * Creates a new XML document from an XML string
-   * @param xml The XML string to parse
-   * @throws {Error} If the XML is empty or invalid
-   * @example
-   * ```ts
-   * import { XmlDocument } from 'xmldoc';
-   *
-   * const doc = new XmlDocument("<root><child>value</child></root>");
-   * console.log(doc.childNamed("child")?.val); // "value"
-   * ```
-   */
-  constructor(xml) {
-    // Initialize with a dummy tag that will be replaced
-    super({
-      name: "",
-      attributes: {}
-    });
-    /** The document's doctype declaration, if any */
-    dist_defineProperty(this, "doctype", void 0);
-    /** The SAX parser instance (available only during parsing) */
-    dist_defineProperty(this, "parser", void 0);
-    xml = xml.toString().trim();
-    if (!xml) {
-      throw new Error("No XML to parse!");
-    }
-    // Stores doctype (if defined)
-    this.doctype = "";
-    // Expose the parser to the other delegates while the parser is running
-    this.parser = sax.parser(true); // strict
-    addParserEvents(this.parser);
-    // Initialize delegates with this document
-    delegates = [this];
-    try {
-      this.parser.write(xml);
-    } finally {
-      // Remove the parser as it is no longer needed
-      delete this.parser;
-    }
-  }
-  _opentag(tag) {
-    if (this.name === "") {
-      // First tag becomes the root - we'll update our own properties
-      this.name = tag.name;
-      this.attr = tag.attributes;
-    } else {
-      // All other tags will be the root element's children
-      super._opentag(tag);
-    }
-  }
-  _text(text) {
-    // Ignore any text that appears before the root element (e.g. whitespace
-    // following an <?xml?> declaration) - there's no sensible place to put it.
-    if (this.name === "") return;
-    super._text(text);
-  }
-  _comment(comment) {
-    // Ignore any comment that appears before the root element - there's no
-    // sensible place to put it. See issue #27.
-    if (this.name === "") return;
-    super._comment(comment);
-  }
-  _doctype(doctype) {
-    this.doctype += doctype;
-  }
-}
-// Helper variables and functions
-let delegates = [];
-function addParserEvents(parser) {
-  parser.onopentag = tag => delegates[0]?._opentag(tag);
-  parser.onclosetag = () => delegates[0]?._closetag();
-  parser.ontext = text => delegates[0]?._text(text);
-  parser.oncdata = cdata => delegates[0]?._cdata(cdata);
-  parser.oncomment = comment => delegates[0]?._comment(comment);
-  parser.ondoctype = doctype => {
-    const doc = delegates[0];
-    if (doc._doctype) doc._doctype(doctype);
-  };
-  parser.onerror = err => delegates[0]?._error(err);
-}
-/**
- * Escapes XML special characters
- * @param value The string to escape
- * @returns The escaped string
- */
-function dist_escapeXML(value) {
-  return value.toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/'/g, "&apos;").replace(/"/g, "&quot;");
-}
-/**
- * Formats text for display according to the given options
- * @param text The text to format
- * @param options Formatting options
- * @returns The formatted text
- */
-function formatText(text, options) {
-  let finalText = text;
-  if (options?.trimmed && text.length > 25) {
-    finalText = finalText.substring(0, 25).trim() + "…";
-  }
-  if (!options?.preserveWhitespace) {
-    finalText = finalText.trim();
-  }
-  return finalText;
-}
-// Export main classes
-/* harmony default export */ const dist = ((/* unused pure expression or super */ null && (XmlDocument)));
-;// ./src/SVGMeasure.js
-
-
-
-/**
- * Strip unit postfix, parse number, but return undefined instead of NaN for bad input
- *
- * @param {string} textVal
- * @returns {?number}
- */
-const stripUnits = textVal => {
-  let n = parseFloat(textVal);
-  if (typeof n !== 'number' || isNaN(n)) {
-    return undefined;
-  }
-  return n;
-};
-
-/**
- * Make sure it's valid XML and the root tag is <svg/>, returns xmldoc DOM
- *
- * @param {string} svgString
- * @returns {object}
- */
-const parseSVG = svgString => {
-  let doc;
-  try {
-    doc = new XmlDocument(svgString);
-  } catch (error) {
-    throw new Error('Invalid svg document (' + error + ')', {
-      cause: error
-    });
-  }
-  if (doc.name !== "svg") {
-    throw new Error('Invalid svg document (expected <svg>)');
-  }
-  return doc;
-};
-class SVGMeasure {
-  constructor() {}
-  measureSVG(svg) {
-    let width, height, viewBox;
-    if (isString(svg)) {
-      let doc = parseSVG(svg);
-      width = doc.attr.width;
-      height = doc.attr.height;
-      viewBox = doc.attr.viewBox;
-    } else if (typeof SVGElement !== 'undefined' && svg instanceof SVGElement && typeof getComputedStyle === 'function') {
-      width = svg.getAttribute("width");
-      height = svg.getAttribute("height");
-      viewBox = svg.getAttribute("viewBox");
-    } else {
-      throw new Error('Invalid SVG document');
-    }
-    let docWidth = stripUnits(width);
-    let docHeight = stripUnits(height);
-    if ((docWidth === undefined || docHeight === undefined) && typeof viewBox === 'string') {
-      let viewBoxParts = viewBox.split(/[,\s]+/);
-      if (viewBoxParts.length !== 4) {
-        throw new Error("Unexpected svg viewBox format, should have 4 entries but found: '" + viewBox + "'");
-      }
-      if (docWidth === undefined) {
-        docWidth = stripUnits(viewBoxParts[2]);
-      }
-      if (docHeight === undefined) {
-        docHeight = stripUnits(viewBoxParts[3]);
-      }
-    }
-    return {
-      width: docWidth,
-      height: docHeight
-    };
-  }
-  writeDimensions(svg, dimensions) {
-    if (isString(svg)) {
-      let doc = parseSVG(svg);
-      if (typeof doc.attr.viewBox !== 'string') {
-        doc.attr.viewBox = `0 0 ${stripUnits(doc.attr.width)} ${stripUnits(doc.attr.height)}`;
-      }
-      doc.attr.width = "" + dimensions.width;
-      doc.attr.height = "" + dimensions.height;
-      return doc.toString();
-    }
-    if (!svg.hasAttribute('viewBox')) {
-      svg.setAttribute('viewBox', `0 0 ${stripUnits(svg.getAttribute('width'))} ${stripUnits(svg.getAttribute('height'))}`);
-    }
-    svg.setAttribute('width', "" + dimensions.width);
-    svg.setAttribute('height', "" + dimensions.height);
-    return svg;
-  }
-}
-/* harmony default export */ const src_SVGMeasure = (SVGMeasure);
 ;// ./src/TextDecorator.js
 
 const groupDecorations = (line, pdfDocument) => {
@@ -38122,7 +38304,7 @@ const offsetText = (y, inline) => {
 // PDFKit creates one annotation per text call. Only join rectangles that
 // touch on the same baseline; character spacing and justification can leave gaps.
 const canJoinLinks = (inline, next) => {
-  return next && inline.link === next.link && inline.text && next.text && !inline.linkToPage && !next.linkToPage && !inline.linkToDestination && !next.linkToDestination && !inline.characterSpacing && !next.characterSpacing && !next._pageNodeRef && inline.font === next.font && inline.fontSize === next.fontSize && inline.sup === next.sup && inline.sub === next.sub && Math.abs(inline.x + inline.width - next.x) < 1e-6;
+  return next && !inline._svg && !next._svg && inline.link === next.link && inline.text && next.text && !inline.linkToPage && !next.linkToPage && !inline.linkToDestination && !next.linkToDestination && !inline.characterSpacing && !next.characterSpacing && !next._pageNodeRef && inline.font === next.font && inline.fontSize === next.fontSize && inline.sup === next.sup && inline.sub === next.sub && Math.abs(inline.x + inline.width - next.x) < 1e-6;
 };
 class Renderer {
   constructor(pdfDocument, progressCallback) {
@@ -38256,6 +38438,10 @@ class Renderer {
       if (inline.fontFeatures) {
         options.features = inline.fontFeatures;
       }
+      if (inline._svg) {
+        this.renderInlineSVG(inline, x + inline.x, y + ascenderHeight - inline._svg.ascent);
+        continue;
+      }
       let opacity = isNumber(inline.opacity) ? inline.opacity : 1;
       this.pdfDocument.opacity(opacity);
       this.pdfDocument.fill(this.pdfDocument.resolveColor(inline.color, 'black'));
@@ -38287,6 +38473,21 @@ class Renderer {
 
     // TODO: Decorations won't draw correctly for superscript
     textDecorator.drawDecorations(line, x, y);
+  }
+  renderInlineSVG(inline, x, y) {
+    this.pdfDocument.opacity(isNumber(inline.opacity) ? inline.opacity : 1);
+    this.renderSVG({
+      svg: inline.svg,
+      x: x,
+      y: y,
+      _width: inline._svg.width,
+      _height: inline._svg.height,
+      font: inline._fontName,
+      options: inline.options,
+      link: inline.link,
+      linkToPage: inline.linkToPage,
+      linkToDestination: inline.linkToDestination
+    });
   }
   renderVector(vector) {
     if (vector.type === 'path') {
@@ -38623,10 +38824,11 @@ class PdfPrinter {
     if (options.tableLayouts) {
       builder.registerTableLayouts(options.tableLayouts);
     }
+    builder.registerContentTypes(options.contentTypes);
 
     // the Arabic font (Cairo unless another one was chosen) is the default font of documents with right-to-left content, if it is available. The font of other
     // documents is chosen in TextInlines, so Arabic text only in header, footer or image caption is readable too.
-    const isRTL = docDefinition.rtl === true || this._containsRTLContent(docDefinition.content);
+    const isRTL = docDefinition.rtl === true || this._containsRTLContent(docDefinition.content, Object.keys(options.contentTypes || {}));
     const arabicFont = getArabicFont(this.pdfKitDoc);
     let defaultStyle = docDefinition.defaultStyle || (isRTL && arabicFont ? {
       fontSize: 14,
@@ -38753,17 +38955,18 @@ class PdfPrinter {
   /**
    * Check if content contains RTL characters
    * @param {any} content - Document content
+   * @param {Array} contentTypes - Names of content types added by extensions
    * @returns {boolean} - True if content contains RTL characters
    * @private
    */
-  _containsRTLContent(content) {
+  _containsRTLContent(content, contentTypes = []) {
     if (!content) {
       return false;
     }
 
     // Handle arrays
     if (Array.isArray(content)) {
-      return content.some(item => this._containsRTLContent(item));
+      return content.some(item => this._containsRTLContent(item, contentTypes));
     }
 
     // Handle strings
@@ -38777,27 +38980,30 @@ class PdfPrinter {
       if (content.rtl === true) {
         return true;
       }
+      if (contentTypes.some(name => containsArabic(content[name]))) {
+        return true;
+      }
 
       // Check nested structures
-      if (content.text && this._containsRTLContent(content.text)) {
+      if (content.text && this._containsRTLContent(content.text, contentTypes)) {
         return true;
       }
-      if (content.section && this._containsRTLContent(content.section)) {
+      if (content.section && this._containsRTLContent(content.section, contentTypes)) {
         return true;
       }
-      if (content.stack && this._containsRTLContent(content.stack)) {
+      if (content.stack && this._containsRTLContent(content.stack, contentTypes)) {
         return true;
       }
-      if (content.columns && this._containsRTLContent(content.columns)) {
+      if (content.columns && this._containsRTLContent(content.columns, contentTypes)) {
         return true;
       }
-      if (content.ul && this._containsRTLContent(content.ul)) {
+      if (content.ul && this._containsRTLContent(content.ul, contentTypes)) {
         return true;
       }
-      if (content.ol && this._containsRTLContent(content.ol)) {
+      if (content.ol && this._containsRTLContent(content.ol, contentTypes)) {
         return true;
       }
-      if (content.table && content.table.body && this._containsRTLContent(content.table.body)) {
+      if (content.table && content.table.body && this._containsRTLContent(content.table.body, contentTypes)) {
         return true;
       }
     }
@@ -39080,6 +39286,7 @@ class pdfmake {
     }
     options.progressCallback = this.progressCallback;
     options.tableLayouts = this.tableLayouts;
+    options.contentTypes = this.contentTypes;
     const isServer = typeof process !== 'undefined' && process?.versions?.node && !this.accessPolicyWarned;
     this.accessPolicyWarned = true; // servers create many documents, one warning is enough
     if (typeof this.urlAccessPolicy === 'undefined' && isServer) {
@@ -39213,6 +39420,22 @@ class pdfmake {
       throw new Error("Parameter 'name' has an invalid type. Non-empty string or null expected.");
     }
     this.arabicFont = name;
+  }
+
+  /**
+   * Adds an extension with new types of content, for example { markdown: '# Title' }
+   *
+   * @param {object} extension object with "contentTypes": names of properties and functions which convert their value
+   */
+  use(extension) {
+    const contentTypes = variableType_isObject(extension) && extension.contentTypes;
+    if (!variableType_isObject(contentTypes) || !Object.values(contentTypes).every(convert => typeof convert === 'function')) {
+      throw new Error("Parameter 'extension' has an invalid type. Object with 'contentTypes' expected.");
+    }
+    this.contentTypes = {
+      ...this.contentTypes,
+      ...contentTypes
+    };
   }
   setFonts(fonts) {
     this.fonts = fonts;
