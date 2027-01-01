@@ -317,7 +317,7 @@
 
 	/** Files of the library which the code of an example needs, besides pdfmake.min.js and Cairo */
 	const neededFiles = code => [
-		...['markdown', 'html', 'latex'].filter(name => new RegExp(`\\b${name}\\(`).test(code)).map(name => `extensions/${name}.js`),
+		...['markdown', 'html', 'latex'].filter(name => new RegExp(`\\b${name}\\s*\\(`).test(code)).map(name => `extensions/${name}.js`),
 		...(/tiles\.png/.test(code) ? ['tiles.png'] : [])
 	];
 

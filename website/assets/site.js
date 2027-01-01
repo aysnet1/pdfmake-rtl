@@ -114,7 +114,7 @@
 				const stream = await output.getStream();
 				const pages = window.PdfPreview.draw(stream);
 				if (current === run) {
-					sheets.innerHTML = pages.map(page => page.svg).join('');
+					sheets.innerHTML = pages.map((page, i) => page.svg.replace('<svg ', `<svg role="img" aria-label="Preview of the PDF, page ${i + 1} of ${pages.length}" `)).join('');
 					sheets.classList.toggle('short', window.PdfPreview.isShort(pages));
 					say('');
 				}
@@ -189,20 +189,30 @@
 			const select = document.getElementById('example');
 			const names = Array.from(select.options, option => option.value);
 			const show = async () => {
+				const name = select.value;
+				const isCurrent = () => name === select.value; // another example can be selected during the loading
 				try {
-					const response = await fetch(`${base}examples/${select.value}.js`);
+					const response = await fetch(`${base}examples/${name}.js`);
 					if (!response.ok) {
 						throw new Error('The example could not be loaded.');
 					}
-					original = (await response.text()).trimEnd();
+					const code = (await response.text()).trimEnd();
+					if (!isCurrent()) {
+						return;
+					}
+					original = code;
 					originalSheets = '';
-					figure.id = select.value;
+					figure.id = name;
 					actions.reset();
 					await draw();
-					originalSheets = sheets.innerHTML;
-					originalClass = sheets.className;
+					if (isCurrent() && editor.value === original) {
+						originalSheets = sheets.innerHTML;
+						originalClass = sheets.className;
+					}
 				} catch (error) {
-					say(error.message, true);
+					if (isCurrent()) {
+						say(error.message, true);
+					}
 				}
 			};
 			const openAddress = () => {
