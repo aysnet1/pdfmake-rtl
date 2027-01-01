@@ -4,7 +4,7 @@ import js from "@eslint/js";
 
 export default [
 	{
-		ignores: ["src/3rd-party/svg-to-pdfkit/*"],
+		ignores: ["src/3rd-party/*/*"],
 	},
 
 	js.configs.recommended,
@@ -47,6 +47,16 @@ export default [
 			"jsdoc/require-returns-description": 0,
 			"jsdoc/require-returns-type": 1,
 			"jsdoc/valid-types": 1,
+		},
+	},
+
+	{
+		files: ["tests/**/*.js"],
+		languageOptions: {
+			globals: globals.vitest,
+		},
+		rules: {
+			"no-unassigned-vars": 0, // tests pass undefined arguments by name
 		},
 	}
 ];

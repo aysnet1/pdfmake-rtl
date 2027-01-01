@@ -1,3 +1,15 @@
+/**
+ * @param {object} inline
+ * @returns {number} height above the baseline
+ */
+export const getAscender = inline => {
+	if (inline._svg) {
+		return inline._svg.ascent;
+	}
+
+	return inline.baseline !== undefined ? inline.baseline : inline.font.ascender / 1000 * inline.fontSize;
+};
+
 class Line {
 	/**
 	 * @param {number} maxWidth Maximum width this line can have
@@ -33,6 +45,12 @@ class Line {
 	 * @returns {number}
 	 */
 	getHeight() {
+		if (this.inlines.some(inline => inline._svg)) { // text and images have a common baseline
+			const descents = this.inlines.map(inline => inline._svg ? inline._svg.descent : (inline.height || 0) - getAscender(inline));
+
+			return this.getAscenderHeight() + Math.max(...descents);
+		}
+
 		let max = 0;
 
 		this.inlines.forEach(item => {
@@ -49,7 +67,7 @@ class Line {
 		let y = 0;
 
 		this.inlines.forEach(inline => {
-			y = Math.max(y, inline.font.ascender / 1000 * inline.fontSize);
+			y = Math.max(y, getAscender(inline));
 		});
 
 		return y;
@@ -72,9 +90,10 @@ class Line {
 	/**
 	 * @param {object} inline
 	 * @param {Array} nextInlines
+	 * @param {number} nextIndex Index of the first following inline in nextInlines
 	 * @returns {boolean}
 	 */
-	hasEnoughSpaceForInline(inline, nextInlines = []) {
+	hasEnoughSpaceForInline(inline, nextInlines = [], nextIndex = 0) {
 		if (this.inlines.length === 0) {
 			return true;
 		}
@@ -85,25 +104,18 @@ class Line {
 		let inlineWidth = inline.width;
 		let inlineTrailingCut = inline.trailingCut || 0;
 		if (inline.noNewLine) {
-			for (let i = 0, l = nextInlines.length; i < l; i++) {
+			for (let i = nextIndex, l = nextInlines.length; i < l; i++) {
 				let nextInline = nextInlines[i];
 				inlineWidth += nextInline.width;
 				inlineTrailingCut += nextInline.trailingCut || 0;
-				if (!nextInline.noNewLine) {
+				const isTooLong = this.inlineWidths + inlineWidth - this.leadingCut - inlineTrailingCut > this.maxWidth; // the rest of a long word is not needed
+				if (!nextInline.noNewLine || isTooLong) {
 					break;
 				}
 			}
 		}
 
 		return (this.inlineWidths + inlineWidth - this.leadingCut - inlineTrailingCut) <= this.maxWidth;
-	}
-
-	/**
-	 * Check if this line should be rendered RTL
-	 * @returns {boolean}
-	 */
-	isRTL() {
-		return this.inlines.some(inline => inline.isRTL || inline.direction === 'rtl');
 	}
 
 	clone() {

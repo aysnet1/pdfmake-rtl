@@ -1,0 +1,3 @@
+# same line endings on every system, the tests read documents and the build is compared
+* text=auto eol=lf
+src/3rd-party/** -text

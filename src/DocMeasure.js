@@ -6,7 +6,13 @@ import { isString, isNumber, isObject } from './helpers/variableType.js';
 import { stringifyNode, getNodeId, getNodeMargin } from './helpers/node.js';
 import { pack } from './helpers/tools.js';
 import qrEncoder from './qrEnc.js';
-import { containsRTL } from './rtlUtils.js';
+import measurePath from './PathMeasure.js';
+import { containsArabic, isListRTL, getArabicFont } from './rtlUtils.js';
+import { getVisualParts } from './bidi.js';
+
+// "هـ" is the usual form of the letter in lists, alone it looks like the digit 5
+const ARABIC_LETTERS = Array.from('أبتثجحخدذرزسشصضطظعغفقكلمن').concat(['هـ', 'و', 'ي']);
+const ARABIC_ABJAD_LETTERS = Array.from('أبجد').concat(['هـ'], Array.from('وزحطيكلمنسعفصقرشتثخذضظغ'));
 
 class DocMeasure {
 	constructor(
@@ -21,7 +27,6 @@ class DocMeasure {
 		this.styleStack = new StyleContextStack(styleDictionary, defaultStyle);
 		this.svgMeasure = svgMeasure;
 		this.tableLayouts = tableLayouts;
-		this.autoImageIndex = 1;
 	}
 
 	/**
@@ -96,10 +101,12 @@ class DocMeasure {
 			node._width = node._minWidth = node._maxWidth = node.cover.width;
 			node._height = node._minHeight = node._maxHeight = node.cover.height;
 		} else {
+			let nodeWidth = isNumber(node.width) ? node.width : undefined;
+			let nodeHeight = isNumber(node.height) ? node.height : undefined;
 			let ratio = dimensions.width / dimensions.height;
 
-			node._width = node._minWidth = node._maxWidth = node.width || (node.height ? (node.height * ratio) : dimensions.width);
-			node._height = node.height || (node.width ? node.width / ratio : dimensions.height);
+			node._width = node._minWidth = node._maxWidth = nodeWidth || (nodeHeight ? (nodeHeight * ratio) : dimensions.width);
+			node._height = nodeHeight || (nodeWidth ? nodeWidth / ratio : dimensions.height);
 
 			if (isNumber(node.maxWidth) && node.maxWidth < node._width) {
 				node._width = node._minWidth = node._maxWidth = node.maxWidth;
@@ -125,17 +132,7 @@ class DocMeasure {
 		node._alignment = this.styleStack.getProperty('alignment');
 	}
 
-	convertIfBase64Image(node) {
-		if (/^data:image\/(jpeg|jpg|png);base64,/.test(node.image)) { // base64 image
-			let label = `$$pdfmake$$${this.autoImageIndex++}`;
-			this.pdfDocument.images[label] = node.image;
-			node.image = label;
-		}
-	}
-
 	measureImage(node) {
-		this.convertIfBase64Image(node);
-
 		let image = this.pdfDocument.provideImage(node.image);
 
 		let imageSize = { width: image.width, height: image.height };
@@ -155,7 +152,7 @@ class DocMeasure {
 
 		this.measureImageWithDimensions(node, dimensions);
 
-		node.font = this.styleStack.getProperty('font');
+		node._font = this.styleStack.getProperty('font');
 
 		// SVG requires a defined width and height
 		if (!isNumber(node._width) && !isNumber(node._height)) {
@@ -197,17 +194,20 @@ class DocMeasure {
 			node.toc.title = this.measureNode(node.toc.title);
 		}
 
-		if (node.toc._items.length > 0) {
+		if (!node.toc._table && node.toc._items.length > 0) {
 			let body = [];
 			let textStyle = node.toc.textStyle || {};
 			let numberStyle = node.toc.numberStyle || textStyle;
 			let textMargin = node.toc.textMargin || [0, 0, 0, 0];
 
 			if (node.toc.sortBy === 'title') {
+				const getTitle = item => Array.isArray(item.text) ? item.text.map(getTitle).join('') : item.text;
 				node.toc._items.sort((a, b) => {
-					return a._textNodeRef.text.localeCompare(b._textNodeRef.text, node.toc.sortLocale);
+					return getTitle(a._textNodeRef).localeCompare(getTitle(b._textNodeRef), node.toc.sortLocale);
 				});
 			}
+
+			const isRTL = this.styleStack.getProperty('rtl') ?? isListRTL(node.toc._items.map(item => item._textNodeRef));
 
 			for (let i = 0, l = node.toc._items.length; i < l; i++) {
 				let item = node.toc._items[i];
@@ -215,21 +215,28 @@ class DocMeasure {
 				let lineMargin = item._textNodeRef.tocMargin || textMargin;
 				let lineNumberStyle = item._textNodeRef.tocNumberStyle || numberStyle;
 				let destination = getNodeId(item._nodeRef);
-				body.push([
-					{ text: item._textNodeRef.text, linkToDestination: destination, alignment: 'left', style: lineStyle, margin: lineMargin },
-					{ text: '00000', linkToDestination: destination, alignment: 'right', _tocItemRef: item._nodeRef, style: lineNumberStyle, margin: [0, lineMargin[1], 0, lineMargin[3]] }
-				]);
+				let row = [
+					{ text: item._textNodeRef.text, linkToDestination: destination, alignment: isRTL ? 'right' : 'left', style: lineStyle, margin: lineMargin },
+					{ text: '00000', linkToDestination: destination, alignment: isRTL ? 'left' : 'right', _tocItemRef: item._nodeRef, style: lineNumberStyle, margin: [0, lineMargin[1], 0, lineMargin[3]] }
+				];
+				body.push(isRTL ? row.reverse() : row);
+
+				if (node.toc.outlines) {
+					item._textNodeRef.outline = item._textNodeRef.outline || true;
+				}
 			}
 
 			node.toc._table = {
 				table: {
 					dontBreakRows: true,
-					widths: ['*', 'auto'],
+					widths: isRTL ? ['auto', '*'] : ['*', 'auto'],
 					body: body
 				},
 				layout: 'noBorders'
 			};
+		}
 
+		if (node.toc._table) {
 			node.toc._table = this.measureNode(node.toc._table);
 		}
 
@@ -263,7 +270,7 @@ class DocMeasure {
 			return {
 				canvas: [{
 					x: radius,
-					y: (gapSize.height / gapSize.lineHeight) + gapSize.descender - gapSize.fontSize / 3,
+					y: (gapSize.height / gapSize.lineHeight) + gapSize.descender + (gapSize.baselineOffset || 0) - gapSize.fontSize / 3,
 					r1: radius,
 					r2: radius,
 					type: 'ellipse',
@@ -278,7 +285,7 @@ class DocMeasure {
 			return {
 				canvas: [{
 					x: 0,
-					y: (gapSize.height / gapSize.lineHeight) + gapSize.descender - (gapSize.fontSize / 3) - (size / 2),
+					y: (gapSize.height / gapSize.lineHeight) + gapSize.descender + (gapSize.baselineOffset || 0) - (gapSize.fontSize / 3) - (size / 2),
 					h: size,
 					w: size,
 					type: 'rect',
@@ -293,7 +300,7 @@ class DocMeasure {
 			return {
 				canvas: [{
 					x: radius,
-					y: (gapSize.height / gapSize.lineHeight) + gapSize.descender - gapSize.fontSize / 3,
+					y: (gapSize.height / gapSize.lineHeight) + gapSize.descender + (gapSize.baselineOffset || 0) - gapSize.fontSize / 3,
 					r1: radius,
 					r2: radius,
 					type: 'ellipse',
@@ -307,11 +314,11 @@ class DocMeasure {
 
 		switch (type) {
 			case 'circle':
-				marker = buildCircle(gapSize, color);
+				marker = this.measureCanvas(buildCircle(gapSize, color));
 				break;
 
 			case 'square':
-				marker = buildSquare(gapSize, color);
+				marker = this.measureCanvas(buildSquare(gapSize, color));
 				break;
 
 			case 'none':
@@ -320,7 +327,7 @@ class DocMeasure {
 
 			case 'disc':
 			default:
-				marker = buildDisc(gapSize, color);
+				marker = this.measureCanvas(buildDisc(gapSize, color));
 				break;
 		}
 
@@ -363,6 +370,15 @@ class DocMeasure {
 			return counter.toString();
 		}
 
+		// after the last letter it continues with two letters, as latin letters do
+		function prepareArabic(counter, letters) {
+			if (counter < 1) {
+				return counter.toString();
+			}
+			const rest = Math.floor((counter - 1) / letters.length);
+			return (rest > 0 ? prepareArabic(rest, letters) : '') + letters[(counter - 1) % letters.length];
+		}
+
 		let counterText;
 		switch (type) {
 			case 'none':
@@ -375,6 +391,14 @@ class DocMeasure {
 
 			case 'lower-alpha':
 				counterText = prepareAlpha(counter);
+				break;
+
+			case 'arabic-alpha':
+				counterText = prepareArabic(counter, ARABIC_LETTERS);
+				break;
+
+			case 'arabic-abjad':
+				counterText = prepareArabic(counter, ARABIC_ABJAD_LETTERS);
 				break;
 
 			case 'upper-roman':
@@ -396,57 +420,73 @@ class DocMeasure {
 		}
 
 		if (separator) {
-			if (isRTL) {
-				// RTL: place separator before the number so it renders as  .1  (right-to-left: 1. )
-				if (Array.isArray(separator)) {
-					if (separator[1]) {
-						counterText = separator[1] + counterText;
-					}
-					if (separator[0]) {
-						counterText += separator[0];
-					}
-					counterText = ' ' + counterText;
-				} else {
-					counterText = ` ${separator}${counterText}`;
+			if (Array.isArray(separator)) {
+				if (separator[0]) {
+					counterText = separator[0] + counterText;
 				}
-			} else {
-				if (Array.isArray(separator)) {
-					if (separator[0]) {
-						counterText = separator[0] + counterText;
-					}
 
-					if (separator[1]) {
-						counterText += separator[1];
-					}
-					counterText += ' ';
-				} else {
-					counterText += `${separator} `;
+				if (separator[1]) {
+					counterText += separator[1];
 				}
+				counterText += ' ';
+			} else {
+				counterText += `${separator} `;
 			}
 		}
 
 		let markerColor = StyleContextStack.getStyleProperty(item, styleStack, 'markerColor', undefined) || styleStack.getProperty('color') || 'black';
 
-		// Resolve font: item font > style stack font > defaultStyle font > auto-detect (Cairo for RTL, Roboto for LTR)
-		let markerFont = StyleContextStack.getStyleProperty(item, styleStack, 'font', null);
-		if (!markerFont) {
-			markerFont = isRTL ? 'Cairo' : undefined;
-		}
-
 		let textArray = {
 			text: counterText,
-			color: markerColor
+			color: markerColor,
+			noWrap: true // the marker is laid out as a single inline
 		};
-		if (markerFont) {
-			textArray.font = markerFont;
+
+		const isArabicMarker = containsArabic(counterText);
+		if (isArabicMarker) {
+			styleStack = styleStack.clone();
+			styleStack.push({ direction: 'rtl' }); // the marker has to be one inline
 		}
 
-		return { _inlines: this.textInlines.buildInlines(textArray, styleStack).items };
+		// numbers look the same as digits in the text of items
+		if (isRTL && !StyleContextStack.getStyleProperty(item, styleStack, 'font', null) && getArabicFont(this.pdfDocument)) {
+			textArray.font = getArabicFont(this.pdfDocument);
+		}
+
+		const inlines = this.textInlines.buildInlines(textArray, styleStack).items;
+		if (isRTL) { // lines of markers are not reordered, so the text is already in visual order here
+			inlines.forEach(inline => {
+				inline.text = getVisualParts(inline.text, null, 'rtl').join('');
+			});
+		} else if (isArabicMarker) { // the font engine turns the whole marker, brackets have to stay around the letter
+			inlines.forEach(inline => {
+				// the space would be on the left, it stays only in the width
+				inline.text = getVisualParts(inline.text.trimEnd(), null, 'ltr').reverse()
+					.map(part => containsArabic(part) ? part : Array.from(part).reverse().join('')).join('');
+			});
+		}
+
+		return { _inlines: inlines };
+	}
+
+	/**
+	 * Direction of the list: its property "rtl", property "rtl" of parent nodes, direction of its items or of the parent list
+	 *
+	 * @param {object} node
+	 * @param {Array} items
+	 */
+	setListDirection(node, items) {
+		node._rtl = this.styleStack.getProperty('rtl') ?? (isListRTL(items) || node._isInRTLList === true);
+
+		items.filter(item => item.ul || item.ol).forEach(item => {
+			item._isInRTLList = node._rtl;
+		});
 	}
 
 	measureUnorderedList(node) {
 		let style = this.styleStack.clone();
 		let items = node.ul;
+		this.setListDirection(node, items);
 		node.type = node.type || 'disc';
 		node._gapSize = this.gapSizeForList();
 		node._minWidth = 0;
@@ -456,7 +496,11 @@ class DocMeasure {
 			let item = items[i] = this.measureNode(items[i]);
 
 			if (!item.ol && !item.ul) {
-				item.listMarker = this.buildUnorderedMarker(item, style, node._gapSize, item.listType || node.type);
+				let pushes = this.styleStack.autopush(item);
+				let item_gap_size = this.gapSizeForList();
+				this.styleStack.pop(pushes);
+
+				item.listMarker = this.buildUnorderedMarker(item, style, item_gap_size, item.listType || node.type);
 			}
 
 			node._minWidth = Math.max(node._minWidth, items[i]._minWidth + node._gapSize.width);
@@ -469,18 +513,16 @@ class DocMeasure {
 	measureOrderedList(node) {
 		let style = this.styleStack.clone();
 		let items = node.ol;
+		this.setListDirection(node, items);
 		node.type = node.type || 'decimal';
 		node.separator = node.separator || '.';
 		node.reversed = node.reversed || false;
 		if (!isNumber(node.start)) {
-			node.start = node.reversed ? items.length : 1;
+			node.start = node.reversed ? items.filter(item => !item.ol && !item.ul).length : 1;
 		}
 		node._gapSize = this.gapSizeForList();
 		node._minWidth = 0;
 		node._maxWidth = 0;
-
-		// Detect if this is an RTL list
-		let isRTL = node.rtl || this._isListRTL(items);
 
 		let counter = node.start;
 		for (let i = 0, l = items.length; i < l; i++) {
@@ -488,7 +530,7 @@ class DocMeasure {
 
 			if (!item.ol && !item.ul) {
 				let counterValue = isNumber(item.counter) ? item.counter : counter;
-				item.listMarker = this.buildOrderedMarker(item, counterValue, style, item.listType || node.type, node.separator, isRTL);
+				item.listMarker = this.buildOrderedMarker(item, counterValue, style, item.listType || node.type, node.separator, node._rtl);
 				if (item.listMarker._inlines) {
 					node._gapSize.width = Math.max(node._gapSize.width, item.listMarker._inlines[0].width);
 				}
@@ -516,34 +558,6 @@ class DocMeasure {
 		}
 
 		return node;
-	}
-
-	/**
-	 * Check if a list contains predominantly RTL content
-	 * @param {Array} items - List items
-	 * @returns {boolean}
-	 */
-	_isListRTL(items) {
-		if (!items || !Array.isArray(items)) return false;
-		let rtlCount = 0;
-		let total = 0;
-		for (let i = 0; i < items.length; i++) {
-			let item = items[i];
-			let text = '';
-			if (typeof item === 'string') {
-				text = item;
-			} else if (item && item.text) {
-				text = typeof item.text === 'string' ? item.text :
-					Array.isArray(item.text) ? item.text.map(t => typeof t === 'string' ? t : (t && t.text) || '').join('') : '';
-			}
-			if (text) {
-				total++;
-				if (containsRTL(text)) {
-					rtlCount++;
-				}
-			}
-		}
-		return total > 0 && (rtlCount / total) >= 0.3;
 	}
 
 	measureSection(node) {
@@ -615,20 +629,32 @@ class DocMeasure {
 			}
 		}
 
-		extendWidthsForColSpans();
+		let widths = node.table.widths;
+		let preserveAutoWidths = colSpans.some(span => span.span === widths.length) &&
+			widths.some(ColumnCalculator.isStarColumn) && widths.some(ColumnCalculator.isAutoColumn);
+		let widthsBeforeSpans = preserveAutoWidths
+			? widths.map(({ _minWidth, _maxWidth }) => ({ _minWidth, _maxWidth }))
+			: null;
 
-		let measures = ColumnCalculator.measureMinMax(node.table.widths);
+		extendWidthsForColSpans();
+		let measures = ColumnCalculator.measureMinMax(widths);
 
 		node._minWidth = measures.min + node._offsets.total;
 		node._maxWidth = measures.max + node._offsets.total;
+
+		if (widthsBeforeSpans) {
+			// Keep the width requested from parent containers while adjusting the rendered column widths.
+			widths.forEach((width, index) => Object.assign(width, widthsBeforeSpans[index]));
+			extendWidthsForColSpans(true);
+		}
 
 		return node;
 
 		function measureCb(_this, data) {
 			return () => {
 				if (isObject(data)) {
-					data.fillColor = _this.styleStack.getProperty('fillColor');
-					data.fillOpacity = _this.styleStack.getProperty('fillOpacity');
+					data._fillColor = _this.styleStack.getProperty('fillColor');
+					data._fillOpacity = _this.styleStack.getProperty('fillOpacity');
 				}
 				return _this.measureNode(data);
 			};
@@ -664,30 +690,28 @@ class DocMeasure {
 			};
 		}
 
-		function extendWidthsForColSpans() {
-			let q;
-			let j;
-
-			for (let i = 0, l = colSpans.length; i < l; i++) {
-				let span = colSpans[i];
-
+		function extendWidthsForColSpans(ignoreFullSpanMaxWidth = false) {
+			for (let span of colSpans) {
 				let currentMinMax = getMinMax(span.col, span.span, node._offsets);
 				let minDifference = span.minWidth - currentMinMax.minWidth;
 				let maxDifference = span.maxWidth - currentMinMax.maxWidth;
+				let ignoreMaxWidth = ignoreFullSpanMaxWidth && span.span === widths.length;
 
 				if (minDifference > 0) {
-					q = minDifference / span.span;
-
-					for (j = 0; j < span.span; j++) {
-						node.table.widths[span.col + j]._minWidth += q;
+					let increase = minDifference / span.span;
+					for (let j = 0; j < span.span; j++) {
+						let width = widths[span.col + j];
+						width._minWidth += increase;
+						if (ignoreMaxWidth) {
+							width._maxWidth = Math.max(width._maxWidth, width._minWidth);
+						}
 					}
 				}
 
-				if (maxDifference > 0) {
-					q = maxDifference / span.span;
-
-					for (j = 0; j < span.span; j++) {
-						node.table.widths[span.col + j]._maxWidth += q;
+				if (!ignoreMaxWidth && maxDifference > 0) {
+					let increase = maxDifference / span.span;
+					for (let j = 0; j < span.span; j++) {
+						widths[span.col + j]._maxWidth += increase;
 					}
 				}
 			}
@@ -697,8 +721,9 @@ class DocMeasure {
 			let result = { minWidth: 0, maxWidth: 0 };
 
 			for (let i = 0; i < span; i++) {
-				result.minWidth += node.table.widths[col + i]._minWidth + (i ? offsets.offsets[col + i] : 0);
-				result.maxWidth += node.table.widths[col + i]._maxWidth + (i ? offsets.offsets[col + i] : 0);
+				let offset = i ? offsets.offsets[col + i] : 0;
+				result.minWidth += widths[col + i]._minWidth + offset;
+				result.maxWidth += widths[col + i]._maxWidth + offset;
 			}
 
 			return result;
@@ -721,8 +746,8 @@ class DocMeasure {
 					_span: true,
 					_minWidth: 0,
 					_maxWidth: 0,
-					fillColor: table.body[row][col].fillColor,
-					fillOpacity: table.body[row][col].fillOpacity
+					_fillColor: table.body[row][col]._fillColor,
+					_fillOpacity: table.body[row][col]._fillOpacity
 				};
 			}
 		}
@@ -752,24 +777,45 @@ class DocMeasure {
 	measureCanvas(node) {
 		let w = 0;
 		let h = 0;
+		let bounds;
 
 		for (let i = 0, l = node.canvas.length; i < l; i++) {
 			let vector = node.canvas[i];
 
 			switch (vector.type) {
+				case 'path':
+					bounds = measurePath(vector.d);
+					vector._height = bounds.height;
+					w = Math.max(w, bounds.width + (vector.x || 0));
+					h = Math.max(h, bounds.height + (vector.y || 0));
+					break;
+
 				case 'ellipse':
+					vector._height = vector.r2;
 					w = Math.max(w, vector.x + vector.r1);
 					h = Math.max(h, vector.y + vector.r2);
 					break;
+
 				case 'rect':
+					vector._height = vector.h;
 					w = Math.max(w, vector.x + vector.w);
 					h = Math.max(h, vector.y + vector.h);
 					break;
+
 				case 'line':
+					vector.getHeight = function () {
+						return Math.max(this.y1, this.y2);
+					};
+
 					w = Math.max(w, vector.x1, vector.x2);
 					h = Math.max(h, vector.y1, vector.y2);
 					break;
+
 				case 'polyline':
+					vector.getHeight = function () {
+						return this.points.reduce((maxY, point) => Math.max(maxY, point.y), 0);
+					};
+
 					for (let i2 = 0, l2 = vector.points.length; i2 < l2; i2++) {
 						w = Math.max(w, vector.points[i2].x);
 						h = Math.max(h, vector.points[i2].y);

@@ -1,8 +1,9 @@
-import { isNumber } from './helpers/variableType';
-import { pack, offsetVector } from './helpers/tools';
-import DocumentContext from './DocumentContext';
+import { isNumber } from './helpers/variableType.js';
+import { pack, offsetVector } from './helpers/tools.js';
+import DocumentContext from './DocumentContext.js';
 import { EventEmitter } from 'events';
-import { containsRTL, fixArabicTextUsingReplace } from './rtlUtils';
+import TextInlines from './TextInlines.js';
+import { reorderLine } from './bidi.js';
 
 /**
  * A line/vector writer, which adds elements to current page and sets
@@ -17,6 +18,7 @@ class ElementWriter extends EventEmitter {
 		super();
 		this._context = context;
 		this.contextStack = [];
+		this.verticalAlignmentStack = [];
 	}
 
 	/**
@@ -32,7 +34,8 @@ class ElementWriter extends EventEmitter {
 		let page = context.getCurrentPage();
 		let position = this.getCurrentPositionOnPage();
 
-		if (context.availableHeight < height || !page) {
+		// A list marker is drawn on the baseline of a line that already fits.
+		if (!page || (!line._isListMarker && context.availableHeight < height)) {
 			return false;
 		}
 
@@ -41,7 +44,7 @@ class ElementWriter extends EventEmitter {
 
 		this.alignLine(line);
 
-		addPageItem(page, {
+		this.addPageItem(page, {
 			type: 'line',
 			item: line
 		}, index);
@@ -55,10 +58,7 @@ class ElementWriter extends EventEmitter {
 	}
 
 	alignLine(line) {
-		// Skip alignment for list marker lines - their position is manually
-		// calculated in processList and should not be affected by inherited
-		// alignment or direction properties
-		if (line.listMarker) {
+		if (line._isListMarker) { // position of the marker is calculated in processList
 			return;
 		}
 
@@ -66,18 +66,8 @@ class ElementWriter extends EventEmitter {
 		let lineWidth = line.getWidth();
 
 		let alignment = line.inlines && line.inlines.length > 0 && line.inlines[0].alignment;
-		let isRTL = line.isRTL && line.isRTL();
 
 		let offset = 0;
-
-		// For RTL lines, apply special handling
-		if (isRTL) {
-			if (!alignment || alignment === 'left') {
-				alignment = 'right';
-			}
-			this.adjustRTLInlines(line, width);
-		}
-
 		switch (alignment) {
 			case 'right':
 				offset = width - lineWidth;
@@ -87,300 +77,45 @@ class ElementWriter extends EventEmitter {
 				break;
 		}
 
+		let isJustified = alignment === 'justify' &&
+			!line.newLineForced &&
+			!line.lastLineInParagraph &&
+			line.inlines.length > 1;
+
+		if (line.inlines && line.inlines.some(inline => inline._bidi)) {
+			if (alignment === 'justify' && !isJustified && line.inlines[0]._bidi && line.inlines[0]._bidi.baseLevel === 1) {
+				offset = width - lineWidth; // last line of the paragraph starts on the right
+			}
+			reorderLine(line, isJustified ? width - lineWidth : 0, (text, inline) => new TextInlines(null).widthOfText(text, inline));
+			isJustified = false;
+		}
+
 		if (offset) {
 			line.x = (line.x || 0) + offset;
 		}
 
-		if (alignment === 'justify' &&
-			!line.newLineForced &&
-			!line.lastLineInParagraph &&
-			line.inlines.length > 1) {
-			let additionalSpacing = (width - lineWidth) / (line.inlines.length - 1);
+		if (isJustified) {
+			// Whitespace trimmed from the line start is not a word gap (leadingCut includes -leadingIndent)
+			let firstInline = line.inlines[0];
+			let isFirstInlineTrimmed = line.leadingCut + (firstInline.leadingIndent || 0) > 0 && firstInline.text.trim() === '';
+			let hasGapAfter = i => !line.inlines[i].noNewLine && !(i === 0 && isFirstInlineTrimmed);
+
+			let gaps = 0;
+			for (let i = 0, l = line.inlines.length - 1; i < l; i++) {
+				if (hasGapAfter(i)) {
+					gaps++;
+				}
+			}
+			let additionalSpacing = gaps > 0 ? (width - lineWidth) / gaps : 0;
 
 			for (let i = 1, l = line.inlines.length; i < l; i++) {
-				offset = i * additionalSpacing;
+				let justifyShift = hasGapAfter(i - 1) ? additionalSpacing : 0;
+				offset += justifyShift;
 
 				line.inlines[i].x += offset;
-				line.inlines[i].justifyShift = additionalSpacing;
+				line.inlines[i].justifyShift = justifyShift;
 			}
 		}
-	}
-
-	/**
-	 * Adjust RTL inline positioning - reorder inlines for proper visual display.
-	 *
-	 * Implements a simplified Unicode Bidirectional Algorithm (UBA):
-	 * 0. Pre-split inlines at RTL↔neutral boundaries so punctuation like "/" between
-	 *    Arabic and Latin text is treated as a separate neutral inline
-	 * 1. Classify each inline as RTL, LTR, or neutral
-	 * 2. Group consecutive same-direction inlines into directional "runs"
-	 * 3. Resolve neutral runs: attach to adjacent run based on surrounding context
-	 * 4. Reverse the order of runs (base direction is RTL)
-	 * 5. Within each LTR run keep order; within each RTL run reverse inlines
-	 * 6. Recalculate x positions
-	 *
-	 * This preserves the positional relationship between adjacent text and
-	 * punctuation (e.g. "العربية/arabic" keeps the "/" attached correctly).
-	 *
-	 * @param {object} line - Line containing RTL text
-	 */
-	adjustRTLInlines(line) {
-		if (!line.inlines || line.inlines.length === 0) {
-			return;
-		}
-
-		const LTR_REGEX = /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]/;
-		const NUMBER_PUNCTUATION_REGEX = /^(\d+)([.:/\-)(]+)(\s*)$/;
-		// Characters that are "boundary neutral" — separators/punctuation between scripts
-		const BOUNDARY_NEUTRAL = /[/\\\-()[\]{}<>:;.,!?@#$%^&*_=+|~`'"،؛؟\s]/;
-
-		// --- Step 0: Pre-split inlines at RTL↔neutral and LTR↔neutral boundaries ---
-		// e.g. "العربية/" → ["العربية", "/"]  and  "hello-" → ["hello", "-"]
-		let splitInlines = [];
-		line.inlines.forEach(inline => {
-			let text = inline.text;
-			if (!text || text.length === 0) {
-				splitInlines.push(inline);
-				return;
-			}
-
-			let hasStrongRTL = containsRTL(text);
-			let hasStrongLTR = LTR_REGEX.test(text);
-
-			// Only split if the inline has strong directional chars AND trailing/leading neutrals
-			if ((hasStrongRTL || hasStrongLTR) && text.length > 1) {
-				// Split trailing neutral characters (e.g. "العربية/" → "العربية" + "/")
-				let trailingStart = text.length;
-				while (trailingStart > 0) {
-					let ch = text[trailingStart - 1];
-					if (BOUNDARY_NEUTRAL.test(ch) && !containsRTL(ch) && !LTR_REGEX.test(ch)) {
-						trailingStart--;
-					} else {
-						break;
-					}
-				}
-
-				// Split leading neutral characters (e.g. "/العربية" → "/" + "العربية")
-				let leadingEnd = 0;
-				while (leadingEnd < text.length) {
-					let ch = text[leadingEnd];
-					if (BOUNDARY_NEUTRAL.test(ch) && !containsRTL(ch) && !LTR_REGEX.test(ch)) {
-						leadingEnd++;
-					} else {
-						break;
-					}
-				}
-
-				// Only split if there's a meaningful core left
-				if ((leadingEnd > 0 || trailingStart < text.length) && leadingEnd < trailingStart) {
-					let leadingText = text.slice(0, leadingEnd);
-					let coreText = text.slice(leadingEnd, trailingStart);
-					let trailingText = text.slice(trailingStart);
-
-					if (leadingText) {
-						let clone = Object.assign({}, inline);
-						clone.text = leadingText;
-						clone.width = inline.font ? inline.font.widthOfString(leadingText, inline.fontSize, inline.fontFeatures) + ((inline.characterSpacing || 0) * (leadingText.length - 1)) : 0;
-						clone._isSplit = true;
-						splitInlines.push(clone);
-					}
-
-					if (coreText) {
-						let clone = Object.assign({}, inline);
-						clone.text = coreText;
-						clone.width = inline.font ? inline.font.widthOfString(coreText, inline.fontSize, inline.fontFeatures) + ((inline.characterSpacing || 0) * (coreText.length - 1)) : 0;
-						clone._isSplit = true;
-						splitInlines.push(clone);
-					}
-
-					if (trailingText) {
-						let clone = Object.assign({}, inline);
-						clone.text = trailingText;
-						clone.width = inline.font ? inline.font.widthOfString(trailingText, inline.fontSize, inline.fontFeatures) + ((inline.characterSpacing || 0) * (trailingText.length - 1)) : 0;
-						clone._isSplit = true;
-						splitInlines.push(clone);
-					}
-				} else {
-					splitInlines.push(inline);
-				}
-			} else {
-				splitInlines.push(inline);
-			}
-		});
-
-		// --- Step 1: Classify each inline ---
-		const classified = splitInlines.map(inline => {
-			let hasStrongLTR = LTR_REGEX.test(inline.text);
-			let hasStrongRTL = containsRTL(inline.text);
-			let dir;
-			if (hasStrongRTL && hasStrongLTR) {
-				// Mixed — treat as RTL (predominant for RTL lines)
-				dir = 'rtl';
-			} else if (hasStrongRTL) {
-				dir = 'rtl';
-			} else if (hasStrongLTR) {
-				dir = 'ltr';
-			} else {
-				dir = 'neutral'; // punctuation, digits, spaces only
-			}
-			return { inline, dir };
-		});
-
-		// --- Step 2: Build directional runs (groups of consecutive same-direction) ---
-		let runs = [];
-		let currentRun = null;
-		classified.forEach(item => {
-			if (!currentRun || currentRun.dir !== item.dir) {
-				currentRun = { dir: item.dir, inlines: [] };
-				runs.push(currentRun);
-			}
-			currentRun.inlines.push(item.inline);
-		});
-
-		// --- Step 3: Resolve neutral runs ---
-		// Step 3a: Bracket pair resolution (UBA rule N0).
-		// Find matching bracket pairs across runs. If the content between
-		// a "(" neutral run and a ")" neutral run is predominantly one direction,
-		// merge the opening bracket, content, and closing bracket into that direction.
-		const OPEN_BRACKETS = /[(\\[{<]/;
-	//	const CLOSE_BRACKETS = /[)\]}>]/;
-		const BRACKET_MATCH = { '(': ')', '[': ']', '{': '}', '<': '>' };
-
-		for (let i = 0; i < runs.length; i++) {
-			if (runs[i].dir !== 'neutral') continue;
-
-			// Check if this neutral run contains an opening bracket
-			let openBracket = null;
-			for (let k = 0; k < runs[i].inlines.length; k++) {
-				let txt = runs[i].inlines[k].text.trim();
-				if (OPEN_BRACKETS.test(txt)) {
-					openBracket = txt.match(OPEN_BRACKETS)[0];
-					break;
-				}
-			}
-			if (!openBracket) continue;
-
-			let closeBracket = BRACKET_MATCH[openBracket];
-
-			// Search forward for the matching closing bracket
-			for (let j = i + 1; j < runs.length; j++) {
-				if (runs[j].dir === 'neutral') {
-					let hasClose = false;
-					for (let k = 0; k < runs[j].inlines.length; k++) {
-						if (runs[j].inlines[k].text.indexOf(closeBracket) >= 0) {
-							hasClose = true;
-							break;
-						}
-					}
-					if (!hasClose) continue;
-
-					// Found matching close bracket at run j.
-					// Determine predominant direction of content between i and j
-					let innerLtr = 0, innerRtl = 0;
-					for (let m = i + 1; m < j; m++) {
-						if (runs[m].dir === 'ltr') innerLtr += runs[m].inlines.length;
-						else if (runs[m].dir === 'rtl') innerRtl += runs[m].inlines.length;
-					}
-
-					// Resolve bracket pair to inner content direction, or LTR if neutral-only
-					let pairDir = innerLtr >= innerRtl ? 'ltr' : 'rtl';
-
-					// Set the direction for the opening and closing bracket runs
-					runs[i].dir = pairDir;
-					runs[j].dir = pairDir;
-					break; // only match the first closing bracket
-				}
-			}
-		}
-
-		// Step 3b: General neutral resolution.
-		// A neutral run takes the direction of its neighbors. If both neighbors
-		// agree, use that direction. If they disagree, use the base direction (RTL).
-		// If only one neighbor exists, use that neighbor's resolved direction.
-		for (let i = 0; i < runs.length; i++) {
-			if (runs[i].dir !== 'neutral') continue;
-
-			let prevDir = null;
-			for (let j = i - 1; j >= 0; j--) {
-				if (runs[j].dir !== 'neutral') { prevDir = runs[j].dir; break; }
-			}
-			let nextDir = null;
-			for (let j = i + 1; j < runs.length; j++) {
-				if (runs[j].dir !== 'neutral') { nextDir = runs[j].dir; break; }
-			}
-
-			if (prevDir && nextDir) {
-				runs[i].dir = (prevDir === nextDir) ? prevDir : 'rtl';
-			} else if (prevDir) {
-				runs[i].dir = prevDir;
-			} else if (nextDir) {
-				runs[i].dir = nextDir;
-			} else {
-				runs[i].dir = 'rtl'; // all neutral → base direction
-			}
-		}
-
-		// --- Step 3c: Merge adjacent runs that now share the same direction ---
-		let merged = [runs[0]];
-		for (let i = 1; i < runs.length; i++) {
-			let last = merged[merged.length - 1];
-			if (last.dir === runs[i].dir) {
-				last.inlines = last.inlines.concat(runs[i].inlines);
-			} else {
-				merged.push(runs[i]);
-			}
-		}
-		runs = merged;
-
-		// --- Step 4: Reverse run order (base direction is RTL) ---
-		runs.reverse();
-
-		// --- Step 5: Within each RTL run, reverse the inline order ---
-		runs.forEach(run => {
-			if (run.dir === 'rtl') {
-				run.inlines.reverse();
-			}
-			// LTR runs keep their original inline order
-		});
-
-		// --- Step 6: Flatten, apply bracket mirroring, recalculate x positions ---
-		// UBA Rule L4: after reordering, mirror bracket glyphs in RTL context
-		let reorderedInlines = [];
-		let currentX = 0;
-		const MIRROR_MAP = { '(': ')', ')': '(', '[': ']', ']': '[', '{': '}', '}': '{', '<': '>', '>': '<' };
-
-		runs.forEach(run => {
-			run.inlines.forEach(inline => {
-				// Apply context-aware bracket mirroring for RTL inlines that contain Arabic text
-				if (run.dir === 'rtl' && containsRTL(inline.text)) {
-					inline.text = fixArabicTextUsingReplace(inline.text);
-				}
-
-				// UBA Rule L4: Mirror standalone bracket characters in RTL runs.
-				// After Step 5 reversed the inline order, brackets like "(" and ")"
-				// are in swapped positions. Mirroring the glyph restores correct visuals.
-				// e.g. reversed ")" at position 0 → mirror to "(" → visually correct.
-				if (run.dir === 'rtl' && !containsRTL(inline.text) && !LTR_REGEX.test(inline.text)) {
-					let mirrored = '';
-					for (let c = 0; c < inline.text.length; c++) {
-						let ch = inline.text[c];
-						mirrored += MIRROR_MAP[ch] !== undefined ? MIRROR_MAP[ch] : ch;
-					}
-					inline.text = mirrored;
-				}
-
-				// Fix number+punctuation rendering in RTL context
-				if (run.dir === 'rtl' && NUMBER_PUNCTUATION_REGEX.test(inline.text)) {
-					inline.text = inline.text.replace(NUMBER_PUNCTUATION_REGEX, ' $3$2$1');
-				}
-
-				inline.x = currentX;
-				currentX += inline.width;
-				reorderedInlines.push(inline);
-			});
-		});
-
-		line.inlines = reorderedInlines;
 	}
 
 	addImage(image, index) {
@@ -401,7 +136,7 @@ class ElementWriter extends EventEmitter {
 
 		this.alignImage(image);
 
-		addPageItem(page, {
+		this.addPageItem(page, {
 			type: 'image',
 			item: image
 		}, index);
@@ -423,6 +158,15 @@ class ElementWriter extends EventEmitter {
 
 			return false;
 		}
+
+		node = pack(node);
+		node.canvas = node.canvas.map(vector => {
+			let copy = pack(vector);
+			if (copy.type === 'polyline') {
+				copy.points = copy.points.map(point => pack(point));
+			}
+			return copy;
+		});
 
 		this.alignCanvas(node);
 
@@ -458,9 +202,9 @@ class ElementWriter extends EventEmitter {
 
 		this.alignImage(image);
 
-		addPageItem(page, {
+		this.addPageItem(page, {
 			type: 'svg',
-			item: image
+			item: pack(image)
 		}, index);
 
 		context.moveDown(image._height);
@@ -514,7 +258,7 @@ class ElementWriter extends EventEmitter {
 		attachment.x = context.x + attachment._x;
 		attachment.y = context.y;
 
-		addPageItem(page, {
+		this.addPageItem(page, {
 			type: 'attachment',
 			item: attachment
 		}, index);
@@ -527,6 +271,9 @@ class ElementWriter extends EventEmitter {
 	alignImage(image) {
 		let width = this.context().availableWidth;
 		let imageWidth = image._minWidth;
+		if (image._margin) {
+			imageWidth -= image._margin[0] + image._margin[2];
+		}
 		let offset = 0;
 		switch (image._alignment) {
 			case 'right':
@@ -545,6 +292,9 @@ class ElementWriter extends EventEmitter {
 	alignCanvas(node) {
 		let width = this.context().availableWidth;
 		let canvasWidth = node._minWidth;
+		if (node._margin) {
+			canvasWidth -= node._margin[0] + node._margin[2];
+		}
 		let offset = 0;
 		switch (node._alignment) {
 			case 'right':
@@ -571,7 +321,7 @@ class ElementWriter extends EventEmitter {
 
 		if (page) {
 			offsetVector(vector, ignoreContextX ? 0 : context.x, ignoreContextY ? 0 : context.y);
-			addPageItem(page, {
+			this.addPageItem(page, {
 				type: 'vector',
 				item: vector
 			}, index);
@@ -582,7 +332,7 @@ class ElementWriter extends EventEmitter {
 	beginClip(width, height) {
 		let ctx = this.context();
 		let page = ctx.getCurrentPage();
-		page.items.push({
+		this.addPageItem(page, {
 			type: 'beginClip',
 			item: { x: ctx.x, y: ctx.y, width: width, height: height }
 		});
@@ -592,7 +342,7 @@ class ElementWriter extends EventEmitter {
 	endClip() {
 		let ctx = this.context();
 		let page = ctx.getCurrentPage();
-		page.items.push({
+		this.addPageItem(page, {
 			type: 'endClip'
 		});
 		return true;
@@ -604,7 +354,8 @@ class ElementWriter extends EventEmitter {
 			type: 'beginVerticalAlignment',
 			item: { verticalAlignment: verticalAlignment }
 		};
-		page.items.push(item);
+		this.addPageItem(page, item);
+		this.verticalAlignmentStack.push({ item: item, page: page });
 		return item;
 	}
 
@@ -614,8 +365,50 @@ class ElementWriter extends EventEmitter {
 			type: 'endVerticalAlignment',
 			item: { verticalAlignment: verticalAlignment }
 		};
-		page.items.push(item);
+		this.addPageItem(page, item);
+		this.verticalAlignmentStack.pop();
 		return item;
+	}
+
+	/**
+	 * Continues the open vertical alignment block on the current page
+	 *
+	 * @param {object} beginItem
+	 */
+	moveVerticalAlignment(beginItem) {
+		let page = this.context().getCurrentPage();
+		this.addPageItem(page, beginItem);
+		this.verticalAlignmentStack.find(({ item }) => item === beginItem).page = page;
+	}
+
+	/**
+	 * Returns the begin item of the innermost vertical alignment block
+	 * if it is still open and was started on the current page.
+	 *
+	 * @returns {object|null}
+	 */
+	getOpenVerticalAlignment() {
+		let verticalAlignment = this.verticalAlignmentStack[this.verticalAlignmentStack.length - 1];
+		if (verticalAlignment && verticalAlignment.page === this.context().getCurrentPage()) {
+			return verticalAlignment.item;
+		}
+		return null;
+	}
+
+	/**
+	 * Returns the index on the current page where cell backgrounds are inserted.
+	 * Inside an open vertical alignment block, backgrounds are inserted right after
+	 * its begin item, so they are moved together with the aligned content.
+	 *
+	 * @returns {number}
+	 */
+	getBackgroundInsertIndex() {
+		let ctx = this.context();
+		let verticalAlignment = this.getOpenVerticalAlignment();
+		if (verticalAlignment) {
+			return ctx.getCurrentPage().items.indexOf(verticalAlignment) + 1;
+		}
+		return ctx.backgroundLength[ctx.page];
 	}
 
 	addFragment(block, useBlockXOffset, useBlockYOffset, dontUpdateContextPosition) {
@@ -626,59 +419,88 @@ class ElementWriter extends EventEmitter {
 			return false;
 		}
 
+		// Positions are shared by leaf nodes and their containers. Update each
+		// recorded position once, after the fragment has found its destination.
+		(block.positions || []).forEach(position => {
+			let left = position.left + (position._isAbsolutePosition ? 0 : useBlockXOffset ? (block.xOffset || 0) : ctx.x);
+			let top = position.top + (position._isAbsolutePosition ? 0 : useBlockYOffset ? (block.yOffset || 0) : ctx.y);
+			let pagePosition = ctx.getCurrentPosition();
+			Object.assign(position, pagePosition, {
+				left,
+				top,
+				horizontalRatio: (left - ctx.pageMargins.left) / pagePosition.pageInnerWidth,
+				verticalRatio: (top - ctx.pageMargins.top) / pagePosition.pageInnerHeight
+			});
+			if (ctx.isAbsolutePosition) {
+				position._isAbsolutePosition = true;
+			}
+			if (this.contextStack.length > 0) {
+				page.positions = page.positions || [];
+				page.positions.push(position);
+			}
+		});
+
+		let unbreakableFillsInserted = 0;
+
 		block.items.forEach(item => {
+			const xOffset = item._isAbsolutePosition ? 0 : useBlockXOffset ? (block.xOffset || 0) : ctx.x;
+			const yOffset = item._isAbsolutePosition ? 0 : useBlockYOffset ? (block.yOffset || 0) : ctx.y;
 			switch (item.type) {
 				case 'line':
 					var l = item.item.clone();
 
-					if (l._node) {
-						l._node.positions[0].pageNumber = ctx.page + 1;
-					}
-					l.x = (l.x || 0) + (useBlockXOffset ? (block.xOffset || 0) : ctx.x);
-					l.y = (l.y || 0) + (useBlockYOffset ? (block.yOffset || 0) : ctx.y);
+					l.x = (l.x || 0) + xOffset;
+					l.y = (l.y || 0) + yOffset;
 
-					page.items.push({
+					this.addPageItem(page, {
 						type: 'line',
 						item: l
-					});
+					}, undefined, item._isAbsolutePosition || ctx.isAbsolutePosition);
 					break;
 
 				case 'vector':
 					var v = pack(item.item);
+					if (v.type === 'polyline') {
+						v.points = v.points.map(point => pack(point));
+					}
 
-					offsetVector(v, useBlockXOffset ? (block.xOffset || 0) : ctx.x, useBlockYOffset ? (block.yOffset || 0) : ctx.y);
+					offsetVector(v, xOffset, yOffset);
 					if (v._isFillColorFromUnbreakable) {
 						// If the item is a fillColor from an unbreakable block
 						// We have to add it at the beginning of the items body array of the page
+						// (or of the open vertical alignment block, see getBackgroundInsertIndex),
+						// after the fills already inserted from this block so that they keep their draw order
 						delete v._isFillColorFromUnbreakable;
-						const endOfBackgroundItemsIndex = ctx.backgroundLength[ctx.page];
-						page.items.splice(endOfBackgroundItemsIndex, 0, {
+						const endOfBackgroundItemsIndex = this.getBackgroundInsertIndex() + unbreakableFillsInserted;
+						unbreakableFillsInserted++;
+						this.addPageItem(page, {
 							type: 'vector',
 							item: v
-						});
+						}, endOfBackgroundItemsIndex, item._isAbsolutePosition || ctx.isAbsolutePosition);
 					} else {
-						page.items.push({
+						this.addPageItem(page, {
 							type: 'vector',
 							item: v
-						});
+						}, undefined, item._isAbsolutePosition || ctx.isAbsolutePosition);
 					}
 					break;
 
 				case 'image':
 				case 'svg':
+				case 'attachment':
 				case 'beginClip':
 				case 'endClip':
 				case 'beginVerticalAlignment':
 				case 'endVerticalAlignment':
 					var img = pack(item.item);
 
-					img.x = (img.x || 0) + (useBlockXOffset ? (block.xOffset || 0) : ctx.x);
-					img.y = (img.y || 0) + (useBlockYOffset ? (block.yOffset || 0) : ctx.y);
+					img.x = (img.x || 0) + xOffset;
+					img.y = (img.y || 0) + yOffset;
 
-					page.items.push({
+					this.addPageItem(page, {
 						type: item.type,
 						item: img
-					});
+					}, undefined, item._isAbsolutePosition || ctx.isAbsolutePosition);
 					break;
 			}
 		});
@@ -701,8 +523,12 @@ class ElementWriter extends EventEmitter {
 	 * @param {number} height
 	 */
 	pushContext(contextOrWidth, height) {
+		let absolutePositionContext;
 		if (contextOrWidth === undefined) {
-			height = this.context().getCurrentPage().height - this.context().pageMargins.top - this.context().pageMargins.bottom;
+			// Ordinary fragments retain the page dimensions for absolute content.
+			// Explicitly sized contexts (headers, footers, backgrounds) keep their own.
+			absolutePositionContext = this.context().absolutePositionContext || this.context();
+			height = this.context().getCurrentPage().pageSize.height - this.context().pageMargins.top - this.context().pageMargins.bottom;
 			contextOrWidth = this.context().availableWidth;
 		}
 
@@ -710,6 +536,9 @@ class ElementWriter extends EventEmitter {
 			let width = contextOrWidth;
 			contextOrWidth = new DocumentContext();
 			contextOrWidth.addPage({ width: width, height: height }, { left: 0, right: 0, top: 0, bottom: 0 });
+			contextOrWidth.absolutePositionContext = absolutePositionContext;
+			// Ordinary fragments remain in the same detached flow as their parent.
+			contextOrWidth.detachedBlock = absolutePositionContext ? this.context().detachedBlock : undefined;
 		}
 
 		this.contextStack.push(this.context());
@@ -721,15 +550,29 @@ class ElementWriter extends EventEmitter {
 	}
 
 	getCurrentPositionOnPage() {
-		return (this.contextStack[0] || this.context()).getCurrentPosition();
+		let context = this.context();
+		let position = context.getCurrentPosition();
+		if (context.isAbsolutePosition) {
+			position._isAbsolutePosition = true;
+		}
+		if (this.contextStack.length > 0) {
+			let page = context.getCurrentPage();
+			page.positions = page.positions || [];
+			page.positions.push(position);
+		}
+		return position;
 	}
-}
 
-function addPageItem(page, item, index) {
-	if (index === null || index === undefined || index < 0 || index > page.items.length) {
-		page.items.push(item);
-	} else {
-		page.items.splice(index, 0, item);
+	addPageItem(page, item, index, isAbsolutePosition = this.context().isAbsolutePosition) {
+		// keep the flag on this occurrence, not on a reusable input node or vector
+		if (isAbsolutePosition) {
+			item._isAbsolutePosition = true;
+		}
+		if (index === null || index === undefined || index < 0 || index > page.items.length) {
+			page.items.push(item);
+		} else {
+			page.items.splice(index, 0, item);
+		}
 	}
 }
 

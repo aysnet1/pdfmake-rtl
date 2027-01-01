@@ -1,6 +1,6 @@
-import ElementWriter from './ElementWriter';
-import { normalizePageSize, normalizePageMargin } from './PageSize';
-import DocumentContext from './DocumentContext';
+import ElementWriter from './ElementWriter.js';
+import { normalizePageSize, normalizePageMargin } from './PageSize.js';
+import DocumentContext from './DocumentContext.js';
 
 /**
  * An extended ElementWriter which can handle:
@@ -14,9 +14,12 @@ class PageElementWriter extends ElementWriter {
 
 	/**
 	 * @param {DocumentContext} context
+	 * @param {string} unbreakableOverflow
 	 */
-	constructor(context) {
+	constructor(context, unbreakableOverflow = 'allowBreak') {
 		super(context);
+		this.unbreakableOverflow = unbreakableOverflow;
+		this.isAuxiliaryContext = false;
 		this.transactionLevel = 0;
 		this.repeatables = [];
 	}
@@ -66,11 +69,15 @@ class PageElementWriter extends ElementWriter {
 	}
 
 	addFragment(fragment, useBlockXOffset, useBlockYOffset, dontUpdateContextPosition) {
-		return this._fitOnPage(() => super.addFragment(fragment, useBlockXOffset, useBlockYOffset, dontUpdateContextPosition));
+		return this._fitOnPage(() => super.addFragment(fragment, useBlockXOffset, useBlockYOffset, dontUpdateContextPosition), true);
 	}
 
-	moveToNextPage(pageOrientation) {
+	moveToNextPage(pageOrientation, updateContext) {
+		let snakingColumnGroup = updateContext && this.context().snapshots.filter(snapshot => snapshot.snakingColumns && !snapshot.overflowed).pop();
 		let nextPage = this.context().moveToNextPage(pageOrientation);
+		if (updateContext) {
+			updateContext(this.context());
+		}
 
 		// moveToNextPage is called multiple times for table, because is called for each column
 		// and repeatables are inserted only in the first time. If columns are used, is needed
@@ -78,11 +85,21 @@ class PageElementWriter extends ElementWriter {
 		this.repeatables.forEach(function (rep) {
 			if (rep.insertedOnPages[this.context().page] === undefined) {
 				rep.insertedOnPages[this.context().page] = true;
-				this.addFragment(rep, true);
+				// Ancestor headers keep their original X; only this group's headers move.
+				let useCurrentX = snakingColumnGroup && rep.snakingColumnGroup === snakingColumnGroup;
+				this.addFragment(rep, !useCurrentX);
 			} else {
 				this.context().moveDown(rep.height);
 			}
 		}, this);
+
+		if (snakingColumnGroup) {
+			// Every inner column starts below ancestor headers, which repeat only on pages.
+			const ancestorHeight = this.repeatables.reduce((height, rep) =>
+				height + (rep.snakingColumnGroup !== snakingColumnGroup ? rep.height : 0), 0);
+			snakingColumnGroup.y += ancestorHeight;
+			snakingColumnGroup.availableHeight -= ancestorHeight;
+		}
 
 		this.emit('pageChanged', {
 			prevPage: nextPage.prevPage,
@@ -106,6 +123,7 @@ class PageElementWriter extends ElementWriter {
 
 	beginUnbreakableBlock(width, height) {
 		if (this.transactionLevel++ === 0) {
+			this.isAuxiliaryContext = width !== undefined || height !== undefined;
 			this.originalX = this.context().x;
 			this.pushContext(width, height);
 		}
@@ -117,8 +135,9 @@ class PageElementWriter extends ElementWriter {
 			this.popContext();
 
 			let nbPages = unbreakableContext.pages.length;
+			let overflowed = nbPages > 1;
 			if (nbPages > 0) {
-				// no support for multi-page unbreakableBlocks
+				// Commit a single fragment; oversized content is retried by the layout builder.
 				let fragment = unbreakableContext.pages[0];
 				fragment.xOffset = forcedX;
 				fragment.yOffset = forcedY;
@@ -141,9 +160,30 @@ class PageElementWriter extends ElementWriter {
 				if (forcedX !== undefined || forcedY !== undefined) {
 					super.addFragment(fragment, true, true, true);
 				} else {
-					this.addFragment(fragment);
+					// Repeatable headers can leave less space than the temporary context.
+					const context = this.context();
+					const pageCount = context.pages.length;
+					const added = this.addFragment(fragment);
+					if (!added && context.pages.length > pageCount) {
+						context.getCurrentPage().createdByFailedUnbreakableBlock = true;
+					}
+					overflowed = !added || overflowed;
 				}
 			}
+
+			// Report oversized content so the layout can be retried with page breaks enabled.
+			const needsBreak = overflowed && forcedX === undefined && forcedY === undefined;
+			this.checkUnbreakableOverflow(needsBreak);
+			this.isAuxiliaryContext = false;
+			return needsBreak;
+		}
+	}
+
+	checkUnbreakableOverflow(overflowed) {
+		if (overflowed && this.unbreakableOverflow === 'error' && !this.isAuxiliaryContext) {
+			const error = new Error('Unbreakable block cannot fit on a single page within the available space.');
+			error.code = 'UNBREAKABLE_BLOCK_OVERFLOW';
+			throw error;
 		}
 	}
 
@@ -166,6 +206,7 @@ class PageElementWriter extends ElementWriter {
 	}
 
 	pushToRepeatables(rep) {
+		rep.snakingColumnGroup = this.context().snapshots.filter(snapshot => snapshot.snakingColumns && !snapshot.overflowed).pop();
 		this.repeatables.push(rep);
 	}
 
@@ -173,11 +214,137 @@ class PageElementWriter extends ElementWriter {
 		this.repeatables.pop();
 	}
 
-	_fitOnPage(addFct) {
+	/**
+	 * Move to the next column in a column group (snaking columns).
+	 * Handles repeatables and emits columnChanged event.
+	 * @param {Function} [updateContext] - Adjust the new column before inserting repeatables
+	 */
+	moveToNextColumn(updateContext) {
+		let snakingColumnGroup = this.context().snapshots.filter(snapshot => snapshot.snakingColumns && !snapshot.overflowed).pop();
+		let nextColumn = this.context().moveToNextColumn();
+		if (updateContext) {
+			updateContext(this.context());
+		}
+
+		// Only this group's headers repeat between columns; ancestor headers repeat on new pages.
+		this.repeatables.forEach(function (rep) {
+			if (snakingColumnGroup && rep.snakingColumnGroup === snakingColumnGroup) {
+				this.addFragment(rep, false);
+			}
+		}, this);
+
+		this.emit('columnChanged', {
+			prevY: nextColumn.prevY,
+			y: this.context().y
+		});
+	}
+
+	/**
+	 * Check if currently in a column group that can move to next column.
+	 * Only returns true if snakingColumns is enabled for the column group.
+	 * @returns {boolean}
+	 */
+	canMoveToNextColumn() {
+		let ctx = this.context();
+		let snakingSnapshot = ctx.getSnakingSnapshot();
+
+		if (snakingSnapshot) {
+			// Check if we're inside a nested (non-snaking) column group.
+			// If so, don't allow a snaking column move — it would corrupt
+			// the inner row's layout (e.g. product name in col 1, price in col 2).
+			// The inner row should complete via normal page break instead.
+			for (let i = ctx.snapshots.length - 1; i >= 0; i--) {
+				let snap = ctx.snapshots[i];
+				if (snap.snakingColumns) {
+					break; // Reached the snaking snapshot, no inner groups found
+				}
+				if (!snap.overflowed) {
+					return false; // Found a non-snaking, non-overflowed inner group
+				}
+			}
+
+			let overflowCount = 0;
+			for (let i = ctx.snapshots.length - 1; i >= 0; i--) {
+				if (ctx.snapshots[i].overflowed) {
+					overflowCount++;
+				} else {
+					break;
+				}
+			}
+
+			if (snakingSnapshot.columnWidths &&
+				overflowCount >= snakingSnapshot.columnWidths.length - 1) {
+				return false;
+			}
+
+			let currentColumnWidth = ctx.availableWidth || ctx.lastColumnWidth || 0;
+			let nextColumnWidth = snakingSnapshot.columnWidths ?
+				snakingSnapshot.columnWidths[overflowCount + 1] : currentColumnWidth;
+
+			if (snakingSnapshot.snakingRTL) { // next column is on the left
+				return overflowCount + 1 < snakingSnapshot.rtlColumnCount;
+			}
+
+			let nextX = ctx.x + currentColumnWidth + (snakingSnapshot.gap || 0);
+			let page = ctx.getCurrentPage();
+			let pageWidth = page.pageSize.width;
+			let rightMargin = page.pageMargins ? page.pageMargins.right : 0;
+			let parentRightMargin = ctx.marginXTopParent ? ctx.marginXTopParent[1] : 0;
+			let rightBoundary = pageWidth - rightMargin - parentRightMargin;
+
+			return (nextX + nextColumnWidth) <= (rightBoundary + 1);
+		}
+		return false;
+	}
+
+	_fitOnPage(addFct, allowFailure = false) {
 		let position = addFct();
 		if (!position) {
-			this.moveToNextPage();
-			position = addFct();
+			if (this.canMoveToNextColumn()) {
+				this.moveToNextColumn();
+				position = addFct();
+			}
+
+			if (!position) {
+				let ctx = this.context();
+				let snakingSnapshot = ctx.getSnakingSnapshot();
+
+				if (snakingSnapshot) {
+					if (ctx.isInNestedNonSnakingGroup()) {
+						// Inside a table cell within snaking columns — use standard page break.
+						// Don't reset snaking state; the table handles its own breaks.
+						// Column breaks happen between rows in processTable instead.
+						this.moveToNextPage();
+					} else {
+						this.moveToNextPage(undefined, context => {
+							// Keep the inner column width while resetting the snaking group.
+							let savedLastColumnWidth = context.lastColumnWidth;
+							context.resetSnakingColumnsForNewPage();
+							context.lastColumnWidth = savedLastColumnWidth;
+						});
+					}
+
+					position = addFct();
+				} else {
+					while (ctx.snapshots.length > 0 && ctx.snapshots[ctx.snapshots.length - 1].overflowed) {
+						let popped = ctx.snapshots.pop();
+						let prevSnapshot = ctx.snapshots[ctx.snapshots.length - 1];
+						if (prevSnapshot) {
+							ctx.x = prevSnapshot.x;
+							ctx.y = prevSnapshot.y;
+							ctx.availableHeight = prevSnapshot.availableHeight;
+							ctx.availableWidth = popped.availableWidth;
+							ctx.lastColumnWidth = prevSnapshot.lastColumnWidth;
+						}
+					}
+
+					this.moveToNextPage();
+					position = addFct();
+				}
+			}
+		}
+		if (!position && !allowFailure) {
+			throw new Error('Content cannot fit on a page within the available space.');
 		}
 		return position;
 	}

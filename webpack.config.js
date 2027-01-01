@@ -1,11 +1,17 @@
 var path = require('path');
-var fs = require('fs');
 var TerserPlugin = require('terser-webpack-plugin');
-var StringReplacePlugin = require("string-replace-webpack-plugin");
 var webpack = require('webpack');
 var pkg = require('./package.json');
 
+var stringReplaceLoader = path.join(__dirname, './build-tools/string-replace-loader.js');
+
 var banner = '/*! ' + pkg.name + ' v' + pkg.version + ', @license ' + pkg.license + ', @link ' + pkg.homepage + ' */';
+
+var licenses = {
+	html: 'Contains htmlparser2 and entities in the file for Node.js, see build/extensions/THIRD-PARTY-LICENSES.md',
+	markdown: 'Contains marked, and htmlparser2 and entities in the file for Node.js, see build/extensions/THIRD-PARTY-LICENSES.md',
+	latex: 'Contains MathJax and mhchemParser (Apache-2.0), see build/extensions/THIRD-PARTY-LICENSES.md'
+};
 
 var supportedBrowsers = {
 	"chrome": "109",
@@ -14,7 +20,18 @@ var supportedBrowsers = {
 	"safari": "14"
 };
 
-module.exports = {
+var babel = {
+	loader: 'babel-loader',
+	options: {
+		sourceType: 'unambiguous', // some packages are CommonJS
+		presets: [
+			['@babel/preset-env', { targets: supportedBrowsers, modules: false }]
+		]
+	}
+};
+
+var library = {
+	name: 'library',
 	mode: 'production',
 	entry: {
 		'pdfmake': './src/browser-extensions/pdfMake.js',
@@ -34,10 +51,7 @@ module.exports = {
 		fallback: {
 			crypto: false,
 			buffer: require.resolve('buffer/'),
-			util: require.resolve('util/'),
-			stream: require.resolve('stream-browserify'),
-			zlib: require.resolve('browserify-zlib'),
-			assert: require.resolve('assert/')
+			stream: require.resolve('stream-browserify')
 		}
 	},
 	module: {
@@ -46,58 +60,26 @@ module.exports = {
 				enforce: 'pre',
 				test: /\.js$/,
 				exclude: /node_modules/,
+				use: babel
+			},
+			// color profile is included in pdfkit.browser.mjs, its path is only a name
+			{
+				enforce: 'pre',
+				test: /pdfkit[/\\]js[/\\]pdfkit\.browser\.mjs$/,
 				use: {
-					loader: 'babel-loader',
+					loader: stringReplaceLoader,
 					options: {
-						presets: [
-							[
-								"@babel/preset-env",
-								{
-									targets: supportedBrowsers,
-									modules: false,
-									useBuiltIns: 'usage',
-									// TODO: after fix in babel remove corejs version and remove core-js dependency in package.json
-									corejs: "3.0.0",
-									loose: true
-								}
-							]
+						replacements: [
+							{
+								pattern: "new URL('./data/sRGB_IEC61966_2_1.icc', import.meta.url).href",
+								replacement: "'data/sRGB_IEC61966_2_1.icc'"
+							},
+							{
+								pattern: 'import.meta.url == null',
+								replacement: 'false'
+							}
 						]
 					}
-				}
-			},
-			// for fs don't use babel _interopDefault command
-			{
-				enforce: 'pre',
-				test: /pdfkit[/\\]js[/\\]/,
-				use: {
-					loader: StringReplacePlugin.replace({
-						replacements: [
-							{
-								pattern: "import fs from 'fs';",
-								replacement: function () {
-									return "var fs = require('fs');";
-								}
-							}
-						]
-					})
-				}
-			},
-			// transpile to inline only required file
-			{
-				enforce: 'pre',
-				test: /pdfkit[/\\]js[/\\]/,
-				use: {
-					loader: StringReplacePlugin.replace({
-						replacements: [
-							{
-								pattern: "fs.readFileSync(`${__dirname}/data/sRGB_IEC61966_2_1.icc`)",
-								replacement: function () {
-									const data = fs.readFileSync('node_modules/pdfkit/js/data/sRGB_IEC61966_2_1.icc');
-									return `Buffer("` + data.toString('base64') + `","base64");`;
-								}
-							}
-						]
-					})
 				}
 			},
 			{
@@ -106,27 +88,10 @@ module.exports = {
 				use: ["source-map-loader"],
 			},
 			{
-				test: /\.js$/,
-				include: /(pdfkit|linebreak|fontkit|saslprep|restructure|unicode-trie|unicode-properties|dfa|buffer|png-js|crypto-js)/,
-				use: {
-					loader: 'babel-loader',
-					options: {
-						presets: [
-							[
-								"@babel/preset-env",
-								{
-									targets: supportedBrowsers,
-									modules: false,
-									useBuiltIns: 'usage',
-									// TODO: after fix in babel remove corejs version and remove core-js dependency in package.json
-									corejs: "3.0.0",
-									loose: true
-								}
-							]
-						],
-						plugins: ["@babel/plugin-transform-modules-commonjs"]
-					}
-				}
+				test: /\.m?js$/,
+				// match names of packages only: core-js must not be transpiled, its files like "array-buffer.js" would import themselves
+				include: /[/\\]node_modules[/\\](@noble|@pdfmake|brotli|buffer|dfa|fflate|fontkit|linebreak|pdfkit|png-js|restructure|sax|unicode-properties|unicode-trie|xmldoc)[/\\]/,
+				use: babel
 			},
 			{
 				test: /pdfMake.js$/,
@@ -143,16 +108,15 @@ module.exports = {
 			{
 				test: /FileSaver.min.js$/,
 				use: {
-					loader: StringReplacePlugin.replace({
+					loader: stringReplaceLoader,
+					options: {
 						replacements: [
 							{
 								pattern: '"download"in HTMLAnchorElement.prototype',
-								replacement: function () {
-									return '(typeof HTMLAnchorElement !== "undefined" && "download" in HTMLAnchorElement.prototype)';
-								}
+								replacement: '(typeof HTMLAnchorElement !== "undefined" && "download" in HTMLAnchorElement.prototype)'
 							}
 						]
-					})
+					}
 				}
 			},
 		]
@@ -181,7 +145,6 @@ module.exports = {
 			process: 'process/browser', // require "process" library, fix "process is not defined" error, source: https://stackoverflow.com/a/64553486
 			Buffer: ['buffer', 'Buffer'] // require "buffer" library, fix "Buffer is not defined" error, source: https://github.com/webpack/changelog-v5/issues/10#issuecomment-615877593
 		}),
-		new StringReplacePlugin(),
 		new webpack.BannerPlugin({
 			banner: banner,
 			raw: true
@@ -189,3 +152,59 @@ module.exports = {
 	],
 	devtool: 'source-map'
 };
+
+/*
+ * Optional extensions, see src/extensions. Everything they need is inside of the files, so nothing else is installed.
+ * Files for browsers use the HTML parser of the browser, files for Node.js contain their own.
+ */
+var extensions = [
+	['html', './src/extensions/html/index.js', 'pdfMakeHtml'],
+	['markdown', './src/extensions/markdown/index.js', 'pdfMakeMarkdown'],
+	['latex', './src/extensions/latex/index.js', 'pdfMakeLatex'],
+	['node/html', './src/extensions/html/index-node.js', 'pdfMakeHtml'],
+	['node/markdown', './src/extensions/markdown/index-node.js', 'pdfMakeMarkdown']
+].map(function ([name, file, globalName]) {
+	return {
+		name: name,
+		mode: 'production',
+		entry: file,
+		output: {
+			path: path.join(__dirname, './build/extensions'),
+			filename: name + '.js',
+			library: { name: globalName, type: 'umd', export: 'default' },
+			globalObject: `typeof self !== 'undefined' ? self : this`
+		},
+		module: {
+			rules: [
+				{
+					test: /\.js$/,
+					use: {
+						loader: 'babel-loader',
+						options: {
+							babelrc: false,
+							configFile: false,
+							sourceType: 'unambiguous',
+							presets: [['@babel/preset-env', { targets: supportedBrowsers, modules: false }]]
+						}
+					}
+				}
+			]
+		},
+		performance: { hints: false },
+		optimization: {
+			minimizer: [
+				new TerserPlugin({
+					extractComments: false,
+					terserOptions: { format: { comments: /^\**!|@license|@preserve|copyright/i } }
+				})
+			]
+		},
+		plugins: [
+			// the smaller font of MathJax instead of its default one
+			new webpack.NormalModuleReplacementPlugin(/^#default-font\/svg\/default/, path.join(__dirname, 'node_modules/@mathjax/mathjax-tex-font/mjs/svg/default.js')),
+			new webpack.BannerPlugin({ banner: banner + '\n/*! ' + licenses[name.replace('node/', '')] + ' */', raw: true })
+		]
+	};
+});
+
+module.exports = [library].concat(extensions);

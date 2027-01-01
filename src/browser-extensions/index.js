@@ -1,13 +1,8 @@
-import pdfmakeBase from '../base';
-import OutputDocumentBrowser from './OutputDocumentBrowser';
-import URLResolver from '../URLResolver';
+import pdfmakeBase from '../base.js';
+import OutputDocumentBrowser from './OutputDocumentBrowser.js';
 import fs from 'fs';
-import configurator from 'core-js/configurator';
-
-// core-js: Polyfills will be used only if natives completely unavailable.
-configurator({
-	useNative: ['Promise']
-});
+import 'core-js/es/object/has-own.js'; // for Safari 14 and Firefox before 92
+import { registerStdFonts } from 'pdfkit';
 
 let defaultClientFonts = {
 	Roboto: {
@@ -27,29 +22,36 @@ let defaultClientFonts = {
 class pdfmake extends pdfmakeBase {
 	constructor() {
 		super();
-		this.urlResolver = () => new URLResolver(this.virtualfs);
 		this.fonts = defaultClientFonts;
 	}
 
 	addFontContainer(fontContainer) {
-		this.addVirtualFileSystem(fontContainer.vfs);
+		if (fontContainer.standardFonts) {
+			registerStdFonts(...fontContainer.standardFonts);
+		}
+		if (fontContainer.vfs) {
+			this.addVirtualFileSystem(fontContainer.vfs);
+		}
 		this.addFonts(fontContainer.fonts);
 	}
 
 	addVirtualFileSystem(vfs) {
-		for (let key in vfs) {
-			if (vfs.hasOwnProperty(key)) {
-				let data;
-				let encoding;
-				if (typeof vfs[key] === 'object') {
-					data = vfs[key].data;
-					encoding = vfs[key].encoding || 'base64';
-				} else {
-					data = vfs[key];
-					encoding = 'base64';
-				}
-				fs.writeFileSync(key, data, encoding);
+		if (vfs === null || vfs === undefined) {
+			throw new Error("Parameter 'vfs' is required.");
+		}
+
+		for (const filename of Object.keys(vfs)) {
+			const file = vfs[filename];
+			let data;
+			let encoding;
+			if (typeof file === 'object') {
+				data = file.data;
+				encoding = file.encoding || 'base64';
+			} else {
+				data = file;
+				encoding = 'base64';
 			}
+			fs.writeFileSync(filename, data, encoding);
 		}
 	}
 

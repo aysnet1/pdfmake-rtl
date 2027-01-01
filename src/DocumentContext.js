@@ -1,4 +1,4 @@
-import { isString } from './helpers/variableType';
+import { isString } from './helpers/variableType.js';
 import { EventEmitter } from 'events';
 
 /**
@@ -14,12 +14,27 @@ class DocumentContext extends EventEmitter {
 		this.availableWidth = undefined;
 		this.availableHeight = undefined;
 		this.page = -1;
+		this.activeMarginLeft = 0;
+		this.activeMarginRight = 0;
 
 		this.snapshots = [];
 		this.backgroundLength = [];
 	}
 
-	beginColumnGroup(marginXTopParent, bottomByPage = {}) {
+	beginColumnGroup(marginXTopParent, bottomByPage = {}, snakingColumns = false, columnGap = 0, columnWidths = null, snakingRTL = false) {
+		// Snaking columns of a right-to-left group start on the right side.
+		// Columns which do not fit on the page are not used, the same as in a left-to-right group.
+		let firstColumnOffset = 0;
+		let rtlColumnCount = 0;
+		if (snakingRTL && columnWidths && columnWidths.length > 0) {
+			rtlColumnCount = 1;
+			while (rtlColumnCount < columnWidths.length &&
+				columnWidths[0] + firstColumnOffset + columnGap + columnWidths[rtlColumnCount] <= this.availableWidth + 1) {
+				firstColumnOffset += columnGap + columnWidths[rtlColumnCount];
+				rtlColumnCount++;
+			}
+		}
+
 		this.snapshots.push({
 			x: this.x,
 			y: this.y,
@@ -34,9 +49,19 @@ class DocumentContext extends EventEmitter {
 				availableWidth: this.availableWidth,
 				page: this.page
 			},
-			lastColumnWidth: this.lastColumnWidth
+			lastColumnWidth: this.lastColumnWidth,
+			snakingColumns: snakingColumns,
+			activeMarginLeft: this.activeMarginLeft,
+			activeMarginRight: this.activeMarginRight,
+			columnOffset: this.pageMargins ? this.x - this.pageMargins.left : 0,
+			gap: columnGap,
+			columnWidths: columnWidths,
+			snakingRTL: snakingRTL,
+			firstColumnOffset: firstColumnOffset,
+			rtlColumnCount: rtlColumnCount
 		});
 
+		this.x += firstColumnOffset;
 		this.lastColumnWidth = 0;
 		if (marginXTopParent) {
 			this.marginXTopParent = marginXTopParent;
@@ -45,20 +70,78 @@ class DocumentContext extends EventEmitter {
 
 	updateBottomByPage() {
 		const lastSnapshot = this.snapshots[this.snapshots.length - 1];
+		if (!lastSnapshot) {
+			return;
+		}
 		const lastPage = this.page;
 		let previousBottom = -Number.MIN_VALUE;
-		if (lastSnapshot.bottomByPage[lastPage]) {
+		if (lastSnapshot.bottomByPage && lastSnapshot.bottomByPage[lastPage]) {
 			previousBottom = lastSnapshot.bottomByPage[lastPage];
 		}
-		lastSnapshot.bottomByPage[lastPage] = Math.max(previousBottom, this.y);
+		if (lastSnapshot.bottomByPage) {
+			lastSnapshot.bottomByPage[lastPage] = Math.max(previousBottom, this.y);
+		}
 	}
 
 	resetMarginXTopParent() {
 		this.marginXTopParent = null;
 	}
 
+	/**
+	 * Find the most recent (deepest) snaking column group snapshot.
+	 * @returns {object|null}
+	 */
+	getSnakingSnapshot() {
+		for (let i = this.snapshots.length - 1; i >= 0; i--) {
+			// Positioned content must not flow through its parent's columns.
+			if (this.snapshots[i].isDetachedBlock) {
+				break;
+			}
+			if (this.snapshots[i].snakingColumns) {
+				return this.snapshots[i];
+			}
+		}
+		return null;
+	}
+
+	inSnakingColumns() {
+		return !!this.getSnakingSnapshot();
+	}
+
+	/**
+	 * Check if we're inside a nested non-snaking column group (e.g., a table row)
+	 * within an outer snaking column group. This is used to prevent snaking-specific
+	 * breaks inside table cells — the table's own page break mechanism should handle
+	 * row breaks, and column breaks should happen between rows.
+	 * @returns {boolean}
+	 */
+	isInNestedNonSnakingGroup() {
+		for (let i = this.snapshots.length - 1; i >= 0; i--) {
+			let snap = this.snapshots[i];
+			if (snap.snakingColumns) {
+				return false; // Reached snaking snapshot without finding inner group
+			}
+			if (!snap.overflowed) {
+				return true; // Found non-snaking, non-overflowed inner group
+			}
+		}
+		return false;
+	}
+
 	beginColumn(width, offset, endingCell) {
+		// Find the correct snapshot for this column group.
+		// When a snaking column break (moveToNextColumn) occurs during inner column
+		// processing, overflowed snapshots may sit above this column group's snapshot.
+		// We need to skip past those to find the one from our beginColumnGroup call.
 		let saved = this.snapshots[this.snapshots.length - 1];
+		if (saved && saved.overflowed) {
+			for (let i = this.snapshots.length - 1; i >= 0; i--) {
+				if (!this.snapshots[i].overflowed) {
+					saved = this.snapshots[i];
+					break;
+				}
+			}
+		}
 
 		this.calculateBottomMost(saved, endingCell);
 
@@ -69,6 +152,7 @@ class DocumentContext extends EventEmitter {
 		this.availableHeight = saved.availableHeight;
 
 		this.lastColumnWidth = width;
+		saved.columnStart = { page: this.page, itemsLength: this.getCurrentPage().items.length };
 	}
 
 	calculateBottomMost(destContext, endingCell) {
@@ -90,6 +174,7 @@ class DocumentContext extends EventEmitter {
 
 	saveContextInEndingCell(endingCell) {
 		endingCell._columnEndingContext = {
+			documentContext: this,
 			page: this.page,
 			x: this.x,
 			y: this.y,
@@ -99,19 +184,67 @@ class DocumentContext extends EventEmitter {
 		};
 	}
 
-	completeColumnGroup(height, endingCell) {
+	completeColumnGroup(height, endingCell, movedTop) {
 		let saved = this.snapshots.pop();
+
+		// Track the maximum bottom position across all columns (including overflowed).
+		// Critical for snaking: content after columns must appear below the tallest column.
+		let maxBottomY = this.y;
+		let maxBottomPage = this.page;
+		let maxBottomAvailableHeight = this.availableHeight;
+
+		let overflowed = saved.overflowed;
+
+		// Pop overflowed snapshots created by moveToNextColumn (snaking columns).
+		// Merge their bottomMost values to find the true maximum.
+		while (saved && saved.overflowed) {
+			let bm = bottomMostContext(
+				{
+					page: maxBottomPage,
+					y: maxBottomY,
+					availableHeight: maxBottomAvailableHeight
+				},
+				saved.bottomMost || {}
+			);
+			maxBottomPage = bm.page;
+			maxBottomY = bm.y;
+			maxBottomAvailableHeight = bm.availableHeight;
+			saved = this.snapshots.pop();
+		}
+
+		if (!saved) {
+			return {};
+		}
+
+		if (overflowed) {
+			// Apply the max bottom from all overflowed columns to this base snapshot
+			if (
+				maxBottomPage > saved.bottomMost.page ||
+				(maxBottomPage === saved.bottomMost.page &&
+					maxBottomY > saved.bottomMost.y)
+			) {
+				saved.bottomMost = {
+					x: saved.x,
+					y: maxBottomY,
+					page: maxBottomPage,
+					availableHeight: maxBottomAvailableHeight,
+					availableWidth: saved.availableWidth
+				};
+			}
+		}
 
 		this.calculateBottomMost(saved, endingCell);
 
 		this.x = saved.x;
 
 		let y = saved.bottomMost.y;
-		if (height) {
+		height = Number(height); // other values, for example '*', are not supported by rows
+		if (height > 0) {
+			const previousBottom = saved.bottomByPage[saved.page] ?? saved.y;
 			if (saved.page === saved.bottomMost.page) {
-				if ((saved.y + height) > y) {
-					y = saved.y + height;
-				}
+				y = Math.max(y, saved.y + height);
+			} else if (movedTop !== undefined && previousBottom <= saved.y) {
+				y = Math.max(y, movedTop + height);
 			} else {
 				y += height;
 			}
@@ -125,17 +258,168 @@ class DocumentContext extends EventEmitter {
 			this.availableHeight -= (y - saved.bottomMost.y);
 		}
 
-		 if (height && (saved.bottomMost.y - saved.y < height)) {
-		 	this.height = height;
-		 } else {
+		if (height && (saved.bottomMost.y - saved.y < height)) {
+			this.height = height;
+		} else {
 			this.height = saved.bottomMost.y - saved.y;
-		 }
+		}
 
 		this.lastColumnWidth = saved.lastColumnWidth;
 		return saved.bottomByPage;
 	}
 
+	/**
+	 * Move to the next column in a column group (snaking columns).
+	 * Creates an overflowed snapshot to track that we've moved to the next column.
+	 * @returns {object} Position info for the new column
+	 */
+	moveToNextColumn() {
+		let prevY = this.y;
+		let snakingSnapshot = this.getSnakingSnapshot();
+
+		if (!snakingSnapshot) {
+			return { prevY: prevY, y: this.y };
+		}
+
+		// Update snaking snapshot's bottomMost with current position BEFORE resetting.
+		// This captures where content reached in the current column (overflow point).
+		this.calculateBottomMost(snakingSnapshot, null);
+
+		// Calculate new X position: move right by current column width + gap,
+		// or left by next column width + gap in a right-to-left group
+		let overflowCount = 0;
+		for (let i = this.snapshots.length - 1; i >= 0; i--) {
+			if (this.snapshots[i].overflowed) {
+				overflowCount++;
+			} else {
+				break;
+			}
+		}
+
+		let currentColumnWidth = (snakingSnapshot.columnWidths && snakingSnapshot.columnWidths[overflowCount]) || this.lastColumnWidth || this.availableWidth;
+		let nextColumnWidth = (snakingSnapshot.columnWidths && snakingSnapshot.columnWidths[overflowCount + 1]) || currentColumnWidth;
+		let marginWidth = this.activeMarginLeft - (snakingSnapshot.activeMarginLeft || 0) + this.activeMarginRight - (snakingSnapshot.activeMarginRight || 0);
+
+		this.lastColumnWidth = nextColumnWidth;
+
+		let gap = snakingSnapshot.gap || 0;
+		let newX = snakingSnapshot.snakingRTL ? this.x - (nextColumnWidth || 0) - gap : this.x + (currentColumnWidth || 0) + gap;
+		let newY = snakingSnapshot.y;
+
+		this.snapshots.push({
+			x: newX,
+			y: newY,
+			availableHeight: snakingSnapshot.availableHeight,
+			availableWidth: nextColumnWidth,
+			page: this.page,
+			overflowed: true,
+			bottomMost: {
+				x: newX,
+				y: newY,
+				availableHeight: snakingSnapshot.availableHeight,
+				availableWidth: nextColumnWidth,
+				page: this.page
+			},
+			lastColumnWidth: nextColumnWidth,
+			snakingColumns: true,
+			activeMarginLeft: snakingSnapshot.activeMarginLeft,
+			activeMarginRight: snakingSnapshot.activeMarginRight,
+			columnOffset: snakingSnapshot.columnOffset,
+			gap: snakingSnapshot.gap,
+			columnWidths: snakingSnapshot.columnWidths,
+			snakingRTL: snakingSnapshot.snakingRTL,
+			firstColumnOffset: snakingSnapshot.firstColumnOffset,
+			rtlColumnCount: snakingSnapshot.rtlColumnCount
+		});
+
+		this.x = newX;
+		this.y = newY;
+		this.availableHeight = snakingSnapshot.availableHeight;
+		this.availableWidth = nextColumnWidth - marginWidth;
+
+		// Sync non-overflowed inner snapshots (e.g. inner column groups for
+		// product/price rows) with the new snaking column position.
+		// Without this, inner beginColumn would read stale y/page/x values.
+		for (let i = this.snapshots.length - 2; i >= 0; i--) {
+			let snapshot = this.snapshots[i];
+			if (snapshot.overflowed || snapshot.snakingColumns) {
+				break; // Stop at first overflowed or snaking snapshot
+			}
+			snapshot.x = newX;
+			snapshot.y = newY;
+			snapshot.page = this.page;
+			snapshot.availableHeight = snakingSnapshot.availableHeight;
+			if (snapshot.bottomMost) {
+				snapshot.bottomMost.x = newX;
+				snapshot.bottomMost.y = newY;
+				snapshot.bottomMost.page = this.page;
+				snapshot.bottomMost.availableHeight = snakingSnapshot.availableHeight;
+			}
+		}
+
+		return { prevY: prevY, y: this.y };
+	}
+
+	/**
+	 * Reset snaking column state when moving to a new page.
+	 * Clears overflowed snapshots, resets X to left margin, sets width to first column,
+	 * and syncs all snapshots to new page coordinates.
+	 */
+	resetSnakingColumnsForNewPage() {
+		let snakingSnapshot = this.getSnakingSnapshot();
+		if (!snakingSnapshot) {
+			return;
+		}
+
+		let pageTopY = this.pageMargins.top;
+		let pageInnerHeight = this.getCurrentPage().pageSize.height - this.pageMargins.top - this.pageMargins.bottom;
+
+		// When moving to new page, start at first column.
+		// Reset width to FIRST column width, not last column from previous page.
+		let firstColumnWidth = snakingSnapshot.columnWidths ? snakingSnapshot.columnWidths[0] : (this.lastColumnWidth || this.availableWidth);
+
+		// Clean up overflowed snapshots
+		while (this.snapshots.length > 1 && this.snapshots[this.snapshots.length - 1].overflowed) {
+			this.snapshots.pop();
+		}
+
+		// Preserve margins opened inside the column group, including list indentation.
+		let columnX = this.pageMargins.left + (snakingSnapshot.columnOffset ?? (this.marginXTopParent ? this.marginXTopParent[0] : 0));
+		let marginLeft = this.activeMarginLeft - (snakingSnapshot.activeMarginLeft || 0);
+		let marginRight = this.activeMarginRight - (snakingSnapshot.activeMarginRight || 0);
+		let firstColumnOffset = snakingSnapshot.firstColumnOffset || 0;
+		this.x = columnX + firstColumnOffset + marginLeft;
+		this.availableWidth = firstColumnWidth - marginLeft - marginRight;
+		this.lastColumnWidth = firstColumnWidth;
+
+		// Sync snapshots in this flow to the new page state, preserving detached parents.
+		// Inner non-snaking groups also need the new page coordinates.
+		// This ensures nested structures (like inner product/price columns)
+		// don't retain stale values that would cause layout corruption.
+		let snakingIndex = this.snapshots.indexOf(this.getSnakingSnapshot()); // without the overflowed ones
+		for (let i = this.snapshots.length - 1; i >= 0; i--) {
+			let snapshot = this.snapshots[i];
+			if (snapshot.isDetachedBlock) {
+				break;
+			}
+			let isSnakingSnapshot = !!snapshot.snakingColumns;
+			let isInsideColumn = i > snakingIndex;
+			snapshot.x = columnX + (isInsideColumn ? firstColumnOffset : 0) + (snapshot.activeMarginLeft || 0) - (snakingSnapshot.activeMarginLeft || 0);
+			snapshot.y = isSnakingSnapshot ? pageTopY : this.y;
+			snapshot.availableHeight = isSnakingSnapshot ? pageInnerHeight : this.availableHeight;
+			snapshot.page = this.page;
+			if (snapshot.bottomMost) {
+				snapshot.bottomMost.x = snapshot.x;
+				snapshot.bottomMost.y = isSnakingSnapshot ? pageTopY : this.y;
+				snapshot.bottomMost.availableHeight = isSnakingSnapshot ? pageInnerHeight : this.availableHeight;
+				snapshot.bottomMost.page = this.page;
+			}
+		}
+	}
+
 	addMargin(left, right) {
+		this.activeMarginLeft += left;
+		this.activeMarginRight += right || 0;
 		this.x += left;
 		this.availableWidth -= left + (right || 0);
 	}
@@ -153,8 +437,10 @@ class DocumentContext extends EventEmitter {
 		const { pageCtx, isSnapshot } = this.pageSnapshot();
 		pageCtx.availableWidth = this.getCurrentPage().pageSize.width - this.pageMargins.left - this.pageMargins.right;
 		if (isSnapshot && this.marginXTopParent) {
-			pageCtx.availableWidth -= this.marginXTopParent[0];
-			pageCtx.availableWidth -= this.marginXTopParent[1];
+			// The outer column group also includes enclosing stack margins and list indents.
+			// Detached blocks do not save active margins.
+			pageCtx.availableWidth -= pageCtx.activeMarginLeft ?? this.marginXTopParent[0];
+			pageCtx.availableWidth -= pageCtx.activeMarginRight ?? this.marginXTopParent[1];
 		}
 	}
 
@@ -167,13 +453,14 @@ class DocumentContext extends EventEmitter {
 	}
 
 	moveTo(x, y) {
+		const context = this.absolutePositionContext || this;
 		if (x !== undefined && x !== null) {
 			this.x = x;
-			this.availableWidth = this.getCurrentPage().pageSize.width - this.x - this.pageMargins.right;
+			this.availableWidth = context.getCurrentPage().pageSize.width - this.x - context.pageMargins.right;
 		}
 		if (y !== undefined && y !== null) {
 			this.y = y;
-			this.availableHeight = this.getCurrentPage().pageSize.height - this.y - this.pageMargins.bottom;
+			this.availableHeight = context.getCurrentPage().pageSize.height - this.y - context.pageMargins.bottom;
 		}
 	}
 
@@ -188,6 +475,8 @@ class DocumentContext extends EventEmitter {
 
 	beginDetachedBlock() {
 		this.snapshots.push({
+			isDetachedBlock: true,
+			detachedBlock: this.detachedBlock,
 			x: this.x,
 			y: this.y,
 			availableHeight: this.availableHeight,
@@ -195,11 +484,13 @@ class DocumentContext extends EventEmitter {
 			page: this.page,
 			lastColumnWidth: this.lastColumnWidth
 		});
+		this.detachedBlock = {};
 	}
 
 	endDetachedBlock() {
 		let saved = this.snapshots.pop();
 
+		this.detachedBlock = saved.detachedBlock;
 		this.x = saved.x;
 		this.y = saved.y;
 		this.availableWidth = saved.availableWidth;
@@ -254,7 +545,7 @@ class DocumentContext extends EventEmitter {
 			this.availableWidth = pageSize.width - pageMargin.left - pageMargin.right;
 		}
 
-		let page = { items: [], pageSize: pageSize, pageMargins: this.pageMargins, customProperties: customProperties };
+		let page = { items: [], pageSize: { ...pageSize }, pageMargins: this.pageMargins, customProperties: customProperties };
 		this.pages.push(page);
 		this.backgroundLength.push(0);
 		this.page = this.pages.length - 1;
@@ -318,7 +609,6 @@ const getPageSize = (currentPage, newPageOrientation) => {
 			height: currentPage.pageSize.height
 		};
 	}
-
 };
 
 

@@ -1,39 +1,30 @@
-import PDFDocument from './PDFDocument';
-import LayoutBuilder from './LayoutBuilder';
-import SVGMeasure from './SVGMeasure';
-import { normalizePageSize, normalizePageMargin } from './PageSize';
-import { tableLayouts } from './tableLayouts';
-import Renderer from './Renderer';
-import { isNumber, isValue } from './helpers/variableType';
-import { convertToDynamicContent } from './helpers/tools';
-import { containsRTL } from './rtlUtils';
+import PDFDocument from './PDFDocument.js';
+import LayoutBuilder from './LayoutBuilder.js';
+import SVGMeasure from './SVGMeasure.js';
+import { normalizePageSize, normalizePageMargin } from './PageSize.js';
+import { tableLayouts } from './tableLayouts.js';
+import Renderer from './Renderer.js';
+import { containsArabic, getArabicFont } from './rtlUtils.js';
+import { isNumber, isValue } from './helpers/variableType.js';
+import { convertToDynamicContent } from './helpers/tools.js';
 
-/**
- * Printer which turns document definition into a pdf
- *
- * @example
- * var fontDescriptors = {
- *	Roboto: {
- *		normal: 'fonts/Roboto-Regular.ttf',
- *		bold: 'fonts/Roboto-Medium.ttf',
- *		italics: 'fonts/Roboto-Italic.ttf',
- *		bolditalics: 'fonts/Roboto-MediumItalic.ttf'
- *	}
- * };
- *
- * var printer = new PdfPrinter(fontDescriptors);
- */
 class PdfPrinter {
 
 	/**
 	 * @param {object} fontDescriptors font definition dictionary
 	 * @param {object} virtualfs
 	 * @param {object} urlResolver
+	 * @param {(path: string) => boolean} localAccessPolicy
+	 * @param {boolean} urlResourceCaching
+	 * @param {?string} arabicFont name of the font for Arabic text without its own font, Cairo by default
 	 */
-	constructor(fontDescriptors, virtualfs = null, urlResolver = null) {
+	constructor(fontDescriptors, virtualfs, urlResolver, localAccessPolicy, urlResourceCaching = false, arabicFont = null) {
 		this.fontDescriptors = fontDescriptors;
 		this.virtualfs = virtualfs;
 		this.urlResolver = urlResolver;
+		this.localAccessPolicy = localAccessPolicy;
+		this.urlResourceCaching = urlResourceCaching;
+		this.arabicFont = arabicFont;
 	}
 
 	/**
@@ -45,6 +36,11 @@ class PdfPrinter {
 	 * @returns {Promise<PDFDocument>} resolved promise return a pdfkit document
 	 */
 	async createPdfKitDocument(docDefinition, options = {}) {
+		const unbreakableOverflow = options.unbreakableOverflow === undefined ? 'allowBreak' : options.unbreakableOverflow;
+		if (unbreakableOverflow !== 'allowBreak' && unbreakableOverflow !== 'error') {
+			throw new Error("Invalid unbreakableOverflow option. Expected 'allowBreak' or 'error'.");
+		}
+
 		await this.resolveUrls(docDefinition);
 
 		docDefinition.version = docDefinition.version || '1.3';
@@ -85,34 +81,35 @@ class PdfPrinter {
 			font: null
 		};
 
-		this.pdfKitDoc = new PDFDocument(this.fontDescriptors, docDefinition.images, docDefinition.patterns, docDefinition.attachments, pdfOptions, this.virtualfs);
+		this.pdfKitDoc = new PDFDocument(this.fontDescriptors, docDefinition.images, docDefinition.patterns, docDefinition.attachments, pdfOptions, this.virtualfs, this.localAccessPolicy);
+		this.pdfKitDoc.arabicFont = this.arabicFont;
 		embedFiles(docDefinition, this.pdfKitDoc);
 
-		const builder = new LayoutBuilder(pageSize, normalizePageMargin(docDefinition.pageMargins), new SVGMeasure());
+		const builder = new LayoutBuilder(pageSize, normalizePageMargin(docDefinition.pageMargins), new SVGMeasure(), unbreakableOverflow);
 
 		builder.registerTableLayouts(tableLayouts);
 		if (options.tableLayouts) {
 			builder.registerTableLayouts(options.tableLayouts);
 		}
+		builder.registerContentTypes(options.contentTypes);
 
-		// Set default style with Cairo font for RTL content if available
-		const defaultStyle = docDefinition.defaultStyle || ((docDefinition.rtl === true || this._containsRTLContent(docDefinition.content)) ? { fontSize: 14, font: 'Cairo' } : { fontSize: 12, font: 'Roboto' });
-
-
+		// the Arabic font (Cairo unless another one was chosen) is the default font of documents with right-to-left content, if it is available. The font of other
+		// documents is chosen in TextInlines, so Arabic text only in header, footer or image caption is readable too.
+		const isRTL = docDefinition.rtl === true || this._containsRTLContent(docDefinition.content, Object.keys(options.contentTypes || {}));
+		const arabicFont = getArabicFont(this.pdfKitDoc);
+		let defaultStyle = docDefinition.defaultStyle || (isRTL && arabicFont ? { fontSize: 14, font: arabicFont } : { fontSize: 12 });
+		if (typeof docDefinition.rtl === 'boolean') {
+			defaultStyle = { ...defaultStyle, rtl: docDefinition.rtl };
+		}
+		if (docDefinition.mathDirection) {
+			defaultStyle = { ...defaultStyle, mathDirection: docDefinition.mathDirection };
+		}
 
 		let pages = builder.layoutDocument(docDefinition.content, this.pdfKitDoc, docDefinition.styles || {}, defaultStyle, docDefinition.background, docDefinition.header, docDefinition.footer, docDefinition.watermark, docDefinition.pageBreakBefore);
 		let maxNumberPages = docDefinition.maxPagesNumber || -1;
 		if (isNumber(maxNumberPages) && maxNumberPages > -1) {
 			pages = pages.slice(0, maxNumberPages);
 		}
-
-		// if pageSize.height is set to Infinity, calculate the actual height of the page that
-		// was laid out using the height of each of the items in the page.
-		pages.forEach(page => {
-			if (page.pageSize.height === Infinity) {
-				page.pageSize.height = calculatePageHeight(page, page.pageMargins);
-			}
-		});
 
 		const renderer = new Renderer(this.pdfKitDoc, options.progressCallback);
 		renderer.renderPages(pages);
@@ -125,62 +122,54 @@ class PdfPrinter {
 	 * @returns {Promise}
 	 */
 	async resolveUrls(docDefinition) {
-		const getExtendedUrl = url => {
-			if (typeof url === 'object') {
-				return { url: url.url, headers: url.headers };
-			}
-
-			return { url: url, headers: {} };
-		};
-
-		if (this.urlResolver === null) {
+		if (!this.urlResolver) { // all files are local
 			return;
 		}
+
+		const getExtendedUrl = url => {
+			if (typeof url === 'object') {
+				return { url: url.url, headers: url.headers, cache: url.cache === undefined ? this.urlResourceCaching : url.cache === true };
+			}
+
+			return { url: url, headers: {}, cache: this.urlResourceCaching };
+		};
 
 		for (let font in this.fontDescriptors) {
 			if (this.fontDescriptors.hasOwnProperty(font)) {
 				if (this.fontDescriptors[font].normal) {
 					if (Array.isArray(this.fontDescriptors[font].normal)) { // TrueType Collection
 						let url = getExtendedUrl(this.fontDescriptors[font].normal[0]);
-						this.urlResolver.resolve(url.url, url.headers);
-						this.fontDescriptors[font].normal[0] = url.url;
+						this.urlResolver.resolve(url.url, url.headers, url.cache);
 					} else {
 						let url = getExtendedUrl(this.fontDescriptors[font].normal);
-						this.urlResolver.resolve(url.url, url.headers);
-						this.fontDescriptors[font].normal = url.url;
+						this.urlResolver.resolve(url.url, url.headers, url.cache);
 					}
 				}
 				if (this.fontDescriptors[font].bold) {
 					if (Array.isArray(this.fontDescriptors[font].bold)) { // TrueType Collection
 						let url = getExtendedUrl(this.fontDescriptors[font].bold[0]);
-						this.urlResolver.resolve(url.url, url.headers);
-						this.fontDescriptors[font].bold[0] = url.url;
+						this.urlResolver.resolve(url.url, url.headers, url.cache);
 					} else {
 						let url = getExtendedUrl(this.fontDescriptors[font].bold);
-						this.urlResolver.resolve(url.url, url.headers);
-						this.fontDescriptors[font].bold = url.url;
+						this.urlResolver.resolve(url.url, url.headers, url.cache);
 					}
 				}
 				if (this.fontDescriptors[font].italics) {
 					if (Array.isArray(this.fontDescriptors[font].italics)) { // TrueType Collection
 						let url = getExtendedUrl(this.fontDescriptors[font].italics[0]);
-						this.urlResolver.resolve(url.url, url.headers);
-						this.fontDescriptors[font].italics[0] = url.url;
+						this.urlResolver.resolve(url.url, url.headers, url.cache);
 					} else {
 						let url = getExtendedUrl(this.fontDescriptors[font].italics);
-						this.urlResolver.resolve(url.url, url.headers);
-						this.fontDescriptors[font].italics = url.url;
+						this.urlResolver.resolve(url.url, url.headers, url.cache);
 					}
 				}
 				if (this.fontDescriptors[font].bolditalics) {
 					if (Array.isArray(this.fontDescriptors[font].bolditalics)) { // TrueType Collection
 						let url = getExtendedUrl(this.fontDescriptors[font].bolditalics[0]);
-						this.urlResolver.resolve(url.url, url.headers);
-						this.fontDescriptors[font].bolditalics[0] = url.url;
+						this.urlResolver.resolve(url.url, url.headers, url.cache);
 					} else {
 						let url = getExtendedUrl(this.fontDescriptors[font].bolditalics);
-						this.urlResolver.resolve(url.url, url.headers);
-						this.fontDescriptors[font].bolditalics = url.url;
+						this.urlResolver.resolve(url.url, url.headers, url.cache);
 					}
 				}
 			}
@@ -190,8 +179,7 @@ class PdfPrinter {
 			for (let image in docDefinition.images) {
 				if (docDefinition.images.hasOwnProperty(image)) {
 					let url = getExtendedUrl(docDefinition.images[image]);
-					this.urlResolver.resolve(url.url, url.headers);
-					docDefinition.images[image] = url.url;
+					this.urlResolver.resolve(url.url, url.headers, url.cache);
 				}
 			}
 		}
@@ -200,8 +188,7 @@ class PdfPrinter {
 			for (let attachment in docDefinition.attachments) {
 				if (docDefinition.attachments.hasOwnProperty(attachment) && docDefinition.attachments[attachment].src) {
 					let url = getExtendedUrl(docDefinition.attachments[attachment].src);
-					this.urlResolver.resolve(url.url, url.headers);
-					docDefinition.attachments[attachment].src = url.url;
+					this.urlResolver.resolve(url.url, url.headers, url.cache);
 				}
 			}
 		}
@@ -210,8 +197,7 @@ class PdfPrinter {
 			for (let file in docDefinition.files) {
 				if (docDefinition.files.hasOwnProperty(file) && docDefinition.files[file].src) {
 					let url = getExtendedUrl(docDefinition.files[file].src);
-					this.urlResolver.resolve(url.url, url.headers);
-					docDefinition.files[file].src = url.url;
+					this.urlResolver.resolve(url.url, url.headers, url.cache);
 				}
 			}
 		}
@@ -222,22 +208,23 @@ class PdfPrinter {
 	/**
 	 * Check if content contains RTL characters
 	 * @param {any} content - Document content
+	 * @param {Array} contentTypes - Names of content types added by extensions
 	 * @returns {boolean} - True if content contains RTL characters
 	 * @private
 	 */
-	_containsRTLContent(content) {
+	_containsRTLContent(content, contentTypes = []) {
 		if (!content) {
 			return false;
 		}
 
 		// Handle arrays
 		if (Array.isArray(content)) {
-			return content.some(item => this._containsRTLContent(item));
+			return content.some(item => this._containsRTLContent(item, contentTypes));
 		}
 
 		// Handle strings
 		if (typeof content === 'string') {
-			return containsRTL(content);
+			return containsArabic(content);
 		}
 
 		// Handle objects
@@ -247,29 +234,30 @@ class PdfPrinter {
 				return true;
 			}
 
-			// Check text content
-			if (content.text) {
-				const textStr = typeof content.text === 'string' ? content.text :
-					Array.isArray(content.text) ? content.text.join('') : String(content.text);
-				if (containsRTL(textStr)) {
-					return true;
-				}
+			if (contentTypes.some(name => containsArabic(content[name]))) {
+				return true;
 			}
 
 			// Check nested structures
-			if (content.stack && this._containsRTLContent(content.stack)) {
+			if (content.text && this._containsRTLContent(content.text, contentTypes)) {
 				return true;
 			}
-			if (content.columns && this._containsRTLContent(content.columns)) {
+			if (content.section && this._containsRTLContent(content.section, contentTypes)) {
 				return true;
 			}
-			if (content.ul && this._containsRTLContent(content.ul)) {
+			if (content.stack && this._containsRTLContent(content.stack, contentTypes)) {
 				return true;
 			}
-			if (content.ol && this._containsRTLContent(content.ol)) {
+			if (content.columns && this._containsRTLContent(content.columns, contentTypes)) {
 				return true;
 			}
-			if (content.table && content.table.body && this._containsRTLContent(content.table.body)) {
+			if (content.ul && this._containsRTLContent(content.ul, contentTypes)) {
+				return true;
+			}
+			if (content.ol && this._containsRTLContent(content.ol, contentTypes)) {
+				return true;
+			}
+			if (content.table && content.table.body && this._containsRTLContent(content.table.body, contentTypes)) {
 				return true;
 			}
 		}
@@ -314,9 +302,13 @@ function createMetadata(docDefinition) {
 function embedFiles(docDefinition, pdfKitDoc) {
 	if (docDefinition.files) {
 		for (const key in docDefinition.files) {
-			const file = docDefinition.files[key];
+			const file = { ...docDefinition.files[key] };
 
 			if (!file.src) return;
+
+			if (typeof file.src === 'object' && file.src.url) {
+				file.src = file.src.url;
+			}
 
 			if (pdfKitDoc.virtualfs && pdfKitDoc.virtualfs.existsSync(file.src)) {
 				file.src = pdfKitDoc.virtualfs.readFileSync(file.src);
@@ -326,45 +318,6 @@ function embedFiles(docDefinition, pdfKitDoc) {
 			pdfKitDoc.file(file.src, file);
 		}
 	}
-}
-
-function calculatePageHeight(page, margins) {
-	function getItemHeight(item) {
-		if (typeof item.item.getHeight === 'function') {
-			return item.item.getHeight();
-		} else if (item.item._height) {
-			return item.item._height;
-		} else if (item.type === 'vector') {
-			if (typeof item.item.y1 !== 'undefined') {
-				return item.item.y1 > item.item.y2 ? item.item.y1 : item.item.y2;
-			} else {
-				return item.item.h;
-			}
-		} else {
-			// TODO: add support for next item types
-			return 0;
-		}
-	}
-
-	function getBottomPosition(item) {
-		let top = item.item.y || 0;
-		let height = getItemHeight(item);
-		return top + height;
-	}
-
-	let fixedMargins = normalizePageMargin(margins || 40);
-	let height = fixedMargins.top;
-
-	page.items.forEach(item => {
-		let bottomPosition = getBottomPosition(item);
-		if (bottomPosition > height) {
-			height = bottomPosition;
-		}
-	});
-
-	height += fixedMargins.bottom;
-
-	return height;
 }
 
 export default PdfPrinter;

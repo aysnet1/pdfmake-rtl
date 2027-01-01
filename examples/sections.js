@@ -4,6 +4,18 @@ var pdfmake = require('../js/index'); // only during development, otherwise use 
 var Roboto = require('../fonts/Roboto');
 pdfmake.addFonts(Roboto);
 
+pdfmake.setUrlAccessPolicy((url) => {
+	// this can be used to restrict allowed domains
+	return url.startsWith('https://');
+});
+
+// eslint-disable-next-line no-unused-vars
+pdfmake.setLocalAccessPolicy((path) => {
+	// this can be used to restrict access to local file system
+	return true;
+});
+
+
 var docDefinition = {
 	header: function () { return 'default header'; },
 	footer: function () { return 'default footer'; },
@@ -43,7 +55,7 @@ var docDefinition = {
 			watermark: 'inherit',
 			pageSize: 'A6',
 			pageOrientation: 'portrait',
-			pageMargins: 5,
+			pageMargins: 15,
 			section: [
 				'SECTION 4',
 				'Text in section as A6 page with margin.'
@@ -53,7 +65,7 @@ var docDefinition = {
 			watermark: 'watermark for inherit',
 			pageSize: 'A6',
 			pageOrientation: 'landscape',
-			pageMargins: 10,
+			pageMargins: 20,
 			section: [
 				'SECTION 5',
 				'Text in section as A6 landscape page with margin.'
@@ -70,8 +82,8 @@ var docDefinition = {
 			]
 		},
 		{
-			header: function (currentPage, pageCount) { return 'header in section 8: ' + currentPage.toString() + ' of ' + pageCount; },
-			footer: function (currentPage, pageCount) { return 'footer in section 8: ' + currentPage.toString() + ' of ' + pageCount; },
+			header: function (currentPage, pageCount) { return 'header in section 7: ' + currentPage.toString() + ' of ' + pageCount; },
+			footer: function (currentPage, pageCount) { return 'footer in section 7: ' + currentPage.toString() + ' of ' + pageCount; },
 			section: [
 				'SECTION 7',
 				'Text in section with page definition as defined in document.'

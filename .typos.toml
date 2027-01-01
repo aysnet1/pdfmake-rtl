@@ -17,5 +17,9 @@ extend-ignore-re = [
 	"Mont-sur-Monnet",
 	"Leafs",
 	"leafs",
-	"pn"
+	"pn",
+	"Nd" # Unicode category of digits
 ]
+
+[default.extend-words]
+ontext = "ontext" # callback of htmlparser2

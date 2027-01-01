@@ -10,9 +10,10 @@ const normalizeFilename = filename => {
 	return filename;
 };
 
-class VirtualFileSystem {
-	constructor() {
-		this.storage = {};
+export class VirtualFileSystem {
+	constructor(parent = null) {
+		this.storage = new Map();
+		this.parent = parent;
 	}
 
 	/**
@@ -20,8 +21,16 @@ class VirtualFileSystem {
 	 * @returns {boolean}
 	 */
 	existsSync(filename) {
+		if (typeof filename !== 'string') {
+			return false;
+		}
+
+		if (this.parent && this.parent.existsSync(filename)) {
+			return true;
+		}
+
 		const normalizedFilename = normalizeFilename(filename);
-		return typeof this.storage[normalizedFilename] !== 'undefined';
+		return this.storage.has(normalizedFilename);
 	}
 
 	/**
@@ -30,14 +39,18 @@ class VirtualFileSystem {
 	 * @returns {string|Buffer}
 	 */
 	readFileSync(filename, options) {
+		if (this.parent && this.parent.existsSync(filename)) {
+			return this.parent.readFileSync(filename, options);
+		}
+
 		const normalizedFilename = normalizeFilename(filename);
 		const encoding = typeof options === 'object' ? options.encoding : options;
 
-		if (!this.existsSync(normalizedFilename)) {
+		if (!this.storage.has(normalizedFilename)) {
 			throw new Error(`File '${normalizedFilename}' not found in virtual file system`);
 		}
 
-		const buffer = this.storage[normalizedFilename];
+		const buffer = this.storage.get(normalizedFilename);
 		if (encoding) {
 			return buffer.toString(encoding);
 		}
@@ -58,7 +71,19 @@ class VirtualFileSystem {
 			throw new Error('No content');
 		}
 
-		this.storage[normalizedFilename] = encoding || typeof content === 'string' ? new Buffer(content, encoding) : content;
+		const buffer = encoding || typeof content === 'string' ? Buffer.from(content, encoding) : content;
+		this.storage.set(normalizedFilename, buffer);
+	}
+
+	/**
+	 * @param {string} filename
+	 */
+	unlinkSync(filename) {
+		const normalizedFilename = normalizeFilename(filename);
+
+		if (!this.storage.delete(normalizedFilename)) {
+			throw new Error(`File '${normalizedFilename}' not found in virtual file system`);
+		}
 	}
 
 }

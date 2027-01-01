@@ -1,6 +1,9 @@
-import TextBreaker from './TextBreaker';
-import StyleContextStack from './StyleContextStack';
-import { containsRTL, getTextDirection } from './rtlUtils';
+import TextBreaker from './TextBreaker.js';
+import StyleContextStack from './StyleContextStack.js';
+import { containsArabic, getArabicFont } from './rtlUtils.js';
+import { splitByDirection } from './bidi.js';
+import SVGMeasure from './SVGMeasure.js';
+import { isNumber } from './helpers/variableType.js';
 
 const LEADING = /^(\s)+/g;
 const TRAILING = /(\s)+$/g;
@@ -11,11 +14,13 @@ const TRAILING = /(\s)+$/g;
  */
 const flattenTextArray = array => {
 	function flatten(array) {
-		return array.reduce((prev, cur) => {
-			let current = Array.isArray(cur.text) ? flatten(cur.text) : cur;
-			let more = [].concat(current).some(Array.isArray);
-			return prev.concat(more ? flatten(current) : current);
-		}, []);
+		const result = []; // filled in place, because copying it for every item is slow for long texts
+		array.forEach(item => {
+			let current = Array.isArray(item.text) ? flatten(item.text) : item;
+			let more = Array.isArray(current) && current.some(Array.isArray);
+			[].concat(more ? flatten(current) : current).forEach(part => result.push(part));
+		});
+		return result;
 	}
 
 	if (!Array.isArray(array)) {
@@ -29,6 +34,55 @@ const flattenTextArray = array => {
 	return array;
 };
 
+
+/**
+ * Measures SVG which is part of a text: { svg: '<svg ...>', width: 20, height: 10, descent: 3 }
+ *
+ * The bottom of the image is "descent" points below the baseline of the text. Dimensions with unit "em" are multiplied
+ * by the font size.
+ *
+ * @param {object} item
+ */
+const measureInlineSVG = item => {
+	const svgMeasure = new SVGMeasure();
+	const scale = item.unit === 'em' ? item.fontSize : 1;
+	const { width: originalWidth, height: originalHeight } = svgMeasure.measureSVG(item.svg);
+	const ratio = originalWidth / originalHeight;
+
+	let width = isNumber(item.width) ? item.width * scale : undefined;
+	let height = isNumber(item.height) ? item.height * scale : undefined;
+	width = width ?? (height !== undefined ? height * ratio : originalWidth);
+	height = height ?? (width !== undefined ? width / ratio : originalHeight);
+	if (!isNumber(width) || !isNumber(height)) {
+		throw new Error('SVG is missing defined width and height.');
+	}
+
+	const descent = (isNumber(item.descent) ? item.descent : 0) * scale;
+	item._svg = { width: width, height: height, ascent: height - descent, descent: descent };
+	item.svg = svgMeasure.writeDimensions(item.svg, { width: width, height: height });
+	if (/^[\w#(),.% ]+$/.test(item.color)) {
+		item.svg = item.svg.replace(/currentColor/g, item.color);
+	}
+	item.width = width;
+	item.height = height;
+	item.naturalHeight = item.font.lineHeight(item.fontSize); // for decorations
+	item.leadingCut = item.leadingCut || 0;
+	item.trailingCut = 0;
+};
+
+/**
+ * @param {object} inline
+ * @param {number} maxWidth
+ */
+export const fitInlineSVG = (inline, maxWidth) => {
+	const scale = maxWidth / inline._svg.width;
+	Object.keys(inline._svg).forEach(key => {
+		inline._svg[key] *= scale;
+	});
+	inline.svg = new SVGMeasure().writeDimensions(inline.svg, { width: inline._svg.width, height: inline._svg.height });
+	inline.width = inline._svg.width;
+	inline.height = inline._svg.height;
+};
 
 /**
  * Text measurement utility
@@ -64,10 +118,12 @@ class TextInlines {
 		const textBreaker = new TextBreaker();
 		let brokenText = textBreaker.getBreaks(flattenedTextArray, styleContextStack);
 
-		let measuredText = this.measure(brokenText, styleContextStack);
+		let measuredText = this.measure(splitByDirection(brokenText, styleContextStack), styleContextStack);
 
+		let joinedWidth = 0; // width of parts of one word with different directions
 		measuredText.forEach(inline => {
-			minWidth = Math.max(minWidth, getTrimmedWidth(inline));
+			minWidth = Math.max(minWidth, joinedWidth + getTrimmedWidth(inline));
+			joinedWidth = inline._bidi && inline._bidi.isJoined ? joinedWidth + inline.width : 0;
 
 			if (!currentLineWidth) {
 				currentLineWidth = { width: 0, leadingCut: inline.leadingCut, trailingCut: 0 };
@@ -108,47 +164,20 @@ class TextInlines {
 			// 1. Item-level font (set directly on the text node)
 			// 2. Style/named-style font (from style stack)
 			// 3. defaultStyle font (from document definition)
-			// 4. Auto-detect: Cairo for RTL/Arabic text, Roboto for LTR/Latin text
+			// 4. Auto-detect: the Arabic font (Cairo by default) for Arabic script, Roboto for other text
 			let font = StyleContextStack.getStyleProperty(item, styleContextStack, 'font', null);
 			let bold = StyleContextStack.getStyleProperty(item, styleContextStack, 'bold', false);
 			let italics = StyleContextStack.getStyleProperty(item, styleContextStack, 'italics', false);
 
 			if (!font) {
-				// No font set by item, style, or defaultStyle — auto-detect from text content
-				if (item.text && containsRTL(item.text)) {
-					font = 'Cairo';
-				} else {
-					font = 'Roboto';
-				}
+				const isArabic = containsArabic(item._bidi ? item._bidi.sourceText : item.text);
+				font = (isArabic && getArabicFont(this.pdfDocument, bold, italics)) || 'Roboto';
 			}
 
 			item.font = this.pdfDocument.provideFont(font, bold, italics);
 
-			item.alignment = StyleContextStack.getStyleProperty(item, styleContextStack, 'alignment', 'left');
-
-			// RTL Support: detect direction and set isRTL on each inline
-			let direction = StyleContextStack.getStyleProperty(item, styleContextStack, 'direction', null);
-			if (direction === 'rtl') {
-				item.isRTL = true;
-				item.direction = 'rtl';
-			} else if (direction === 'ltr') {
-				item.isRTL = false;
-				item.direction = 'ltr';
-			} else {
-				// Auto-detect from text content
-				let textDir = getTextDirection(item.text);
-				item.isRTL = textDir === 'rtl';
-				item.direction = textDir === 'rtl' ? 'rtl' : 'ltr';
-			}
-
-			// For RTL text, auto-default alignment to 'right' if not explicitly set
-			if (item.isRTL && item.alignment === 'left') {
-				let explicitAlignment = StyleContextStack.getStyleProperty(item, styleContextStack, 'alignment', null);
-				if (!explicitAlignment) {
-					item.alignment = 'right';
-				}
-			}
-
+			item.alignment = StyleContextStack.getStyleProperty(item, styleContextStack, 'alignment', null) ||
+				(this.isRTL(item, styleContextStack) ? 'right' : 'left');
 			item.fontSize = StyleContextStack.getStyleProperty(item, styleContextStack, 'fontSize', 12);
 			item.fontFeatures = StyleContextStack.getStyleProperty(item, styleContextStack, 'fontFeatures', null);
 			item.characterSpacing = StyleContextStack.getStyleProperty(item, styleContextStack, 'characterSpacing', 0);
@@ -171,10 +200,26 @@ class TextInlines {
 				item.fontSize *= 0.58;
 			}
 
-			let lineHeight = StyleContextStack.getStyleProperty(item, styleContextStack, 'lineHeight', 1);
+			if (item.svg) {
+				item._fontName = font;
+				measureInlineSVG(item);
+				return;
+			}
+
+			let lineHeight = StyleContextStack.getStyleProperty(item, styleContextStack, 'lineHeight', null);
+			let naturalHeight = item.font.lineHeight(item.fontSize);
 
 			item.width = this.widthOfText(item.text, item);
-			item.height = item.font.lineHeight(item.fontSize) * lineHeight;
+
+			if (lineHeight !== null && StyleContextStack.getStyleProperty(item, styleContextStack, 'lineHeightMode', 'fontHeight') === 'css') {
+				// same as CSS: the line box is `lineHeight * fontSize` high and the height of the
+				// font (ascender + descender) is centered in it (half-leading above and below)
+				item.height = item.fontSize * lineHeight;
+				item.naturalHeight = naturalHeight;
+				item.baseline = item.font.ascender / 1000 * item.fontSize + (item.height - naturalHeight) / 2;
+			} else {
+				item.height = naturalHeight * (lineHeight === null ? 1 : lineHeight);
+			}
 
 			if (!item.leadingCut) {
 				item.leadingCut = 0;
@@ -203,6 +248,18 @@ class TextInlines {
 	}
 
 	/**
+	 * Is right the default alignment of the text?
+	 *
+	 * @param {object} item
+	 * @param {StyleContextStack} styleContextStack
+	 * @returns {boolean}
+	 */
+	isRTL(item, styleContextStack) {
+		return StyleContextStack.getStyleProperty(item, styleContextStack, 'rtl', null) ??
+			(StyleContextStack.getStyleProperty(item, styleContextStack, '_rtl', false) || (!!item._bidi && item._bidi.baseLevel === 1));
+	}
+
+	/**
 	 * Width of text
 	 *
 	 * @param {string} text
@@ -210,7 +267,12 @@ class TextInlines {
 	 * @returns {number}
 	 */
 	widthOfText(text, inline) {
-		return inline.font.widthOfString(text, inline.fontSize, inline.fontFeatures) + ((inline.characterSpacing || 0) * (text.length - 1));
+		let width = inline.font.widthOfString(text, inline.fontSize, inline.fontFeatures);
+		if (inline.characterSpacing) {
+			// Include spacing after the last character to keep adjacent inlines spaced.
+			width += inline.characterSpacing * Array.from(text).length;
+		}
+		return width;
 	}
 
 	/**
@@ -227,12 +289,13 @@ class TextInlines {
 		let fontFeatures = StyleContextStack.getStyleProperty({}, styleContextStack, 'fontFeatures', null);
 		let bold = StyleContextStack.getStyleProperty({}, styleContextStack, 'bold', false);
 		let italics = StyleContextStack.getStyleProperty({}, styleContextStack, 'italics', false);
-		let lineHeight = StyleContextStack.getStyleProperty({}, styleContextStack, 'lineHeight', 1);
+		let lineHeightStyle = StyleContextStack.getStyleProperty({}, styleContextStack, 'lineHeight', null);
+		let lineHeight = lineHeightStyle === null ? 1 : lineHeightStyle;
 		let characterSpacing = StyleContextStack.getStyleProperty({}, styleContextStack, 'characterSpacing', 0);
 
 		let font = this.pdfDocument.provideFont(fontName, bold, italics);
 
-		return {
+		let size = {
 			width: this.widthOfText(text, { font: font, fontSize: fontSize, characterSpacing: characterSpacing, fontFeatures: fontFeatures }),
 			height: font.lineHeight(fontSize) * lineHeight,
 			fontSize: fontSize,
@@ -240,6 +303,13 @@ class TextInlines {
 			ascender: font.ascender / 1000 * fontSize,
 			descender: font.descender / 1000 * fontSize
 		};
+
+		if (lineHeightStyle !== null && StyleContextStack.getStyleProperty({}, styleContextStack, 'lineHeightMode', 'fontHeight') === 'css') {
+			// distance the baseline is moved down by the half-leading (see measure)
+			size.baselineOffset = (fontSize * lineHeight - font.lineHeight(fontSize)) / 2;
+		}
+
+		return size;
 	}
 
 	/**

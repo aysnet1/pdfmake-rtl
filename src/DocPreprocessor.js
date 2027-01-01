@@ -1,6 +1,9 @@
-import { isString, isNumber, isValue, isEmptyObject } from './helpers/variableType';
-import { stringifyNode } from './helpers/node';
-import { processRTLElement, processRTLTable, containsRTL, applyRTLToNode } from './rtlUtils';
+import { isString, isNumber, isValue, isEmptyObject } from './helpers/variableType.js';
+import { stringifyNode } from './helpers/node.js';
+import { copyReversedState, isListRTL, isTableRTL, reverseTableColumns } from './rtlUtils.js';
+
+// optional content types and files of the package which add them
+const EXTENSIONS = { markdown: 'markdown', html: 'html', latex: 'latex' };
 
 const convertValueToString = value => {
 	if (isString(value)) {
@@ -16,19 +19,68 @@ const convertValueToString = value => {
 	return value;
 };
 
+/**
+ * Copy of the node without properties calculated by the library
+ *
+ * @param {any} value
+ * @returns {any}
+ */
+const cloneNode = value => {
+	if (Array.isArray(value)) {
+		return copyReversedState(value, value.map(cloneNode));
+	}
+	if (value === null || typeof value !== 'object' || Object.getPrototypeOf(value) !== Object.prototype) {
+		return value;
+	}
+
+	return Object.fromEntries(Object.entries(value)
+		.filter(([key]) => !key.startsWith('_') && key !== 'positions')
+		.map(([key, item]) => [key, cloneNode(item)]));
+};
+
+/**
+ * The same array of items can be used by more nodes, each one needs items of its own
+ *
+ * @param {Array} items
+ * @param {Set} processed
+ * @returns {Array}
+ */
+const copySharedArray = (items, processed) => {
+	if (processed.has(items)) {
+		items = items.slice();
+	}
+	processed.add(items);
+	return items;
+};
+
 class DocPreprocessor {
+	/**
+	 * @param {?boolean} rtl direction of the whole document, or null to detect it for every node
+	 */
+	constructor(rtl = null) {
+		this.processedNodes = new Set();
+		this.documentRTL = rtl;
+		this.rtl = rtl;
+		this.contentTypes = {};
+		this.contentTypeTools = {};
+		this.lastContentId = 0;
+	}
+
+	/**
+	 * @param {object} contentTypes names of properties and functions which convert their value to a node
+	 * @param {object} tools functions of the library available for the conversion
+	 */
+	registerContentTypes(contentTypes, tools = {}) {
+		this.contentTypes = contentTypes;
+		this.contentTypeTools = tools;
+	}
+
 	preprocessDocument(docStructure) {
 		this.parentNode = null;
 		this.tocs = [];
 		this.nodeReferences = [];
-
-		// Check if RTL is enabled at document level
-		const documentRTL = docStructure.rtl === true;
-
-		// Process content for RTL if enabled
-		if (documentRTL && docStructure.content) {
-			docStructure.content = processRTLElement(docStructure.content, true);
-		}
+		this.processedNodes = new Set();
+		this.rtl = this.documentRTL; // property "rtl" of the closest parent node
 
 		return this.preprocessNode(docStructure, true);
 	}
@@ -37,6 +89,8 @@ class DocPreprocessor {
 		this.parentNode = null;
 		this.tocs = [];
 		this.nodeReferences = [];
+		this.processedNodes = new Set();
+		this.rtl = this.documentRTL; // property "rtl" of the closest parent node
 		return this.preprocessNode(node);
 	}
 
@@ -50,19 +104,48 @@ class DocPreprocessor {
 			node.text = convertValueToString(node.text);
 		}
 
-		// Apply RTL processing if rtl property is set on this node
-		if (node && typeof node === 'object' && node.rtl === true) {
-			node = processRTLElement(node, true);
+		node = this.convertContentType(node);
+
+		if (this.processedNodes.has(node)) { // the same object is used more times in the document
+			node = cloneNode(node);
 		}
-		// Auto-detect RTL for text nodes without explicit rtl property
-		else if (node && typeof node === 'object' && node.text && typeof node.text === 'string' && containsRTL(node.text) && !node.rtl) {
-			node = applyRTLToNode(node, false);
-		}
-		// Auto-detect RTL for table nodes - reverse columns if table has RTL content
-		else if (node && typeof node === 'object' && node.table && !node.rtl) {
-			node = processRTLTable(node);
+		this.processedNodes.add(node);
+
+		const parentRTL = this.rtl;
+		if (typeof node.rtl === 'boolean') {
+			this.rtl = node.rtl;
 		}
 
+		node = this.preprocessNodeByType(node, isSectionAllowed);
+
+		this.rtl = parentRTL;
+
+		return node;
+	}
+
+	/**
+	 * Replaces node of an extension, for example { markdown: '# Title', margin: 10 }, with nodes of the library
+	 *
+	 * @param {object} node
+	 * @returns {object}
+	 */
+	convertContentType(node) {
+		const type = Object.keys(this.contentTypes).find(name => Object.prototype.hasOwnProperty.call(node, name));
+		if (type === undefined) {
+			return node;
+		}
+
+		const { [type]: value, ...properties } = node;
+
+		return this.contentTypes[type](value, properties, {
+			...this.contentTypeTools,
+			contentTypes: this.contentTypes,
+			createId: () => `_content${++this.lastContentId}`,
+			isInline: this.parentNode !== null // part of a text
+		});
+	}
+
+	preprocessNodeByType(node, isSectionAllowed) {
 		if (node.section) {
 			if (!isSectionAllowed) {
 				throw new Error(`Incorrect document structure, section node is only allowed at the root level of document structure: ${stringifyNode(node)}`);
@@ -96,6 +179,11 @@ class DocPreprocessor {
 		} else if (node.pageReference || node.textReference) {
 			return this.preprocessText(node);
 		} else {
+			const extension = Object.keys(EXTENSIONS).find(name => node[name] !== undefined);
+			if (extension) {
+				throw new Error(`Content '${extension}' needs an extension: pdfmake.use(require('pdfmake-rtl/${EXTENSIONS[extension]}')())`);
+			}
+
 			throw new Error(`Unrecognized document structure: ${stringifyNode(node)}`);
 		}
 	}
@@ -107,17 +195,22 @@ class DocPreprocessor {
 	}
 
 	preprocessColumns(node) {
-		let columns = node.columns;
+		let columns = node.columns = copySharedArray(node.columns, this.processedNodes);
 
 		for (let i = 0, l = columns.length; i < l; i++) {
 			columns[i] = this.preprocessNode(columns[i]);
+		}
+
+		if (node.snakingColumns && columns.length > 0) {
+			// all content is in the first column
+			node._snakingRTL = this.rtl ?? isListRTL(columns[0].stack || [columns[0]]);
 		}
 
 		return node;
 	}
 
 	preprocessVerticalContainer(node, isSectionAllowed) {
-		let items = node.stack;
+		let items = node.stack = copySharedArray(node.stack, this.processedNodes);
 
 		for (let i = 0, l = items.length; i < l; i++) {
 			items[i] = this.preprocessNode(items[i], isSectionAllowed);
@@ -127,7 +220,8 @@ class DocPreprocessor {
 	}
 
 	preprocessList(node) {
-		let items = node.ul || node.ol;
+		const property = node.ul ? 'ul' : 'ol';
+		let items = node[property] = copySharedArray(node[property], this.processedNodes);
 
 		for (let i = 0, l = items.length; i < l; i++) {
 			items[i] = this.preprocessNode(items[i]);
@@ -137,6 +231,15 @@ class DocPreprocessor {
 	}
 
 	preprocessTable(node) {
+		const table = node.table;
+		const isRTL = typeof table.rtl === 'boolean' ? table.rtl : this.rtl ?? isTableRTL(table.body);
+
+		node._rtl = isRTL;
+		table._rtl = isRTL;
+		if (isRTL) {
+			reverseTableColumns(table);
+		}
+
 		let col;
 		let row;
 		let cols;
@@ -291,6 +394,10 @@ class DocPreprocessor {
 	}
 
 	preprocessAttachment(node) {
+		let src = node.attachment.src;
+		if (src && src.type === 'Buffer' && Array.isArray(src.data)) {
+			node.attachment.src = Buffer.from(src.data);
+		}
 		return node;
 	}
 

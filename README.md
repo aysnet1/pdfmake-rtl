@@ -1,231 +1,100 @@
-# pdfmake-RTL [![Node.js CI][githubactions_img]][githubactions_url] [![GitHub][github_img]][github_url] [![npm][npm_img]][npm_url]
+# pdfmake-rtl
 
-[githubactions_img]: https://github.com/aysnet1/pdfmake-rtl/actions/workflows/node.js.yml/badge.svg?branch=master
-[githubactions_url]: https://github.com/aysnet1/pdfmake-rtl/actions
-[github_img]: https://img.shields.io/github/release/aysnet1/pdfmake-rtl.svg?colorB=0E7FBF
-[github_url]: https://github.com/bpampuch/pdfmake-rtl/releases/latest
-[npm_img]: https://img.shields.io/npm/v/pdfmake-rtl.svg?colorB=0E7FBF
-[npm_url]: https://www.npmjs.com/package/pdfmake-rtl
+[![npm](https://img.shields.io/npm/v/pdfmake-rtl.svg?colorB=0E7FBF)](https://www.npmjs.com/package/pdfmake-rtl)
+[![Node.js CI](https://github.com/aysnet1/pdfmake-rtl/actions/workflows/node.js.yml/badge.svg?branch=master)](https://github.com/aysnet1/pdfmake-rtl/actions)
 
-<!-- [cndjs_url]: https://cdnjs.com/libraries/pdfmake-rtl -->
+Create PDF files with Arabic, Persian and Urdu text, in Node.js and in the browser.
 
-**PDFMake RTL** is an enhanced version of [PDFMake](https://www.npmjs.com/package/pdfmake) with **automatic RTL (Right-to-Left) language support** for Arabic, Persian (Farsi), Urdu, and other RTL scripts. No manual configuration needed—just write your content and the library automatically detects and handles RTL text!
+The direction of text, tables and lists is found for you, and numbers, brackets and maths stay in the right order.
 
-All existing PDFMake code works unchanged, with automatic RTL support added!
+> **No right-to-left text in your documents?** Use the official [pdfmake](https://github.com/bpampuch/pdfmake) instead.
 
-## 🚀 Key Features
+![A page with an Arabic title, a table, a list and maths](docs/images/example.png)
 
-- ✅ **Automatic RTL Detection** - No need to set `rtl` flags
-- ✅ **Smart Table Column Reversal** - Arabic/Persian/Urdu tables automatically reverse columns
-- ✅ **Unicode Script Detection** - Supports Arabic, Persian, Urdu, and extensions
-- ✅ **Automatic Font Selection** - Uses appropriate fonts per language
-- ✅ **Proper Text Alignment** - RTL text aligns right, LTR text aligns left
-- ✅ **List Bullet Positioning** - Bullets positioned correctly for RTL lists
-- ✅ **Mixed Content Support** - Handles Arabic/Persian/Urdu/English mixed content
-- ✅ **100% PDFMake Compatible** - Drop-in replacement for PDFMake
+[Live demo](https://pdfmake-rtl.netlify.app) · [Examples](examples) · [Changelog](CHANGELOG.md)
 
-## 🌐 Live Demo
+## Install
 
-👉 [View Live Demo on Netlify](https://pdfmake-rtl.netlify.app)
-
-PDF document generation library for server-side and client-side in pure JavaScript.
-
-Check out [the playground](http://aysnet1.github.io/pdfmake-rtl/playground.html) and [examples](https://github.com/aysnet1/pdfmake-rtl/tree/master/examples).
-
-## documentation
-
-For comprehensive guides, API references, and usage examples, visit the official documentation at [pdfmake.github.io/docs](https://pdfmake.github.io/docs/).
-
-### Features
-
-#### 🔤 RTL Language Support
-
-- **Automatic RTL detection** for Arabic, Persian (Farsi), Urdu, and other RTL scripts
-- **Smart table column reversal** — columns automatically reverse for RTL content
-- **Automatic font selection** — uses Cairo font for Arabic, Persian, and Urdu text
-- **Proper text alignment** — RTL text automatically aligns right, LTR aligns left
-- **List bullet positioning** — bullets and numbers positioned correctly for RTL lists
-- **Mixed content handling** — seamlessly handles Arabic/Persian/Urdu/English in the same document
-- **Unicode script detection** — supports Arabic, Persian, Urdu characters and extensions
-
-#### 🗒️ Supported RTL Languages
-
-| Language          | Script  | Auto Font |
-| ----------------- | ------- | --------- |
-| Arabic            | العربية | Cairo     |
-| Persian (Farsi)   | فارسی   | Cairo     |
-| Urdu              | اردو    | Cairo     |
-| Other RTL scripts | —       | Cairo     |
-
-#### 📄 General Features
-
-- line-wrapping,
-- text-alignments (left, right, centered, justified),
-- numbered and bulleted lists (with RTL-aware bullet positioning),
-- tables and columns
-  - auto/fixed/star-sized widths,
-  - col-spans and row-spans,
-  - headers automatically repeated in case of a page-break,
-  - **automatic column reversal for RTL content**,
-- images and vector graphics,
-- convenient styling and style inheritance,
-- page headers and footers:
-  - static or dynamic content,
-  - access to current page number and page count,
-- background-layer,
-- page dimensions and orientations,
-- margins,
-- document sections,
-- custom page breaks,
-- font embedding (Cairo font included for RTL support),
-- support for complex, multi-level (nested) structures,
-- table of contents,
-- helper methods for opening/printing/downloading the generated PDF,
-- setting of PDF metadata (e.g. author, subject).
-
-## 📦 Installation
-
-````bash
+```bash
 npm install pdfmake-rtl
-```markdown
+```
 
-## ⚡ Quick Start — Browser (Client-Side)
+Node.js 22.13 or newer is needed. Browsers: Chrome or Edge 109, Firefox 102, Safari 14, or newer.
 
-```html
-<!-- Load pdfmake-rtl + fonts -->
-<script src="https://unpkg.com/pdfmake-rtl/build/pdfmake.min.js"></script>
-<script src="https://unpkg.com/pdfmake-rtl/build/vfs_fonts.js"></script>
-<!-- <script src="https://unpkg.com/pdfmake-rtl/build/fonts/Cairo.js"></script> -->
-
-<script>
-	var dd = {
-		rtl: true,
-		// If Cairo font isn't applied automatically, set `rtl: true` to force RTL mode or add defaultStyle:{font:'Cairo'}
-		content: [
-			// RTL paragraph — auto-detected, no configuration needed
-			{ text: "مرحباً بكم في مكتبة pdfmake-rtl", fontSize: 20, bold: true },
-			{
-				text: "هذه المكتبة تدعم اللغة العربية تلقائياً",
-				margin: [0, 0, 0, 15],
-			},
-
-			// RTL table — columns auto-reverse for Arabic content
-			{
-				table: {
-					// rtl:true
-					widths: ["*", "*", "*"],
-					body: [
-						[
-							{ text: "الراتب", bold: true },
-							{ text: "القسم", bold: true },
-							{ text: "الاسم", bold: true },
-						],
-						["5000", "تكنولوجيا", "أحمد محمد"],
-						["6000", "تسويق", "فاطمة علي"],
-					],
-				},
-			},
-
-			// Force RTL on any table with rtl: true
-			{
-				table: {
-					rtl: true,
-					widths: ["*", "*", "*"],
-					body: [
-						[
-							{ text: "Status", bold: true },
-							{ text: "Name", bold: true },
-							{ text: "#", bold: true },
-						],
-						["Active", "Ali Hassan", "1"],
-						["Active", "Sara Ahmed", "2"],
-					],
-				},
-			},
-		],
-	};
-
-	pdfMake.createPdf(dd).open();
-</script>
-````
-
-> 📄 See the full working example: [`examples/simple-rtl-table.html`](examples/simple-rtl-table.html)
-
-## ⚡ Quick Start — Node.js (Server-Side)
+## Node.js
 
 ```js
-var pdfmake = require("pdfmake-rtl");
+const pdfmake = require("pdfmake-rtl");
 
-// Add fonts
-// Cairo is the default font for RTL languages (Arabic, Persian, Urdu)
-// Roboto is the default font for LTR/Latin text
-var Roboto = require("pdfmake-rtl/fonts/Roboto");
-pdfmake.addFonts(Roboto);
+pdfmake.addFonts(require("pdfmake-rtl/fonts/Cairo"));
 
-var Cairo = require("pdfmake-rtl/fonts/Cairo");
-pdfmake.addFonts(Cairo);
-
-var dd = {
-	// If Cairo font isn't applied automatically, set `rtl: true` to force RTL mode or add defaultStyle Cairo
-	rtl: true, // Forces RTL layout direction for the entire document
+pdfmake.createPdf({
 	content: [
-		{ text: "مرحباً بكم في مكتبة pdfmake-rtl", fontSize: 20, bold: true },
+		{ text: "نتائج القسم", fontSize: 22, bold: true, margin: [0, 0, 0, 10] },
 		{
 			table: {
 				widths: ["*", "*", "*"],
 				body: [
-					[
-						{ text: "الراتب", bold: true },
-						{ text: "القسم", bold: true },
-						{ text: "الاسم", bold: true },
-					],
-					["5000", "تكنولوجيا", "أحمد محمد"],
-					["6000", "تسويق", "فاطمة علي"],
+					["التلميذ", "المادة", "العدد"],
+					["أحمد", "الرياضيات", "15,5"],
+					["سارة", "العربية", "18"],
 				],
 			},
 		},
 	],
-};
-
-var pdf = pdfmake.createPdf(dd);
-pdf.write("output.pdf").then(() => console.log("PDF created!"));
+}).write("results.pdf");
 ```
 
-## Building from sources
+## Browser
 
-using npm:
+```html
+<script src="https://unpkg.com/pdfmake-rtl@3/build/pdfmake.min.js"></script>
+<script src="https://unpkg.com/pdfmake-rtl@3/build/fonts/Cairo.js"></script>
+
+<script>
+	pdfMake.createPdf({ content: "مرحبا بكم" }).download("hello.pdf");
+</script>
+```
+
+Use `open()` or `print()` instead of `download()` to show or print the PDF.
+
+## What you can write
+
+| You want | You write |
+| --- | --- |
+| Arabic text, tables and lists | nothing, it is automatic |
+| The whole page from right to left | `rtl: true` in the document |
+| Your own font | `pdfmake.addFont("Amiri", "Amiri.ttf", { arabic: true })` |
+| A list with أ ب ت ث | `{ type: "arabic-alpha", ol: [...] }` |
+| A list with أ ب ج د | `{ type: "arabic-abjad", ol: [...] }` |
+| Maths from right to left | `mathDirection: "rtl"` |
+| Markdown | `{ markdown: "# درس" }` with the [extension](docs/extensions.md) |
+| HTML | `{ html: "<h1>درس</h1>" }` with the [extension](docs/extensions.md) |
+| Formulas | `{ latex: "\\frac{1}{2}" }` with the [extension](docs/extensions.md) |
+
+## Documentation
+
+- [Right-to-left text](docs/right-to-left.md): direction, tables, lists and maths
+- [Fonts](docs/fonts.md): included fonts and your own
+- [Markdown, HTML and LaTeX](docs/extensions.md)
+- [Security](SECURITY.md): read it if the content comes from users
+- [Document definition](https://pdfmake.github.io/docs/): the format is the one of pdfmake, for everything else such as images, columns, headers, footers and styles
+
+## Upgrade from version 2
+
+Version 3 fixes the order of numbers, brackets and table columns. Remove workarounds for these problems, then compare your PDF files. The [changelog](CHANGELOG.md) has the complete list.
+
+## Development
 
 ```bash
 git clone https://github.com/aysnet1/pdfmake-rtl.git
 cd pdfmake-rtl
-npm install
-npm run build
+npm ci --ignore-scripts
+npm test
 ```
 
-using yarn:
-
-```bash
-git clone https://github.com/aysnet1/pdfmake-rtl.git
-cd pdfmake-rtl
-yarn
-yarn run build
-```
+`npm test` builds the library, runs the tests and checks the code style.
 
 ## License
 
-MIT
-
-## Credits
-
-### pdfmake-rtl
-
-- [@aysnet1](https://github.com/aysnet1) — Creator & Maintainer
-
-### pdfmake (Original Library)
-
-- [@bpampuch](https://github.com/bpampuch) — Founder
-- [@liborm85](https://github.com/liborm85) — Maintainer
-
-pdfmake is based on a truly amazing library [pdfkit](https://github.com/devongovett/pdfkit) (credits to [@devongovett](https://github.com/devongovett)).
-
-Thanks to all contributors.
+[MIT](LICENSE). Made by [@aysnet1](https://github.com/aysnet1), based on [pdfmake](https://github.com/bpampuch/pdfmake) by [@bpampuch](https://github.com/bpampuch) and [@liborm85](https://github.com/liborm85), and on [PDFKit](https://github.com/foliojs/pdfkit).

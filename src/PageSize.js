@@ -1,5 +1,5 @@
-import sizes from './standardPageSizes';
-import { isString, isNumber } from './helpers/variableType';
+import sizes from './standardPageSizes.js';
+import { isString, isNumber } from './helpers/variableType.js';
 
 export function normalizePageSize(pageSize, pageOrientation) {
 	function isNeedSwapPageSizes(pageOrientation) {
@@ -50,4 +50,42 @@ export function normalizePageMargin(margin) {
 	}
 
 	return margin;
+}
+
+export function calculatePageHeight(page, margins) {
+	function getItemHeight(item) {
+		if (typeof item.item.getHeight === 'function') {
+			return item.item.getHeight();
+		} else if (item.item._height !== undefined) {
+			return item.item._height;
+		} else if (item.type === 'vector') {
+			if (typeof item.item.y1 !== 'undefined') { // table borders
+				return item.item.y1 > item.item.y2 ? item.item.y1 : item.item.y2;
+			} else { // rectangles for table fills, overlay patterns, and QR codes
+				return item.item.h;
+			}
+		} else {
+			return 0;
+		}
+	}
+
+	function getBottomPosition(item) {
+		let top = item.item.y || 0;
+		let height = getItemHeight(item);
+		return top + height;
+	}
+
+	let fixedMargins = normalizePageMargin(margins || 40);
+	let height = fixedMargins.top;
+
+	page.items.forEach(item => {
+		let bottomPosition = getBottomPosition(item);
+		if (bottomPosition > height) {
+			height = bottomPosition;
+		}
+	});
+
+	height += fixedMargins.bottom;
+
+	return height;
 }

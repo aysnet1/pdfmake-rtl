@@ -1,4 +1,6 @@
-import PDFKit from 'pdfkit';
+import { PDFDocument as PDFKitDocument } from 'pdfkit';
+import { sha256 } from '@noble/hashes/sha2.js';
+import { isString } from './helpers/variableType.js';
 
 const typeName = (bold, italics) => {
 	let type = 'normal';
@@ -12,9 +14,50 @@ const typeName = (bold, italics) => {
 	return type;
 };
 
-class PDFDocument extends PDFKit {
-	constructor(fonts = {}, images = {}, patterns = {}, attachments = {}, options = {}, virtualfs = null) {
+/**
+ * pdfkit writes the PostScript name of a font into the PDF as it is, so a crafted font file could add its own
+ * objects to the document (CVE-2026-151173). Characters which are not allowed in a PDF name are replaced.
+ *
+ * @param {object} font fontkit font, undefined for standard fonts
+ */
+const sanitizeFontName = font => {
+	if (font && isString(font.postscriptName)) {
+		const value = font.postscriptName.replace(/[^!-~]|[()<>[\]{}/%#]/g, '_');
+		Object.defineProperty(font, 'postscriptName', { value, configurable: true });
+	}
+};
+
+const MAX_DECODED_PIXELS = 64 * 1024 * 1024;
+const MAX_DEFLATE_RATIO = 1032;
+
+/**
+ * pdfkit has to unpack transparent and interlaced PNG images, so a few bytes could take gigabytes of memory
+ *
+ * @param {object} image
+ */
+const validateImageSize = image => {
+	const png = image.image;
+	if (!png || !png.pixelBitlength) { // JPEG is never unpacked
+		return;
+	}
+
+	if (!png.hasAlphaChannel && !png.transparency.indexed && png.interlaceMethod !== 1) {
+		return;
+	}
+
+	const rowLength = Math.ceil(png.width * png.pixelBitlength / 8) + 1;
+	if (png.imgData.length * MAX_DEFLATE_RATIO < rowLength * png.height) {
+		throw new Error('PNG image is not complete');
+	}
+	if (png.width * png.height > MAX_DECODED_PIXELS) {
+		throw new Error(`PNG image with transparency is too large (${png.width}x${png.height}), save it without transparency or with less pixels`);
+	}
+};
+
+class PDFDocument extends PDFKitDocument {
+	constructor(fonts = {}, images = {}, patterns = {}, attachments = {}, options = {}, virtualfs = null, localAccessPolicy = undefined) {
 		super(options);
+		this.imageCache = new Map();
 
 		this.fonts = {};
 		this.fontCache = {};
@@ -39,10 +82,25 @@ class PDFDocument extends PDFKit {
 			}
 		}
 
-
 		this.images = images;
 		this.attachments = attachments;
 		this.virtualfs = virtualfs;
+		this.localAccessPolicy = localAccessPolicy;
+		this.arabicFont = null; // Cairo
+	}
+
+	link(x, y, width, height, url, options) {
+		if (isString(url)) {
+			try {
+				// encode Unicode in web URLs, including internationalized domains
+				url = new URL(url).href;
+			} catch {
+				// convert Unicode characters to ASCII percent escapes
+				url = url.replace(/[\u0080-\uD7FF\uE000-\u{10FFFF}]+/gu, encodeURIComponent);
+			}
+		}
+
+		return super.link(x, y, width, height, url, options);
 	}
 
 	getFontType(bold, italics) {
@@ -70,55 +128,92 @@ class PDFDocument extends PDFKit {
 			let def = this.fonts[familyName][type];
 			if (!Array.isArray(def)) {
 				def = [def];
+			} else {
+				def = def.slice();
+			}
+
+			if (typeof def[0] === 'object' && def[0].url) {
+				def[0] = def[0].url;
 			}
 
 			if (this.virtualfs && this.virtualfs.existsSync(def[0])) {
 				def[0] = this.virtualfs.readFileSync(def[0]);
+			} else {
+				this.validateLocalFile(def[0]);
 			}
 
 			this.fontCache[familyName][type] = this.font(...def)._font;
+			sanitizeFontName(this.fontCache[familyName][type].font);
 		}
 
 		return this.fontCache[familyName][type];
 	}
 
+	openImage(src) {
+		const image = super.openImage(src);
+		if (image) {
+			validateImageSize(image);
+		}
+		return image;
+	}
+
 	provideImage(src) {
 		const realImageSrc = src => {
-			let image = this.images[src];
+			let image = this.images[src] || src;
 
-			if (!image) {
-				return src;
+			if (typeof image === 'object' && image.url) {
+				image = image.url;
 			}
 
 			if (this.virtualfs && this.virtualfs.existsSync(image)) {
 				return this.virtualfs.readFileSync(image);
 			}
 
+			if (typeof image !== 'string') {
+				return image;
+			}
+
 			let index = image.indexOf('base64,');
 			if (index < 0) {
-				return this.images[src];
+				return image;
 			}
 
 			return Buffer.from(image.substring(index + 7), 'base64');
 		};
 
-		if (this._imageRegistry[src]) {
+		if (typeof src === 'string' && this._imageRegistry[src]) {
 			return this._imageRegistry[src];
 		}
 
 		let image;
+		let hash;
+
+		let imageSrc = realImageSrc(src);
+
+		this.validateLocalFile(imageSrc);
 
 		try {
-			image = this.openImage(realImageSrc(src));
+			if (typeof imageSrc !== 'string') {
+				const data = imageSrc instanceof ArrayBuffer ? new Uint8Array(imageSrc) : imageSrc;
+				hash = Buffer.from(sha256(data)).toString('base64');
+			}
+			image = this.imageCache.get(hash) || this.openImage(imageSrc);
 			if (!image) {
 				throw new Error('No image');
 			}
 		} catch (error) {
-			throw new Error(`Invalid image: ${error.toString()}\nImages dictionary should contain dataURL entries (or local file paths in node.js)`);
+			throw new Error(`Invalid image: ${error.toString()}\nImages dictionary should contain dataURL entries (or local file paths in node.js)`, { cause: error });
 		}
 
-		image.embed(this);
-		this._imageRegistry[src] = image;
+		if (!image.obj) {
+			image.embed(this);
+		}
+		if (hash) {
+			this.imageCache.set(hash, image);
+		}
+		if (typeof src === 'string') {
+			this._imageRegistry[src] = image;
+		}
 
 		return image;
 	}
@@ -147,17 +242,34 @@ class PDFDocument extends PDFKit {
 			return obj;
 		};
 
-		if (typeof src === 'object') {
-			return checkRequired(src);
-		}
+		let attachment = checkRequired(typeof src === 'object' ? src : this.attachments[src]);
 
-		let attachment = checkRequired(this.attachments[src]);
+		if (typeof attachment.src === 'object' && attachment.src.url) {
+			attachment = { ...attachment, src: attachment.src.url };
+		}
 
 		if (this.virtualfs && this.virtualfs.existsSync(attachment.src)) {
-			return this.virtualfs.readFileSync(attachment.src);
+			return {
+				...attachment,
+				src: this.virtualfs.readFileSync(attachment.src)
+			};
 		}
 
+		this.validateLocalFile(attachment.src);
+
 		return attachment;
+	}
+
+	resolveColor(color, defaultColor) {
+		color = color || defaultColor;
+
+		if (typeof this._normalizeColor === 'function') {
+			if (isString(color) && this._normalizeColor(color) === null) { // color is not valid
+				return defaultColor;
+			}
+		}
+
+		return color;
 	}
 
 	setOpenActionAsPrint() {
@@ -168,6 +280,34 @@ class PDFDocument extends PDFKit {
 		});
 		this._root.data.OpenAction = printActionRef;
 		printActionRef.end();
+	}
+
+	file(src, options = {}) {
+		this.validateLocalFile(src);
+
+		return super.file(src, options);
+	}
+
+	validateLocalFile(path) {
+		if (typeof this.localAccessPolicy === 'undefined') {
+			return;
+		}
+
+		if (path instanceof Uint8Array || path instanceof ArrayBuffer) {
+			return;
+		}
+
+		if (!isString(path)) {
+			throw new Error('Access to local file denied by resource access policy: unsupported source type');
+		}
+
+		if (/^data:/.test(path)) {
+			return;
+		}
+
+		if (this.localAccessPolicy(path) !== true) {
+			throw new Error(`Access to local file denied by resource access policy: ${path}`);
+		}
 	}
 }
 

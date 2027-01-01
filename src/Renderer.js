@@ -1,7 +1,7 @@
-import TextDecorator from './TextDecorator';
-import TextInlines from './TextInlines';
-import { isNumber, isString } from './helpers/variableType';
-import SVGtoPDF from './3rd-party/svg-to-pdfkit';
+import TextDecorator from './TextDecorator.js';
+import TextInlines from './TextInlines.js';
+import { isNumber, isString } from './helpers/variableType.js';
+import SVGtoPDF from '@pdfmake/svg-to-pdfkit';
 
 const findFont = (fonts, requiredFonts, defaultFont) => {
 	for (let i = 0; i < requiredFonts.length; i++) {
@@ -37,10 +37,22 @@ const offsetText = (y, inline) => {
 	return newY;
 };
 
+// PDFKit creates one annotation per text call. Only join rectangles that
+// touch on the same baseline; character spacing and justification can leave gaps.
+const canJoinLinks = (inline, next) => {
+	return next && !inline._svg && !next._svg && inline.link === next.link && inline.text && next.text &&
+		!inline.linkToPage && !next.linkToPage && !inline.linkToDestination && !next.linkToDestination &&
+		!inline.characterSpacing && !next.characterSpacing && !next._pageNodeRef &&
+		inline.font === next.font && inline.fontSize === next.fontSize &&
+		inline.sup === next.sup && inline.sub === next.sub &&
+		Math.abs(inline.x + inline.width - next.x) < 1e-6;
+};
+
 class Renderer {
 	constructor(pdfDocument, progressCallback) {
 		this.pdfDocument = pdfDocument;
 		this.progressCallback = progressCallback;
+		this.outlineMap = [];
 	}
 
 	renderPages(pages) {
@@ -128,6 +140,18 @@ class Renderer {
 			}
 		}
 
+		if (line._outline) {
+			let parentOutline = this.pdfDocument.outline;
+			if (line._outline.parentId && this.outlineMap[line._outline.parentId]) {
+				parentOutline = this.outlineMap[line._outline.parentId];
+			}
+
+			let outline = parentOutline.addItem(line._outline.text, { expanded: line._outline.expanded });
+			if (line._outline.id) {
+				this.outlineMap[line._outline.id] = outline;
+			}
+		}
+
 		if (line._pageNodeRef) {
 			preparePageNodeRefLine(line._pageNodeRef, line.inlines[0]);
 		}
@@ -145,6 +169,7 @@ class Renderer {
 
 		//TODO: line.optimizeInlines();
 		//TODO: lines without differently styled inlines should be written to pdf as one stream
+		let linkStart = null;
 		for (let i = 0, l = line.inlines.length; i < l; i++) {
 			let inline = line.inlines[i];
 			let shiftToBaseline = lineHeight - ((inline.font.ascender / 1000) * inline.fontSize) - descent;
@@ -173,15 +198,31 @@ class Renderer {
 				options.features = inline.fontFeatures;
 			}
 
+			if (inline._svg) {
+				this.renderInlineSVG(inline, x + inline.x, y + ascenderHeight - inline._svg.ascent);
+				continue;
+			}
+
 			let opacity = isNumber(inline.opacity) ? inline.opacity : 1;
 			this.pdfDocument.opacity(opacity);
-			this.pdfDocument.fill(inline.color || 'black');
+			this.pdfDocument.fill(this.pdfDocument.resolveColor(inline.color, 'black'));
 
 			this.pdfDocument._font = inline.font;
 			this.pdfDocument.fontSize(inline.fontSize);
 
 			let shiftedY = offsetText(y + shiftToBaseline, inline);
+			const joinsNext = inline.link && isString(inline.link) && !this.pdfDocument.options.tagged &&
+				canJoinLinks(inline, line.inlines[i + 1]);
+			if (joinsNext || linkStart !== null) {
+				linkStart = linkStart ?? inline.x;
+				options.link = null;
+			}
 			this.pdfDocument.text(inline.text, x + inline.x, shiftedY, options);
+
+			if (!joinsNext && linkStart !== null) {
+				this.pdfDocument.link(x + linkStart, shiftedY, inline.x + inline.width - linkStart, this.pdfDocument.currentLineHeight(), inline.link);
+				linkStart = null;
+			}
 
 			if (inline.linkToPage) {
 				this.pdfDocument.ref({ Type: 'Action', S: 'GoTo', D: [inline.linkToPage, 0, 0] }).end();
@@ -189,11 +230,31 @@ class Renderer {
 			}
 		}
 
-		// Decorations won't draw correctly for superscript
+		// TODO: Decorations won't draw correctly for superscript
 		textDecorator.drawDecorations(line, x, y);
 	}
 
+	renderInlineSVG(inline, x, y) {
+		this.pdfDocument.opacity(isNumber(inline.opacity) ? inline.opacity : 1);
+		this.renderSVG({
+			svg: inline.svg,
+			x: x,
+			y: y,
+			_width: inline._svg.width,
+			_height: inline._svg.height,
+			font: inline._fontName,
+			options: inline.options,
+			link: inline.link,
+			linkToPage: inline.linkToPage,
+			linkToDestination: inline.linkToDestination
+		});
+	}
+
 	renderVector(vector) {
+		if (vector.type === 'path') {
+			this.pdfDocument.save();
+			this.pdfDocument.translate(vector.x || 0, vector.y || 0);
+		}
 		//TODO: pdf optimization (there's no need to write all properties everytime)
 		this.pdfDocument.lineWidth(vector.lineWidth || 1);
 		if (vector.dash) {
@@ -274,19 +335,23 @@ class Renderer {
 		let strokeOpacity = isNumber(vector.strokeOpacity) ? vector.strokeOpacity : 1;
 
 		if (vector.color && vector.lineColor) {
-			this.pdfDocument.fillColor(vector.color, fillOpacity);
-			this.pdfDocument.strokeColor(vector.lineColor, strokeOpacity);
+			this.pdfDocument.fillColor(this.pdfDocument.resolveColor(vector.color, 'black'), fillOpacity);
+			this.pdfDocument.strokeColor(this.pdfDocument.resolveColor(vector.lineColor, 'black'), strokeOpacity);
 			this.pdfDocument.fillAndStroke();
 		} else if (vector.color) {
-			this.pdfDocument.fillColor(vector.color, fillOpacity);
+			this.pdfDocument.fillColor(this.pdfDocument.resolveColor(vector.color, 'black'), fillOpacity);
 			this.pdfDocument.fill();
 		} else {
-			this.pdfDocument.strokeColor(vector.lineColor || 'black', strokeOpacity);
+			this.pdfDocument.strokeColor(this.pdfDocument.resolveColor(vector.lineColor, 'black'), strokeOpacity);
 			this.pdfDocument.stroke();
+		}
+		if (vector.type === 'path') {
+			this.pdfDocument.restore();
 		}
 	}
 
 	renderImage(image) {
+		const source = this.pdfDocument.provideImage(image.image);
 		let opacity = isNumber(image.opacity) ? image.opacity : 1;
 		this.pdfDocument.opacity(opacity);
 		if (image.cover) {
@@ -296,10 +361,10 @@ class Renderer {
 			const height = image.cover.height ? image.cover.height : image.height;
 			this.pdfDocument.save();
 			this.pdfDocument.rect(image.x, image.y, width, height).clip();
-			this.pdfDocument.image(image.image, image.x, image.y, { cover: [width, height], align: align, valign: valign });
+			this.pdfDocument.image(source, image.x, image.y, { cover: [width, height], align: align, valign: valign });
 			this.pdfDocument.restore();
 		} else {
-			this.pdfDocument.image(image.image, image.x, image.y, { width: image._width, height: image._height });
+			this.pdfDocument.image(source, image.x, image.y, { width: image._width, height: image._height });
 		}
 		if (image.link) {
 			this.pdfDocument.link(image.x, image.y, image._width, image._height, image.link);
@@ -344,15 +409,18 @@ class Renderer {
 		};
 		options.fontCallback = (family, bold, italic) => {
 			let fontsFamily = family.split(',').map(f => f.trim().replace(/('|")/g, ''));
-			let font = findFont(this.pdfDocument.fonts, fontsFamily, svg.font || 'Roboto');
+			let font = findFont(this.pdfDocument.fonts, fontsFamily, svg._font || svg.font || 'Roboto');
 
-			let fontFile = this.pdfDocument.getFontFile(font, bold, italic);
-			if (fontFile === null) {
-				let type = this.pdfDocument.getFontType(bold, italic);
-				throw new Error(`Font '${font}' in style '${type}' is not defined in the font section of the document definition.`);
-			}
+			let loadedFont = this.pdfDocument.provideFont(font, bold, italic);
+			let alias = `pdfmake:${JSON.stringify([font, this.pdfDocument.getFontType(bold, italic)])}`;
+			this.pdfDocument._fontFamilies[alias] = loadedFont;
+			return alias;
+		};
+		options.imageCallback = link => {
+			let src = link.replace(/\s+/g, '');
+			this.pdfDocument.provideImage(src);
 
-			return fontFile;
+			return src;
 		};
 
 		SVGtoPDF(this.pdfDocument, svg.svg, svg.x, svg.y, options);
@@ -390,40 +458,44 @@ class Renderer {
 		this.pdfDocument.restore();
 	}
 
-	beginVerticalAlignment(item) {
-		if (item.isCellContentMultiPage) {
-			return;
+	getVerticalAlignmentOffset(item) {
+		if (item.isCellContentMultiPage || (item.verticalAlignment !== 'middle' && item.verticalAlignment !== 'bottom')) {
+			return null;
 		}
 
-		switch(item.verticalAlignment) {
-			case 'middle':
-				this.pdfDocument.save();
-				this.pdfDocument.translate(0, -(item.getNodeHeight() - item.getViewHeight()) / 2);
-				break;
-			case 'bottom':
-				this.pdfDocument.save();
-				this.pdfDocument.translate(0, -(item.getNodeHeight() - item.getViewHeight()));
-				break;
+		const nodeHeight = item.getNodeHeight();
+		const viewHeight = item.getViewHeight();
+
+		if (!Number.isFinite(nodeHeight) || !Number.isFinite(viewHeight) || nodeHeight < 0 || viewHeight < nodeHeight) {
+			return null;
+		}
+
+		if (item.verticalAlignment === 'middle') {
+			return (viewHeight - nodeHeight) / 2;
+		}
+
+		// bottom
+		return (viewHeight - nodeHeight);
+	}
+
+	beginVerticalAlignment(item) {
+		const offset = this.getVerticalAlignmentOffset(item);
+		if (offset !== null) {
+			this.pdfDocument.save();
+			this.pdfDocument.translate(0, offset);
 		}
 	}
 
 	endVerticalAlignment(item) {
-		if (item.isCellContentMultiPage) {
-			return;
-		}
-
-		switch(item.verticalAlignment) {
-			case 'middle':
-			case 'bottom':
-				this.pdfDocument.restore();
-				break;
+		if (this.getVerticalAlignmentOffset(item) !== null) {
+			this.pdfDocument.restore();
 		}
 	}
 
 	renderWatermark(page) {
 		let watermark = page.watermark;
 
-		this.pdfDocument.fill(watermark.color);
+		this.pdfDocument.fill(this.pdfDocument.resolveColor(watermark.color, 'black'));
 		this.pdfDocument.opacity(watermark.opacity);
 
 		this.pdfDocument.save();
@@ -435,7 +507,10 @@ class Renderer {
 
 		this.pdfDocument._font = watermark.font;
 		this.pdfDocument.fontSize(watermark.fontSize);
-		this.pdfDocument.text(watermark.text, x, y, { lineBreak: false });
+		watermark.parts.forEach(part => {
+			this.pdfDocument.text(part, x, y, { lineBreak: false });
+			x += this.pdfDocument.widthOfString(part);
+		});
 
 		this.pdfDocument.restore();
 	}
