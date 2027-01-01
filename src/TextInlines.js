@@ -14,11 +14,13 @@ const TRAILING = /(\s)+$/g;
  */
 const flattenTextArray = array => {
 	function flatten(array) {
-		return array.reduce((prev, cur) => {
-			let current = Array.isArray(cur.text) ? flatten(cur.text) : cur;
-			let more = [].concat(current).some(Array.isArray);
-			return prev.concat(more ? flatten(current) : current);
-		}, []);
+		const result = []; // filled in place, because copying it for every item is slow for long texts
+		array.forEach(item => {
+			let current = Array.isArray(item.text) ? flatten(item.text) : item;
+			let more = Array.isArray(current) && current.some(Array.isArray);
+			[].concat(more ? flatten(current) : current).forEach(part => result.push(part));
+		});
+		return result;
 	}
 
 	if (!Array.isArray(array)) {

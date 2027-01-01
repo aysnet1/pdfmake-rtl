@@ -40,11 +40,29 @@ describe('Integration test: SVG inside of text and extensions', function () {
 		assert.ok(Math.abs(lines[0].inlines[0].height - 51.5) < 0.1);
 	});
 
+	it('should break a long word of single letters and SVG', async function () {
+		const { lines } = await render([
+			{ text: Array.from({ length: 2000 }, (_, i) => ({ text: 'a', bold: i % 2 === 0 })) },
+			{ text: Array.from({ length: 100 }, () => [{ svg: SVG }, { text: ')' }]).flat() }
+		], none);
+
+		assert.ok(lines.length > 20);
+		assert.ok(lines.every(line => line.right <= 555.3));
+		assert.equal(lines.reduce((count, line) => count + line.inlines.length, 0), 2200);
+	});
+
 	it('should lay out very long words fast', async function () {
 		const { lines } = await render(['a.'.repeat(20000)], none);
 
 		assert.equal(lines.map(line => line.text).join('').length, 40000);
 		assert.ok(lines.every(line => line.right <= 555.3));
+	});
+
+	it('should lay out many parts of one word fast', async function () {
+		const start = Date.now();
+		await render([{ text: Array.from({ length: 30000 }, (_, i) => ({ text: '~a', bold: i % 2 === 0 })) }], none);
+
+		assert.ok(Date.now() - start < 5000); // it was more than 8 seconds when every part looked at all others
 	});
 
 	it('should explain which extension is missing', async function () {

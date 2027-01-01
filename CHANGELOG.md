@@ -73,6 +73,7 @@ The code is based on pdfmake 0.3.16 (before 0.3.4). Everything in the [changelog
 - Fixed about 70 problems of tables, page breaks, lists, images and links, see the changelog of pdfmake
 - Fixed `verticalAlignment` of table cells which move to the next page, which pdfmake leaves at the top
 - Fixed problems which pdfmake has not released yet: borders and page breaks of cells with `rowSpan` and `colSpan`, margins after a nested table, height of moved rows, pages with automatic height, order of the table of contents and links with more words
+- Fixed long words with many styles, which were slow, and left the page if their parts had only one letter
 - Fixed times (`10:30 - 12:00`) and equations with an Arabic letter (`س + 3 = 7`) which were partly reversed
 - Fixed links with Arabic letters, which PDF readers could not open
 - Fixed attachments loaded from the virtual file system or from a URL

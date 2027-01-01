@@ -108,7 +108,8 @@ class Line {
 				let nextInline = nextInlines[i];
 				inlineWidth += nextInline.width;
 				inlineTrailingCut += nextInline.trailingCut || 0;
-				if (!nextInline.noNewLine) {
+				const isTooLong = this.inlineWidths + inlineWidth - this.leadingCut - inlineTrailingCut > this.maxWidth; // the rest of a long word is not needed
+				if (!nextInline.noNewLine || isTooLong) {
 					break;
 				}
 			}

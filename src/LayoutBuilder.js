@@ -1747,6 +1747,13 @@ class LayoutBuilder {
 			let isHardWrap = false;
 			let inline = textNode._inlines[index++];
 
+			// a word with many styles can be longer than the line, and one letter or SVG cannot be divided
+			const isIndivisible = inline._svg || inline.text.length === 1;
+			if (isForceContinue && isIndivisible && !inline.noWrap && inline.width - (inline.trailingCut || 0) > line.getAvailableWidth() + 0.01) {
+				index--;
+				break;
+			}
+
 			if (inline.isWidthPartial && inline.width <= line.getAvailableWidth()) { // the next line is much wider
 				measureRest(inline, inline.text.length, 0);
 			}
