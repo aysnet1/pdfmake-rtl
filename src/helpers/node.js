@@ -57,6 +57,9 @@ export function getNodeMargin(node, styleStack) {
 		return currentMargin;
 	}
 
+	// Margins inherited by each named style. A style reached through several parents is resolved once.
+	const inheritedStyles = new Map();
+
 	function flattenStyleArray(styleArray, styleStack, visited = new Set()) {
 		styleArray = Array.isArray(styleArray) ? styleArray : [styleArray];
 
@@ -80,7 +83,12 @@ export function getNodeMargin(node, styleStack) {
 			}
 
 			if (style.extends !== undefined) {
-				flattenedStyles = { ...flattenedStyles, ...flattenStyleArray(style.extends, styleStack, new Set([...visited, styleName])) };
+				if (!inheritedStyles.has(styleName)) {
+					visited.add(styleName);
+					inheritedStyles.set(styleName, flattenStyleArray(style.extends, styleStack, visited));
+					visited.delete(styleName);
+				}
+				flattenedStyles = { ...flattenedStyles, ...inheritedStyles.get(styleName) };
 			}
 
 			if (style.margin !== undefined) {

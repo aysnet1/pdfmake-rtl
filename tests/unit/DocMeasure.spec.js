@@ -758,6 +758,27 @@ describe('DocMeasure', function () {
 			assert.deepEqual(result._margin, [3, 1, 0, 2]);
 		});
 
+		it('should resolve styles which are inherited repeatedly only once', function () {
+			let lookups = 0;
+			const styles = { level0: { marginLeft: 5 } };
+			for (let i = 1; i <= 30; i++) {
+				styles['level' + i] = {
+					get extends() {
+						lookups++;
+						return ['level' + (i - 1), 'level' + (i - 1)];
+					},
+					marginTop: i
+				};
+			}
+			docMeasure = new DocMeasure(sampleTestProvider, styles, {});
+			const node = { text: 'text', style: 'level30' };
+			docPreprocessor.preprocessDocument(node);
+			const result = docMeasure.measureDocument(node);
+
+			assert.deepEqual(result._margin, [5, 30, 0, 0]);
+			assert(lookups < 10000, `${lookups} lookups`);
+		});
+
 		it('should process margin in multiple extends styles from styles 1', function () {
 			docMeasure = new DocMeasure(sampleTestProvider, {
 				marginLeft: {
