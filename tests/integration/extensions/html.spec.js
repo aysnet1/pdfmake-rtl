@@ -6,7 +6,7 @@ import path from 'node:path';
 import html from '../../../src/extensions/html/index-node.js';
 import parseWithNode from '../../../src/extensions/html/parser-node.js';
 import parseWithDom from '../../../src/extensions/html/parser-dom.js';
-import { parseColor } from '../../../src/extensions/html/css.js';
+import { parseBorder, parseColor } from '../../../src/extensions/html/css.js';
 import { render, createTools, createPNG } from './helpers.js';
 
 describe('Extension: HTML', function () {
@@ -32,6 +32,22 @@ describe('Extension: HTML', function () {
 			assert.deepEqual([text[2].bold, text[2].italics], [true, true]);
 			assert.deepEqual([text[3].color, text[3].fontSize, text[3].background], ['#f00', 20, 'yellow']);
 			assert.equal(text[0].bold, undefined);
+		});
+
+		it('should keep direction of inline elements', function () {
+			const [{ text, direction }] = convert('<p dir="rtl">مرحبا <span dir="ltr">12:30 - <b>14:00</b> <i dir="rtl">نص</i></span> نهاية</p>');
+
+			assert.equal(direction, 'rtl');
+			assert.deepEqual(text.filter(run => run.text.trim()).map(run => run.direction), [undefined, 'ltr', 'ltr', 'rtl', undefined]);
+
+			const nodes = convert('<a dir="ltr"><p>نص</p><p dir="rtl">text</p></a>');
+			assert.deepEqual(nodes.map(node => node.direction), ['ltr', 'rtl']);
+			assert.equal(nodes[1].text[0].direction, undefined);
+		});
+
+		it('should read width of borders in pixels and points', function () {
+			assert.equal(parseBorder('4px solid black').width, 3);
+			assert.equal(parseBorder('4pt solid black').width, 4);
 		});
 
 		it('should decode entities', function () {

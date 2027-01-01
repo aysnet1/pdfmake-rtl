@@ -516,6 +516,11 @@ class Converter {
 			result.background = background;
 		}
 
+		const direction = this.direction(element);
+		if (direction) {
+			result.direction = direction;
+		}
+
 		return Object.assign(result, this.textStyle(css));
 	}
 
@@ -541,7 +546,9 @@ class Converter {
 	block(element, style, context) {
 		if (!BLOCKS.has(element.name)) { // inline element with blocks inside, such as <a><div>
 			this.rememberId(element);
-			return this.blocks(element, this.inlineStyle(element, style), context);
+			const { direction = context.direction, ...inlineStyle } = this.inlineStyle(element, style);
+
+			return this.blocks(element, inlineStyle, { ...context, direction: direction });
 		}
 
 		this.rememberId(element);

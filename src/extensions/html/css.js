@@ -151,11 +151,11 @@ export function getBackground(css) {
  */
 export function parseBorder(value) {
 	const border = String(value || '').toLowerCase();
-	const width = border.match(/(?:^|\s)(\d{1,3}(?:\.\d{1,3})?)(?:px|pt)(?:\s|$)/);
+	const width = border.match(/(?:^|\s)(\d{1,3}(?:\.\d{1,3})?)(px|pt)(?:\s|$)/);
 	if (!width || parseFloat(width[1]) === 0 || !/(?:solid|dashed|dotted|double)/.test(border)) {
 		return null;
 	}
 	const color = border.match(/rgba?\([^()]*\)|hsla?\([^()]*\)|#[\da-f]{3,8}/) || border.split(/\s+/).filter(part => COLOR_NAMES.has(part));
 
-	return { width: Math.min(parseFloat(width[1]) * 0.75, 20), color: parseColor(color[0]) || 'black' };
+	return { width: Math.min(parseFloat(width[1]) * (width[2] === 'px' ? 0.75 : 1), 20), color: parseColor(color[0]) || 'black' };
 }
