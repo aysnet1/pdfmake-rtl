@@ -369,7 +369,7 @@
 				try {
 					say('Creating the PDF');
 					const output = await createDocument(editor.value);
-					await output.download(`${figure.id}.pdf`);
+					await output.download(`${figure.dataset.name || figure.id}.pdf`);
 					say('');
 				} catch (error) {
 					say(error.message, true);
@@ -397,17 +397,18 @@
 				const name = select.value;
 				const isCurrent = () => name === select.value; // another example can be selected during the loading
 				try {
-					const response = await fetch(`${base}examples/${name}.js`);
-					if (!response.ok) {
+					const source = embedded(`examples/${name}.js`);
+					const response = source ? null : await fetch(`${base}examples/${name}.js`);
+					if (response && !response.ok) {
 						throw new Error('The example could not be loaded.');
 					}
-					const code = (await response.text()).trimEnd();
+					const code = (source ? source.textContent : await response.text()).trimEnd();
 					if (!isCurrent()) {
 						return;
 					}
 					original = code;
 					originalSheets = '';
-					figure.id = name;
+					figure.dataset.name = name;
 					actions.reset();
 					await draw();
 					if (isCurrent() && editor.value === original) {
@@ -421,13 +422,15 @@
 			};
 			const openAddress = () => {
 				const name = location.hash.slice(1);
-				if (names.includes(name) && name !== figure.id) {
+				if (names.includes(name) && name !== figure.dataset.name) {
 					select.value = name;
 					show();
 				}
 			};
 			select.addEventListener('change', () => {
-				history.replaceState(null, '', `#${select.value}`);
+				if (!articles.length) {
+					history.replaceState(null, '', `#${select.value}`);
+				}
 				show();
 			});
 			window.addEventListener('hashchange', openAddress);

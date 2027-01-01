@@ -12,7 +12,8 @@ reference: Images|document-definition-object/images/; SVGs|document-definition-o
 
 ::: example images-basic
 caption: The same picture with `width`, `fit`, `width` with `height`, and `cover`.
-alt: Picture of a tile pattern in a PDF, large in the centre and then three small versions fitted, stretched and cropped.
+focus: image, width, height, fit, cover
+alt: Arabic tile catalogue on an A4 page with a large picture of a tile pattern and three small versions.
 :::
 
 ## SVG {#svg}
@@ -20,8 +21,9 @@ alt: Picture of a tile pattern in a PDF, large in the centre and then three smal
 An SVG can be a block, or a part of a sentence. With `unit: "em"` it grows with the font.
 
 ::: example images-svg
-caption: A green check mark as a block and inside an Arabic sentence.
-alt: Green check mark drawn from SVG in a PDF, then the same mark between two Arabic words.
+caption: A check mark as a block, and inside the text of a table.
+focus: svg, unit, descent
+alt: Arabic checklist on an A4 page with a large green check mark and small green and grey marks in the table.
 :::
 
 Arabic text inside an SVG is printed, but numbers in the middle of it can change their order. Put such text next to the SVG.
@@ -29,13 +31,15 @@ Arabic text inside an SVG is printed, but numbers in the middle of it can change
 ## QR codes {#qr}
 
 ::: example images-qr
-caption: `fit` is the size. Also: `foreground`, `background`, `eccLevel`, `version`.
-alt: QR code in a PDF with an Arabic sentence next to it.
+caption: `fit` is the size. Also: `background`, `version`, `mask`.
+focus: qr, fit, foreground, eccLevel
+alt: Arabic poster of a book fair on an A4 page with a large blue QR code, and a small one next to the address.
 :::
 
 ## Drawings {#canvas}
 
 ::: example images-canvas
 caption: Rectangles, ellipses, lines, polygons and SVG paths with `canvas`.
-alt: PDF drawing with a gradient rectangle, a grey ellipse, a triangle and a dashed line.
+focus: canvas
+alt: Arabic sheet of shapes on an A4 page: a rectangle with a gradient, a circle, a triangle, a dashed line and a curve.
 :::

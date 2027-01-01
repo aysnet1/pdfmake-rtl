@@ -23,6 +23,7 @@ Call it from a button. The library is then a separate file that loads with the f
 ## An invoice from data {#invoice}
 
 ::: example invoice
-caption: Rows, sums and a QR code from an array.
-alt: Arabic invoice in a PDF with a number, a date, a table of products with quantity, price and total, and a QR code.
+caption: Rows, sums, tax and a QR code from an array.
+focus: items, sum, tax
+alt: Arabic invoice of a print shop on an A4 page with a QR code, a table of services with quantity, price and total, and the tax.
 :::

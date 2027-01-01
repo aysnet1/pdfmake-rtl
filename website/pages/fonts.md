@@ -12,7 +12,8 @@ Cairo is used for Arabic, Persian and Urdu text. Roboto is used for documents wi
 
 ::: example fonts-styles
 caption: Cairo has Latin letters and digits too.
-alt: Cairo font in a PDF in normal and bold with Arabic and Latin text.
+focus: bold, fontSize
+alt: Specimen of the Cairo font on an A4 page with the Arabic alphabet, Persian and Urdu letters, Latin letters, bold text and five sizes.
 :::
 
 ## Your own font {#own}

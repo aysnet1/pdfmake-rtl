@@ -13,7 +13,8 @@ The font has no Arabic letters. Roboto, Helvetica and Times have none. Use Cairo
 
 ::: example fix-boxes
 caption: Cairo is used for Arabic text, if its file is loaded.
-alt: Arabic sentence with joined letters in a PDF.
+focus: font
+alt: Arabic notice on an A4 page with joined letters and an English line in the same font.
 :::
 
 ## Words or numbers in the wrong order {#reversed}
@@ -21,8 +22,9 @@ alt: Arabic sentence with joined letters in a PDF.
 Code that reverses the words, often copied for libraries without right-to-left support, now breaks the sentence. Remove it and write the text in reading order.
 
 ::: example fix-reversed
-caption: The same sentence with and without the workaround.
-alt: Comparison in a PDF of a reversed Arabic sentence with the correct sentence.
+caption: The same sentences with and without the workaround.
+focus: reverse
+alt: Comparison on an A4 page of reversed Arabic sentences in red with the correct sentences in green.
 :::
 
 ## Letters are not joined {#joined}

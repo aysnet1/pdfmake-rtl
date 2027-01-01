@@ -1,9 +1,22 @@
-const line = "تُطبع هذه الفقرة على أكثر من سطر حتى يظهر الفرق بين طرق المحاذاة في الصفحة.";
-
 const doc = {
   content: [
-    { text: line, alignment: "right" },
-    { text: line, alignment: "center", margin: [0, 10] },
-    { text: line, alignment: "justify", lineHeight: 1.6, lineHeightMode: "css" }
-  ]
+    { text: "تونس، في 2027/01/15", alignment: "left" },
+    { text: "مدرسة النور الابتدائية", alignment: "right", bold: true, fontSize: 16 },
+    { text: "رسالة شكر", alignment: "center", fontSize: 34, bold: true, margin: [0, 50, 0, 40] },
+    {
+      alignment: "justify",
+      lineHeight: 1.9,
+      lineHeightMode: "css",
+      stack: [
+        "يسعد إدارة المدرسة أن تتقدّم بالشكر إلى الأولياء الذين ساهموا في تهيئة المكتبة خلال عطلة الشتاء. بفضل جهودكم صارت القاعة جاهزة لاستقبال التلاميذ، ووصل عدد الكتب إلى 1 250 كتابا بعد أن كان 800 كتاب.",
+        {
+          text: "تفتح المكتبة أبوابها كل يوم من الساعة 12:30 إلى الساعة 14:00، ويمكن لكل تلميذ أن يستعير كتابين لمدة أسبوع. وندعوكم إلى زيارتها يوم السبت القادم مع أبنائكم، فهي ثمرة عمل الجميع.",
+          margin: [0, 16]
+        },
+        "مع خالص التقدير والاحترام."
+      ]
+    },
+    { text: "مديرة المدرسة\nليلى الشابي", alignment: "left", bold: true, margin: [40, 60, 0, 0] }
+  ],
+  defaultStyle: { fontSize: 16 }
 };

@@ -10,15 +10,17 @@ description: Turn Arabic Markdown or HTML into a PDF with real text, tables, lis
 Two extensions of the package. The result is real text that can be selected and searched, mixed with any other content.
 
 ::: example md-markdown
-caption: Headings, lists, tables and quotes in GitHub Flavored Markdown.
-alt: Arabic lesson in a PDF made from Markdown with a title, a numbered list, a table of marks and a quote.
+caption: A lesson plan in GitHub Flavored Markdown.
+focus: markdown
+alt: Arabic lesson plan on an A4 page made from Markdown with headings, lists, a quote, a table and check boxes.
 :::
 
 ## HTML {#html}
 
 ::: example md-html
 caption: Merged cells, colours and lists with Arabic letters.
-alt: Arabic follow-up card in a PDF made from HTML with a table with merged cells and a list with Arabic letters.
+focus: html
+alt: Arabic follow-up card on an A4 page made from HTML with a table with merged cells, a list with Arabic letters and a quote.
 :::
 
 `style` attributes work for colours, sizes, alignment, borders and widths. Style sheets, classes and flexbox do not. To print a web page exactly as it looks, use a browser such as Puppeteer. [All tags and properties](https://github.com/aysnet1/pdfmake-rtl/blob/master/docs/extensions.md#what-is-supported).
@@ -33,8 +35,9 @@ alt: Arabic follow-up card in a PDF made from HTML with a table with merged cell
 ## Colours and styles {#look}
 
 ::: example md-look
-caption: One colour for the whole text, and styles for single elements.
-alt: Arabic weekly plan in a PDF with a green centred title and a light green table header.
+caption: One colour for the headings, and styles for single elements.
+focus: color, styles
+alt: Arabic week plan on an A4 page with green headings, a centred title and a light green table header.
 :::
 
 ## Images and texts from users {#users}
@@ -49,5 +52,6 @@ pdfmake.use(markdown({ resolveImage: src => images[src] }));
 
 ::: example md-own
 caption: A new kind of content is a function which returns normal content.
-alt: Arabic PDF with a grey note box made by a custom content type.
+focus: contentTypes, note
+alt: Arabic maths test on an A4 page with three blue note boxes made by a custom content type.
 :::

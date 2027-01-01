@@ -204,7 +204,7 @@ const picture = (example, i, alt, base, lazy) => {
 };
 const pictures = (example, alt, base, lazy) => example.pages.map((sheet, i) =>
 	picture(example, i, example.pages.length > 1 ? `${alt} Page ${i + 1}.` : alt, base, lazy)).join('');
-const playgroundLink = base => single ? `${siteUrl}playground/` : `${base}playground/`;
+const playgroundLink = base => !single ? `${base}playground/` : names ? `${siteUrl}playground/` : '#playground';
 
 async function renderBody(page, base) {
 	let count = 0;
@@ -366,6 +366,20 @@ function toMarkdown(page) {
 
 const clientCode = () => ['highlight', 'preview', 'site'].map(name => read('assets', `${name}.js`)).join('\n');
 
+const playground = {
+	slug: 'playground', nav: 'Playground', title: 'Arabic PDF playground: edit and see the PDF', heading: 'Playground', sections: [], references: [],
+	description: 'Write a PDF document definition with Arabic, Persian or Urdu text and see the page while you type. Nothing is uploaded.'
+};
+
+/* After the pages, because it lists their examples */
+function playgroundBody(base) {
+	const first = pages.flatMap(page => page.examples).find(({ example }) => example.id === 'invoice');
+	const groups = pages.filter(page => page.examples.length).map(page => `<optgroup label="${page.nav}">${page.examples.map(({ example, block }) =>
+		`<option value="${example.id}"${example === first.example ? ' selected' : ''}>${escape(block.caption.replace(/[`]|<[^>]+>/g, '').replace(/\.$/, ''))}</option>`).join('')}</optgroup>`).join('');
+	return `<h1 id="${single ? 'playground' : 'title'}">Playground</h1>\n<p>The PDF is created in this page. Nothing is uploaded.</p>\n<p class="choose"><label for="example">Example</label> <select id="example">${groups}</select></p>\n` +
+		exampleFigure(first.example, '', pictures(first.example, first.block.alt, base), { attributes: ' data-playground' }).replace(` id="${first.example.id}"`, ` data-name="${first.example.id}"`);
+}
+
 /* What the search looks through: one entry for each section */
 function searchIndex(base) {
 	const words = text => Array.from(new Set(text.replace(/"(?:[^"\\]|\\.)*"/g, ' ').match(/[A-Za-z][\w-]{2,}/g) || [])).join(' ');
@@ -385,12 +399,16 @@ async function buildSingle() {
 	for (const page of shown) {
 		body.push(`<article${page === home ? '' : ' hidden'}>${await renderBody(page, '')}</article>`);
 	}
+	if (!names) {
+		body.push(`<article hidden>${playgroundBody('')}</article>`);
+	}
 	const css = read('assets/site.css').replace(/url\("(fonts\/[^"]+)"\)/g, (match, file) => `url("${dataUrl('font/woff2', fs.readFileSync(path.join(here, 'assets', file)))}")`);
 	const script = name => `<script type="text/plain" id="file:${name}">${fs.readFileSync(path.join(project, 'build', name), 'utf8').replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--')}</script>`;
 	const binary = (name, data) => `<script type="text/plain" id="file:${name}">${data.toString('base64')}</script>`;
 	const scripts = [
 		...['pdfmake.min.js', 'extensions/markdown.js', 'extensions/html.js', 'extensions/latex.js'].map(script),
 		binary('Cairo-Regular.ttf', normal), binary('Cairo-Bold.ttf', bold), binary('tiles.png', fs.readFileSync(path.join(here, 'assets/tiles.png'))),
+		...(names ? [] : Array.from(exampleCache.values(), ({ id, code }) => `<script type="text/plain" id="file:examples/${id}.js">${code.replace(/<\/script/gi, '<\\/script')}</script>`)),
 		`<script type="text/plain" id="file:search.json">${searchIndex('')}</script>`,
 		`<script>${clientCode()}</script>`
 	].join('\n');
@@ -421,18 +439,7 @@ async function buildSite() {
 		write(`${page.slug ? `${page.slug}/` : ''}index.md`, toMarkdown(page));
 	}
 
-	const playground = {
-		slug: 'playground', nav: 'Playground', title: 'Arabic PDF playground: edit and see the PDF', heading: 'Playground', sections: [], references: [],
-		description: 'Write a PDF document definition with Arabic, Persian or Urdu text and see the page while you type. Nothing is uploaded.'
-	};
-	const groups = pages.filter(page => page.examples.length).map(page => `<optgroup label="${page.nav}">${page.examples.map(({ example, block }) =>
-		`<option value="${example.id}">${escape(block.caption.replace(/[`]|<[^>]+>/g, '').replace(/\.$/, ''))}</option>`).join('')}</optgroup>`).join('');
-	const first = pages.flatMap(page => page.examples).find(({ example }) => example.id === 'invoice');
-	write('playground/index.html', layout(playground, {
-		base: '../', head: head('../'), scripts: scripts('../'),
-		body: `<h1>Playground</h1>\n<p>The PDF is created in this page. Nothing is uploaded.</p>\n<p class="choose"><label for="example">Example</label> <select id="example">${groups.replace(`value="${first.example.id}"`, `value="${first.example.id}" selected`)}</select></p>\n` +
-			exampleFigure(first.example, '', pictures(first.example, first.block.alt, '../'), { attributes: ' data-playground' })
-	}));
+	write('playground/index.html', layout(playground, { base: '../', head: head('../'), scripts: scripts('../'), body: playgroundBody('../') }));
 	const moved = target => `<!doctype html><html lang="en"><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="${siteUrl}${target}"><meta http-equiv="refresh" content="0; url=${target || './'}"><p><a href="${target || './'}">This page has moved</a></p></html>\n`;
 	write('playground.html', moved('playground/')); // address of the previous site
 	write('404.html', layout({ ...playground, slug: '', nav: '', title: 'Page not found', heading: 'Page not found', description: 'This page does not exist.' }, {

@@ -10,15 +10,15 @@ description: Create Persian (Farsi) and Urdu PDF files with JavaScript: Persian 
 The letters پ چ ژ گ and ٹ ڈ ڑ ے, Persian digits and the half-space of می‌شود are printed with the included font.
 
 ::: example fa-persian
-caption: A Persian report with Persian digits.
-alt: Persian PDF with the title report card, a table of names, lessons and marks in Persian digits, and a sentence with a date and a phone number.
+caption: A Persian school report with Persian digits.
+alt: Persian school report on an A4 page with a table of subjects and marks in Persian digits, notes of the teacher, a date and a phone number.
 :::
 
 ## Urdu {#urdu}
 
 ::: example fa-urdu
 caption: An Urdu receipt.
-alt: Urdu PDF receipt with the name of the buyer, the date and a list of items with prices.
+alt: Urdu receipt of a book shop on an A4 page with a table of items, prices and the total.
 :::
 
 Cairo is a naskh font. For nastaliq, [add a font](../arabic-fonts-pdf/#own) such as Noto Nastaliq Urdu.

@@ -12,7 +12,7 @@ Write Arabic, Persian and Urdu in reading order. Direction, joined letters, and 
 
 ::: order
 اكتب | 12 + 5 = 17 | في | Node.js | ثم | اطبع | الصفحة
-caption: One sentence in the order you type it, and in the order it is printed. <b class="r">Red</b> runs go from right to left, <b class="l">blue</b> runs from left to right. The code on this site has the same colours.
+caption: One sentence in the order you type it, and in the order it is printed. <b class="r">Rose</b> runs go from right to left, <b class="l">blue</b> runs from left to right. The code on this site has the same colours.
 alt: The Arabic sentence with a sum and the word Node.js. Lines connect each part in the typed order to its place on the printed line, which is read from the right.
 :::
 
@@ -21,8 +21,8 @@ alt: The Arabic sentence with a sum and the word Node.js. Lines connect each par
 A paragraph goes from right to left if its first letter is Arabic, or if most of its letters are. Its text is then aligned to the right.
 
 ::: example rtl-paragraphs
-caption: Arabic, Persian, Urdu and English paragraphs in one document.
-alt: PDF page with an Arabic, a Persian and an Urdu line aligned to the right, and an English line aligned to the left.
+caption: A notice in Arabic, Persian, Urdu and English.
+alt: Notice of a library on an A4 page: Arabic, Persian and Urdu paragraphs aligned to the right, and an English paragraph aligned to the left.
 :::
 
 ## Numbers, brackets and Latin words {#numbers}
@@ -30,8 +30,8 @@ alt: PDF page with an Arabic, a Persian and an Urdu line aligned to the right, a
 Phone numbers, prices with spaces, dates, percentages and names such as `Node.js` keep their own order. Brackets are mirrored. An English sentence with an Arabic word stays on the left.
 
 ::: example rtl-mixed
-caption: Numbers, brackets and Latin words inside Arabic lines.
-alt: Arabic PDF lines with a phone number, a price, a percentage, a date and the words Node.js version 24 in brackets, all in the right order.
+caption: A booking with phone numbers, prices, brackets and Latin words.
+alt: Arabic booking confirmation on an A4 page with Node.js (version 24), a price, a percentage, dates and a phone number in the right order.
 :::
 
 ## Tables {#tables}
@@ -40,7 +40,7 @@ The first cell of a row is printed on the right when at least 30% of the cells c
 
 ::: example rtl-table
 caption: The array starts with the product, so the product is the column on the right.
-alt: Arabic price table in a PDF with the product column on the right, then quantity and price, and a total row that spans two columns.
+alt: Arabic order of school supplies on an A4 page with the product column on the right, then quantity and price, and a total row that spans two columns.
 :::
 
 ## Setting the direction {#direction}
@@ -48,8 +48,9 @@ alt: Arabic price table in a PDF with the product column on the right, then quan
 `rtl: true` on the document turns every page from right to left, Latin text included. On a node it changes that node and everything inside it.
 
 ::: example rtl-document
-caption: The whole document from right to left, except the last table.
-alt: PDF invoice in English aligned to the right with a mirrored table, followed by a bank table which keeps its left to right order.
+caption: An English invoice from right to left, except the bank table.
+focus: rtl
+alt: English invoice on an A4 page aligned to the right with a mirrored table, and a bank table which keeps its left to right order.
 :::
 
 | Property | Set it on | What it changes |
@@ -70,8 +71,9 @@ Two types of ordered lists count with Arabic letters. They work in nested lists,
 | `arabic-abjad` | أ ب ج د هـ و ز |
 
 ::: example rtl-lists
-caption: An exercise with letters, a nested list in abjad order, and bullets.
-alt: PDF exercise in Arabic with questions marked by Arabic letters on the right and a nested list marked with letters in brackets.
+caption: An exam with questions أ ب ت, and أ ب ج د in brackets inside the first one.
+focus: type, separator
+alt: Arabic maths exam on an A4 page with questions marked by Arabic letters on the right and a nested list marked with letters in brackets.
 :::
 
 ## Maths from right to left {#maths}
@@ -80,7 +82,8 @@ Sums with Latin digits are printed from left to right. Where pupils write them f
 
 ::: example rtl-maths
 caption: The same sums in both directions. The date in the last line does not change.
-alt: Two column PDF table which compares sums written from right to left with the same sums written from left to right.
+focus: mathDirection
+alt: Arabic worksheet on an A4 page with a table that compares sums written from right to left with the same sums written from left to right.
 :::
 
 Decimals, fractions such as `3/4`, dates, times, phone numbers and ranges such as `10-15` always keep their order. Write a division with spaces, `15 / 3`.
