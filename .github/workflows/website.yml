@@ -1,0 +1,63 @@
+name: Website
+
+# Publishes the documentation on GitHub Pages after a release, when the version is on npm.
+# Started by hand it publishes the documentation of the current version again.
+# Needs "GitHub Actions" as the source in the settings of Pages.
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+    branches-ignore: [gh-pages]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'release')
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 24.x
+        package-manager-cache: false
+
+    # the pages tell people to install this version
+    - name: Check that the version is on npm
+      run: |
+        version="$(node -p "require('./package.json').version")"
+        if ! npm view "pdfmake-rtl@$version" version | grep -qx "$version"; then
+          echo "::error::pdfmake-rtl@$version is not on npm yet"
+          exit 1
+        fi
+
+    - run: npm ci --ignore-scripts
+    - run: node website/build.mjs
+    - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+      with:
+        path: website/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+    - id: deployment
+      uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
