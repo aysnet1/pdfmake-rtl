@@ -36,10 +36,15 @@ jobs:
     - name: Check that the version is on npm
       run: |
         version="$(node -p "require('./package.json').version")"
-        if ! npm view "pdfmake-rtl@$version" version | grep -qx "$version"; then
-          echo "::error::pdfmake-rtl@$version is not on npm yet"
-          exit 1
-        fi
+        # npm can need some minutes to show a new version
+        for attempt in $(seq 20); do
+          if npm view "pdfmake-rtl@$version" version --prefer-online 2>/dev/null | grep -qx "$version"; then
+            exit 0
+          fi
+          sleep 30
+        done
+        echo "::error::pdfmake-rtl@$version is not on npm yet"
+        exit 1
 
     - run: npm ci --ignore-scripts
     - run: node website/build.mjs
