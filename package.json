@@ -1,7 +1,7 @@
 {
   "name": "pdfmake-rtl",
   "version": "3.0.0",
-  "description": "Enhanced PDFMake with comprehensive RTL (Arabic/Persian/Urdu) support - Production ready package",
+  "description": "Create PDF files with Arabic, Persian and Urdu text, tables and lists in JavaScript. Right to left is automatic, in Node.js and in the browser.",
   "main": "js/index.js",
   "esnext": "src/index.js",
   "browser": {
@@ -89,7 +89,7 @@
   "bugs": {
     "url": "https://github.com/aysnet1/pdfmake-rtl/issues"
   },
-  "homepage": "https://github.com/aysnet1/pdfmake-rtl#readme",
+  "homepage": "https://aysnet1.github.io/pdfmake-rtl/",
   "keywords": [
     "pdf-rtl",
     "pdf",
@@ -103,17 +103,19 @@
     "right-to-left",
     "bidirectional",
     "i18n",
-    "localization",
-    "automatic-detection",
     "unicode",
-    "middle-east",
     "document-generation",
     "markdown",
     "html",
     "html-to-pdf",
     "markdown-to-pdf",
     "latex",
-    "math"
+    "math",
+    "arabic-pdf",
+    "pdf-generator",
+    "pdfmake",
+    "farsi",
+    "datatables"
   ],
   "author": "Aycer(based on original PDFMake by Bartek Pampuch)",
   "contributors": [

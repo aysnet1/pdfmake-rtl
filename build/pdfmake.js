@@ -1,4 +1,4 @@
-/*! pdfmake-rtl v3.0.0, @license MIT, @link https://github.com/aysnet1/pdfmake-rtl#readme */
+/*! pdfmake-rtl v3.0.0, @license MIT, @link https://aysnet1.github.io/pdfmake-rtl/ */
 (function webpackUniversalModuleDefinition(root, factory) {
 	if(typeof exports === 'object' && typeof module === 'object')
 		module.exports = factory();
